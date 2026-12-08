@@ -4,7 +4,7 @@ This document presents the core structural theorems governing how binary blocks 
 
 $$C(x) = \frac{3x + 1}{2^{\nu_2(3x+1)}}$$
 
-where $x$ is an odd positive integer and $\nu_2(n)$ denotes its $2$-adic valuation (count of trailing zeros, $\operatorname{tz}$).
+where $x$ is an odd positive integer and $\nu_2(n)$ denotes its $2$-adic valuation (count of trailing zeros, $\mathrm{tz}$).
 
 ---
 
@@ -14,28 +14,28 @@ Write the binary decomposition of an odd integer $x$ from right to left (LSB to 
 
 $$x \sim B = [B_1, B_2, \dots, B_m], \qquad g = [g_1, g_2, \dots, g_{m-1}]$$
 
-- **Rightmost block length:** $\operatorname{rk}(x) = B_1 = \nu_2(x + 1)$.
-- **Leftmost block length:** $\operatorname{lk}(x) = B_m$.
+- **Rightmost block length:** $\mathrm{rk}(x) = B_1 = \nu_2(x + 1)$.
+- **Leftmost block length:** $\mathrm{lk}(x) = B_m$.
 - **Repunit of length $k$:** $R_k = 2^k - 1 = \underbrace{\texttt{11}\cdots\texttt{1}}_k$ (single block $B = [k]$, $g = []$).
 
 ---
 
-## 2. Rightmost-Block ($\operatorname{rk}$) Dynamics
+## 2. Rightmost-Block ($\mathrm{rk}$) Dynamics
 
 ### Theorem 3.1 (The Right-$k$ Countdown)
 
-Let $x$ be an odd integer with $\operatorname{rk}(x) = k \ge 2$. Then:
+Let $x$ be an odd integer with $\mathrm{rk}(x) = k \ge 2$. Then:
 
 1. $\nu_2(3x + 1) = 1$ (exact division by $2$), and
-2. $\operatorname{rk}(C(x)) = k - 1$.
+2. $\mathrm{rk}(C(x)) = k - 1$.
 
 **Proof.** Write $x = M \cdot 2^k + (2^k - 1)$ where $M \ge 0$ is **even** (bit $k$ of $x$ is `0`). Then:
 $$3x + 1 = 3M \cdot 2^k + 3(2^k - 1) + 1 = (3M + 2) \cdot 2^k + 2(2^{k-1} - 1).$$
 Since $k \ge 2$, $2^{k-1} - 1$ is odd, so factoring out $2$ leaves an odd quotient:
 $$C(x) = (3M + 2) \cdot 2^{k-1} + (2^{k-1} - 1).$$
-Thus $\nu_2(3x+1) = 1$. Moreover, because $M$ is even, $3M + 2$ is **even**, so bit $k - 1$ of $C(x)$ is `0` while bits $0, \dots, k - 2$ are all `1`. Hence $\operatorname{rk}(C(x)) = k - 1$. $\square$
+Thus $\nu_2(3x+1) = 1$. Moreover, because $M$ is even, $3M + 2$ is **even**, so bit $k - 1$ of $C(x)$ is `0` while bits $0, \dots, k - 2$ are all `1`. Hence $\mathrm{rk}(C(x)) = k - 1$. $\square$
 
-**Corollary.** Every odd integer with $\operatorname{rk}(x) = k \ge 2$ undergoes exactly $k - 1$ consecutive growth steps ($\times 3/2$, adding $\approx \log_2(3/2) \approx 0.585$ bits per step) while counting down $\operatorname{rk}: k \to k-1 \to \dots \to 1$. This is the binary counterpart of the Lattice Step Law (Theorem 1.2).
+**Corollary.** Every odd integer with $\mathrm{rk}(x) = k \ge 2$ undergoes exactly $k - 1$ consecutive growth steps ($\times 3/2$, adding $\approx \log_2(3/2) \approx 0.585$ bits per step) while counting down $\mathrm{rk}: k \to k-1 \to \dots \to 1$. This is the binary counterpart of the Lattice Step Law (Theorem 1.2).
 
 ---
 
@@ -49,9 +49,9 @@ $$3x + 1 = 2^{2n} \implies \nu_2(3x+1) = 2n \quad \text{and} \quad C(x) = 1.$$
 
 ---
 
-### Theorem 3.3 (The $\operatorname{rk} = 1$ Division Law)
+### Theorem 3.3 (The $\mathrm{rk} = 1$ Division Law)
 
-When $\operatorname{rk}(x) = 1$, the trailing-zero valuation $\nu_2(3x+1)$ is strictly determined by the local right-tail structure:
+When $\mathrm{rk}(x) = 1$, the trailing-zero valuation $\nu_2(3x+1)$ is strictly determined by the local right-tail structure:
 
 | Gap $g_1$ | Next block $B_2$ | Residue of $x \pmod{16}$ | $\nu_2(3x + 1)$ |
 |---|---|---|---|
@@ -59,7 +59,7 @@ When $\operatorname{rk}(x) = 1$, the trailing-zero valuation $\nu_2(3x+1)$ is st
 | $g_1 = 1$ | $B_2 \ge 2$ | $x \equiv 13 \pmod{16}$ (`...1101`) | $= 3$ |
 | $g_1 = 1$ | $B_2 = 1$ | $x \equiv 5 \pmod{16}$ (`...0101`) | $\ge 4$ |
 
-**Proof.** Since $\operatorname{rk}(x) = 1$, $x = 4M + 1$ (bits $1, 0$ are `01`), so $3x + 1 = 4(3M + 1)$ and $\nu_2(3x+1) = 2 + \nu_2(3M + 1)$:
+**Proof.** Since $\mathrm{rk}(x) = 1$, $x = 4M + 1$ (bits $1, 0$ are `01`), so $3x + 1 = 4(3M + 1)$ and $\nu_2(3x+1) = 2 + \nu_2(3M + 1)$:
 - If $g_1 \ge 2$, bit $2$ of $x$ is `0`, so $M$ is even $\implies 3M + 1$ is odd $\implies \nu_2(3x+1) = 2$.
 - If $g_1 = 1$ and $B_2 \ge 2$, bits $3,2,1,0$ are `1101`, so $x = 16q + 13 \implies 3x+1 = 48q + 40 = 8(6q + 5) \implies \nu_2(3x+1) = 3$.
 - If $g_1 = 1$ and $B_2 = 1$, bits $3,2,1,0$ are `0101`, so $x = 16q + 5 \implies 3x+1 = 48q + 16 = 16(3q + 1) \implies \nu_2(3x+1) \ge 4$. Recursing on $q$ shows that an alternating tail of $j$ singletons (`...0101...01`) yields $\nu_2(3x+1) \ge 2j$. $\square$
@@ -72,7 +72,7 @@ For $x = 2^k - 1$ ($k \ge 2$):
 
 $$C(2^k - 1) = 3 \cdot 2^{k-1} - 1 = 2^k + (2^{k-1} - 1) = \texttt{10}\underbrace{\texttt{1}\cdots\texttt{1}}_{k-1}_2$$
 
-with blocks $[k-1, 1]$, gap $[1]$, and $\operatorname{rk} = k - 1$.
+with blocks $[k-1, 1]$, gap $[1]$, and $\mathrm{rk} = k - 1$.
 
 **Proof.** $3(2^k - 1) + 1 = 3 \cdot 2^k - 2 = 2(3 \cdot 2^{k-1} - 1)$, so $\nu_2 = 1$ and $C(2^k-1) = 2^k + 2^{k-1} - 1$. $\square$
 
@@ -127,7 +127,7 @@ Since both $k - 1$ and $v$ are even, $(2^v - 1)/3 = \sum_{j=0}^{v/2 - 1} 2^{2j}$
 
 ---
 
-## 4. Isolated Leftmost-Block ($\operatorname{lk}$) Dynamics Under Pure $3^s$
+## 4. Isolated Leftmost-Block ($\mathrm{lk}$) Dynamics Under Pure $3^s$
 
 When a block $G = 2^k - 1$ sits far to the left of the rightmost bit (shielded by a wide gap of zeros), it evolves under pure multiplication $T_s = 3^s(2^k - 1)$ until carries reach it from the right.
 
@@ -135,9 +135,9 @@ By Theorem 2.1, the first step fragments $2^k - 1$ ($k \ge 3$) into three blocks
 
 ### Theorem 3.8 (Complete 2-Adic Alternation of Pure Isolated Blocks)
 
-For any integer $k \ge 2$ and any step $s \ge 1$, the trailing-ones run length $\operatorname{rk}\big(3^s(2^k - 1)\big)$ satisfies:
+For any integer $k \ge 2$ and any step $s \ge 1$, the trailing-ones run length $\mathrm{rk}\big(3^s(2^k - 1)\big)$ satisfies:
 
-$$\operatorname{rk}\big(3^s(2^k - 1)\big) = \begin{cases}
+$$\mathrm{rk}\big(3^s(2^k - 1)\big) = \begin{cases}
 1 & \text{if } s \text{ is odd}, \\[4pt]
 \nu_2(m) + 3 & \text{if } s = 2m \text{ and } \nu_2(m) + 3 < k, \\[4pt]
 k & \text{if } s = 2m \text{ and } \nu_2(m) + 3 > k, \\[4pt]
@@ -145,7 +145,7 @@ k & \text{if } s = 2m \text{ and } \nu_2(m) + 3 > k, \\[4pt]
 \end{cases}$$
 
 **Proof.** By definition,
-$$\operatorname{rk}\big(3^s(2^k - 1)\big) = \nu_2\big(3^s(2^k - 1) + 1\big) = \nu_2\big(3^s \cdot 2^k - (3^s - 1)\big).$$
+$$\mathrm{rk}\big(3^s(2^k - 1)\big) = \nu_2\big(3^s(2^k - 1) + 1\big) = \nu_2\big(3^s \cdot 2^k - (3^s - 1)\big).$$
 Note that $\nu_2(3^s \cdot 2^k) = k$ since $3^s$ is odd. By the Lifting The Exponent (LTE) Lemma:
 - For odd $s$: $\nu_2(3^s - 1) = 1 < k$, so by the ultrametric inequality $\nu_2(A - B) = \min(\nu_2(A), \nu_2(B)) = 1$.
 - For even $s = 2m$ ($m \ge 1$): $\nu_2(3^{2m} - 1) = \nu_2(3^2 - 1) + \nu_2(m) = \nu_2(m) + 3$.
@@ -162,8 +162,8 @@ Computational experiments across odd integers up to $10^5$ and structured $60$-b
 1. **Bit-Length Overshoot Bound:**
    - Repunits $2^k - 1$ exhibit the largest structured overshoot, with max-to-initial bit-length ratio approaching $\log_2 3 \approx 1.585$ as $k$ grows (e.g., $k=30 \to 1.567$, $k=40 \to 1.575$, $k=50 \to 1.580$, $k=60 \to 1.583$), because $k$ countdown steps multiply by $(3/2)^k$, adding $\approx k \log_2(3/2) \approx 0.585k$ bits.
    - Sparse inputs $2^k + 1$ and alternating inputs $(2^{2n}-1)/3$ exhibit zero overshoot (ratio $1.000$).
-2. **Resistance via $\operatorname{rk}$-Sawtooth Cycling:**
-   - Long-lived orbits (such as $n = 27, 31$) consist of nested countdown waves $\operatorname{rk}: k \to k-1 \to \dots \to 1 \to k' \to \dots$. Each $\operatorname{rk}=1$ hit with $g_1 \ge 2$ ($\nu_2 = 2$) or $g_1 = 1, B_2 \ge 2$ ($\nu_2 = 3$) causes only a modest contraction before generating a new trailing block of length $k' \in [2, 6]$.
+2. **Resistance via $\mathrm{rk}$-Sawtooth Cycling:**
+   - Long-lived orbits (such as $n = 27, 31$) consist of nested countdown waves $\mathrm{rk}: k \to k-1 \to \dots \to 1 \to k' \to \dots$. Each $\mathrm{rk}=1$ hit with $g_1 \ge 2$ ($\nu_2 = 2$) or $g_1 = 1, B_2 \ge 2$ ($\nu_2 = 3$) causes only a modest contraction before generating a new trailing block of length $k' \in [2, 6]$.
 3. **Collapse via Near-Alternating Tails:**
    - Every large division event ($\nu_2 \ge 4$) is mediated by an accumulated right-aligned near-alternating tail (`...10101`), acting as a fuse ignited by $+1$ (Theorem 3.2 & Theorem 3.3).
 4. **Dominant Attractor Funnel:**

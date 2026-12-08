@@ -74,9 +74,9 @@ For every lattice coordinate $(x, -y)$ with $x \ge 0$ and $y \ge 0$:
 
 ### Corollary 1.4 (Unification with Binary Structural Dynamics)
 
-In binary representation, $\nu_2(t + 1)$ is exactly the count of trailing `1`-bits of $t$ — denoted $\operatorname{rk}(t)$ in [Section 3](03-structural-dynamics.md):
+In binary representation, $\nu_2(t + 1)$ is exactly the count of trailing `1`-bits of $t$ — denoted $\mathrm{rk}(t)$ in [Section 3](03-structural-dynamics.md):
 
-- Writing $t = 2^x(y+1) - 1$ at its canonical coordinate ($x = \operatorname{rk}(t)$, $y = 2q$ even) corresponds to binary decomposition $t = q \cdot 2^{x+1} + (2^x - 1)$.
+- Writing $t = 2^x(y+1) - 1$ at its canonical coordinate ($x = \mathrm{rk}(t)$, $y = 2q$ even) corresponds to binary decomposition $t = q \cdot 2^{x+1} + (2^x - 1)$.
 - The $x - 1$ steps from column $x$ to column $1$ are literally the **Right-$k$ Countdown** (Theorem 3.1), and step $x$ hits column $0$ at the even integer $3^x(y+1) - 1$.
 - Restricting to the top row $y = 0$ yields $g(x, 0) = 2^x - 1 \xrightarrow{2x \text{ steps}} 3^x - 1$, which is precisely the **Repunit Decay Theorem** (Theorem 5.1).
 
@@ -136,9 +136,9 @@ $$M(r, c) = (2r + 1) \cdot 2^c \qquad (r \ge 0,\; c \ge 0)$$
 | Property | Lattice $g(x, -y) = 2^x(y+1) - 1$ | 2-Adic Matrix $M(r, c) = (2r+1)\cdot 2^c$ |
 |---|---|---|
 | Coverage of $\mathbb{N}^+$ | Multi-covering (multiplicity $\nu_2(t+1)+1$) | Exact bijection $\mathbb{N}^+ \leftrightarrow \mathbb{Z}_{\ge 0}^2$ |
-| Meaning of column index | Trailing $1$-bit count ($x \le \nu_2(t+1) = \operatorname{rk}(t)$) | Trailing $0$-bit count ($c = \nu_2(n)$) |
+| Meaning of column index | Trailing $1$-bit count ($x \le \nu_2(t+1) = \mathrm{rk}(t)$) | Trailing $0$-bit count ($c = \nu_2(n)$) |
 | Effect of halving ($n/2$) | Jumps between rows/columns | Moves 1 cell left ($c \mapsto c - 1$) to column $0$ |
 | Effect of odd step | Smooth diagonal walk $(x, y) \mapsto (x-1, 3y+2)$ | Jumps from $(r, 0)$ to some $(r', c')$ with $c' \ge 1$ |
-| Primary insight | Linearizes the entire $\operatorname{rk}$ countdown phase | Isolates the accelerated odd-to-odd graph $C(n) = (3n+1)/2^{\nu_2(3n+1)}$ |
+| Primary insight | Linearizes the entire $\mathrm{rk}$ countdown phase | Isolates the accelerated odd-to-odd graph $C(n) = (3n+1)/2^{\nu_2(3n+1)}$ |
 
 Both grids are implemented in [`src/collatz_research/lattice.py`](../src/collatz_research/lattice.py) and can be explored interactively side-by-side in [`visualizer/index.html`](../visualizer/index.html).

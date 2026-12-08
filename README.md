@@ -14,8 +14,8 @@ The work progresses through five tightly connected perspectives that converge on
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
-3. **[Binary Structural Dynamics](docs/03-structural-dynamics.md):** Proves the Right-$k$ Countdown, Alternating Annihilation, the $\operatorname{rk}=1$ Division Law, the **Repunit Odd–Even Pairing Theorem** (exact coalescence of $2^k - 1$ and $2^{k+1} - 1$ at odd step $k + 1$ for every odd $k \ge 3$), the **Exact All-Singleton Preimage Characterization** of repunits, and the complete $2$-adic alternation law for isolated blocks under pure $3^s$ growth.
-4. **[Unshifted Block Decomposition & Countdown Popcount](docs/04-decomposition-and-popcount.md):** Eliminates bit-shifting via $U_{n+1} = 3U_n + \operatorname{LSB}(U_n)$ to separate inert non-rightmost blocks ($G_i \cdot 3^t$) from the active rightmost block, proves exact collision timing, derives the exact countdown popcount $\omega(C^{(s)}(2^k - 1)) = \omega(3^s) + k - s - 1$, and pinpoints the irreducible $\omega(3^s)$ barrier ([OEIS A011754](https://oeis.org/A011754)).
+3. **[Binary Structural Dynamics](docs/03-structural-dynamics.md):** Proves the Right-$k$ Countdown, Alternating Annihilation, the $\mathrm{rk}=1$ Division Law, the **Repunit Odd–Even Pairing Theorem** (exact coalescence of $2^k - 1$ and $2^{k+1} - 1$ at odd step $k + 1$ for every odd $k \ge 3$), the **Exact All-Singleton Preimage Characterization** of repunits, and the complete $2$-adic alternation law for isolated blocks under pure $3^s$ growth.
+4. **[Unshifted Block Decomposition & Countdown Popcount](docs/04-decomposition-and-popcount.md):** Eliminates bit-shifting via $U_{n+1} = 3U_n + \mathrm{LSB}(U_n)$ to separate inert non-rightmost blocks ($G_i \cdot 3^t$) from the active rightmost block, proves exact collision timing, derives the exact countdown popcount $\omega(C^{(s)}(2^k - 1)) = \omega(3^s) + k - s - 1$, and pinpoints the irreducible $\omega(3^s)$ barrier ([OEIS A011754](https://oeis.org/A011754)).
 5. **[Base-Agnostic Algebra, Binomial Waves & Density Laws](docs/05-base-agnostic-wave-model.md):** Strips away base-$2$ digits via boundary sums $\sum (2^{U_i} - 2^{L_i})$, connects $3^S = (2+1)^S$ to binary carry resolution over Pascal's triangle, constructs an implicit $2$-adic Diophantine trajectory encoding for $2^k - 1$, and proves exact window periodicity ($t = 2^{l-2}$ verified up to $l = 100$) and period-averaged bit densities (including the exact $\bmod 8$ invariant fixing bits $0$ and $2$).
 
 ---
@@ -30,18 +30,18 @@ Every theorem below has a complete proof in `docs/` and an automated computation
 | **1.2** | Lattice Step Law ($T(g(x, -y)) = g(x - 1, -(3y + 2))$) | [`01-lattice-perspective.md`](docs/01-lattice-perspective.md) |
 | **1.3** | Iterated Lattice Collapse ($H(x, -y) = 3^x(y + 1) - 1$ in $2x$ steps) | [`01-lattice-perspective.md`](docs/01-lattice-perspective.md) |
 | **2.1–2.3** | Isolated $3G$ Expansion, First-Order Carry & Second-Order Collision | [`02-binary-carry-algebra.md`](docs/02-binary-carry-algebra.md) |
-| **3.1** | Right-$k$ Countdown ($\operatorname{rk}(x) = k \ge 2 \Rightarrow \nu_2 = 1,\; \operatorname{rk}(C(x)) = k - 1$) | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
-| **3.2–3.4** | Alternating Annihilation, $\operatorname{rk}=1$ Division Law & Repunit First Step | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
+| **3.1** | Right-$k$ Countdown ($\mathrm{rk}(x) = k \ge 2 \Rightarrow \nu_2 = 1,\; \mathrm{rk}(C(x)) = k - 1$) | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
+| **3.2–3.4** | Alternating Annihilation, $\mathrm{rk}=1$ Division Law & Repunit First Step | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
 | **3.5** | Equivalence of Collatz to Repunit Reachability & Strict Descent | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
 | **3.6** | Repunit Odd–Even Pairing ($C^{(k+1)}(2^k-1) = C^{(k+1)}(2^{k+1}-1)$ for odd $k \ge 3$) | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
 | **3.7** | Exact All-Singleton Preimage Characterization of Repunits | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
-| **3.8** | Complete $2$-Adic Alternation of $\operatorname{rk}(3^s(2^k - 1))$ via LTE | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
+| **3.8** | Complete $2$-Adic Alternation of $\mathrm{rk}(3^s(2^k - 1))$ via LTE | [`03-structural-dynamics.md`](docs/03-structural-dynamics.md) |
 | **4.1–4.2** | Unshifted Collatz Recurrence & Multi-Block Additive Decomposition | [`04-decomposition-and-popcount.md`](docs/04-decomposition-and-popcount.md) |
 | **4.3–4.4** | Isolated Trailing-Zero Countdown & Inter-Block Collision Timing Law | [`04-decomposition-and-popcount.md`](docs/04-decomposition-and-popcount.md) |
 | **4.5** | Exact Countdown Popcount ($\omega(C^{(s)}(2^k-1)) = \omega(3^s) + k - s - 1$) | [`04-decomposition-and-popcount.md`](docs/04-decomposition-and-popcount.md) |
 | **5.1–5.2** | Repunit Decay ($2k$ steps to $3^k - 1$) & Implicit $2$-Adic Diophantine Encoding | [`05-base-agnostic-wave-model.md`](docs/05-base-agnostic-wave-model.md) |
 | **5.3** | Isolated Window Period ($2^{l-2}$) & Exact $\bmod 8$ Density ($\rho(l) = \frac{1}{2} + \frac{1}{l}$) | [`05-base-agnostic-wave-model.md`](docs/05-base-agnostic-wave-model.md) |
-| **5.4** | Linear Carry Superposition & Continuous $\operatorname{rk}$ Carry Annihilation | [`05-base-agnostic-wave-model.md`](docs/05-base-agnostic-wave-model.md) |
+| **5.4** | Linear Carry Superposition & Continuous $\mathrm{rk}$ Carry Annihilation | [`05-base-agnostic-wave-model.md`](docs/05-base-agnostic-wave-model.md) |
 
 ---
 

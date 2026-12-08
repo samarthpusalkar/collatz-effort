@@ -91,7 +91,7 @@ The $2$-adic valuation of $3O_m + 1$ is therefore $\tau_{m+1} = \nu_2(\text{nume
 
 ## 4. Window Periodicity & Exact Bit-Density Laws
 
-### Theorem 5.3 (Isolated Non-$\operatorname{rk}$ Window Periodicity and Exact Density)
+### Theorem 5.3 (Isolated Non-$\mathrm{rk}$ Window Periodicity and Exact Density)
 
 Consider an isolated non-rightmost block $G = 2^k - 1$ scaling purely as $G_t = 3^t(2^k - 1)$ (while shielded from carries from the right, i.e., gap $g > t \log_2 3$). Observe the lowest $l$ bits of $G_t$ under the strict bound **$l \le k$**:
 
@@ -114,7 +114,7 @@ Consider an isolated non-rightmost block $G = 2^k - 1$ scaling purely as $G_t = 
 
 ---
 
-## 5. Carry Superposition & The $\operatorname{rk}$ Wave Model
+## 5. Carry Superposition & The $\mathrm{rk}$ Wave Model
 
 Because multiplication by $3$ is linear, carries arriving at an isolated block superpose additively rather than destroying linearity:
 
@@ -125,7 +125,7 @@ Because multiplication by $3$ is linear, carries arriving at an isolated block s
    producing a deterministic phase shift in bits $\ge p$ while leaving bits $< p$ untouched.
 2. **Periodic carry injection:** If carries of magnitude $2^p$ arrive at steps $t_m = mP$ for $m = 1, \dots, N$ where $N = \lfloor t/P \rfloor$:
    $$G_{\text{periodic}}(t) = 3^t(2^k - 1) + \sum_{m=1}^{N} 3^{t - mP} 2^p = 3^t(2^k - 1) + 2^p \cdot 3^{t \bmod P} \cdot \frac{3^{NP} - 1}{3^P - 1}.$$
-3. **Continuous $\operatorname{rk}$ carry annihilation:** During the countdown phase ($0 \le s < k$) of a rightmost block $2^k - 1$, Theorem 4.3 injects carry $2^i$ at every step $i = 0, \dots, s - 1$. By linear superposition:
+3. **Continuous $\mathrm{rk}$ carry annihilation:** During the countdown phase ($0 \le s < k$) of a rightmost block $2^k - 1$, Theorem 4.3 injects carry $2^i$ at every step $i = 0, \dots, s - 1$. By linear superposition:
    $$U_s = 3^s(2^k - 1) + \sum_{i=0}^{s-1} 3^{s-1-i} 2^i = \big(3^s 2^k - 3^s\big) + \big(3^s - 2^s\big) = 3^s 2^k - 2^s.$$
    The geometric carry wave $\sum_{i=0}^{s-1} 3^{s-1-i} 2^i = 3^s - 2^s$ **exactly cancels** the destructive $-3^s$ tail!
 4. **Rightmost $l$-bit window of the trimmed countdown state $C^{(s)}(2^k - 1) = 3^s 2^{k-s} - 1$:**

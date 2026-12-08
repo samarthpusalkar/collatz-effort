@@ -7,3 +7,7 @@ import CollatzResearch.Doc05WaveModel
 import CollatzResearch.Doc06LatticePhaseErgodicity
 import CollatzResearch.Doc07DualLatticeCycles
 import CollatzResearch.Doc08TwoAdicStabilizationAndBarriers
+import CollatzResearch.Doc09HigherMCycles
+import CollatzResearch.Doc10ThreeAdicSpectralGap
+import CollatzResearch.Doc11ShadowDualityAndRepunitDescent
+import CollatzResearch.Doc12ArbitraryCyclesAndEquivalences

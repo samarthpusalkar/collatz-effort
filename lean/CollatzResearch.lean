@@ -4,3 +4,6 @@ import CollatzResearch.Doc02BinaryAlgebra
 import CollatzResearch.Doc03StructuralDynamics
 import CollatzResearch.Doc04Decomposition
 import CollatzResearch.Doc05WaveModel
+import CollatzResearch.Doc06LatticePhaseErgodicity
+import CollatzResearch.Doc07DualLatticeCycles
+import CollatzResearch.Doc08TwoAdicStabilizationAndBarriers

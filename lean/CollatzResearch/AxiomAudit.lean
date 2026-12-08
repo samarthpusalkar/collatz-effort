@@ -36,6 +36,8 @@ open CollatzResearch
 #print axioms theorem_6_4_terras_density_one
 #print axioms theorem_6_5_korec_explicit_bounds
 #print axioms theorem_6_5_korec_4_5_density_one
+#print axioms theorem_6_6_operator_half_shift_duality
+#print axioms theorem_6_6_S1_iter_matches_lattice_collapse
 #print axioms theorem_7_1_dual_lattice_m_cycle
 #print axioms theorem_7_2_no_even_repunit_on_cycle
 #print axioms theorem_7_2_no_repunit_1cycle

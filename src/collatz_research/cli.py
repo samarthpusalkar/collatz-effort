@@ -14,6 +14,17 @@ from .lattice import (
     lattice_countdown_path,
     odd_matrix_coordinates,
 )
+from .phase_dynamics import (
+    evaluate_dual_lattice_cycle,
+    lattice_phase_orbit,
+    lattice_phase_stationary_mod3r,
+    max_primitive_fourier_coeff,
+    syracuse_stationary_mod3r,
+    two_adic_post_decay_v2_sequence,
+    two_adic_quarter_log3,
+    v3,
+    verify_convergent_1cycle_certificate,
+)
 from .waves import (
     binomial_carry_trace,
     isolated_window_period,
@@ -135,6 +146,78 @@ def cmd_decomp(args: argparse.Namespace) -> None:
     print(f"  C^(t)(x)     = {res.trimmed_value}  (stripped 2^{res.trailing_zeros})")
 
 
+def cmd_phase(args: argparse.Namespace) -> None:
+    orbit = lattice_phase_orbit(args.number)
+    print(f"Lattice Phase Orbit P^(m)(t) for n = {args.number}")
+    print("=" * 90)
+    print(f"{'phase':>5}  {'t_i':>10}  {'x=rk':>4}  {'y':>8}  {'H_i':>12}  {'l':>3}  {'t_{i+1}':>10}  v3(H+1) == v2+v3")
+    print("-" * 90)
+    for idx, st in enumerate(orbit, 1):
+        lhs_v3 = v3(st.collapse_peak + 1)
+        rhs_v3 = st.x + v3(st.start_odd + 1)
+        print(
+            f"{idx:5d}  {st.start_odd:10d}  {st.x:4d}  {st.y:8d}  {st.collapse_peak:12d}  "
+            f"{st.halvings:3d}  {st.next_odd:10d}  {lhs_v3} == {rhs_v3}"
+        )
+    print("=" * 90)
+    print(f"Total lattice phases to 1: {len(orbit)}")
+
+
+def cmd_tao_duality(args: argparse.Namespace) -> None:
+    r = args.r
+    mod = 3**r
+    pi_syr = syracuse_stationary_mod3r(r)
+    pi_lat = lattice_phase_stationary_mod3r(r)
+    exact_match = all(pi_lat[a] == pi_syr[(2 * a) % mod] for a in pi_lat)
+    f_syr = max_primitive_fourier_coeff(pi_syr, r)
+    f_lat = max_primitive_fourier_coeff(pi_lat, r)
+    print(f"Exact 3-Adic Half-Shift Duality on (Z / 3^{r} Z)* (modulus = {mod}, units = {len(pi_lat)})")
+    print("=" * 78)
+    print(f"  Exact rational match pi_LatP(a) == pi_Syr(2a mod 3^{r}) : {exact_match}")
+    print(f"  Max primitive Fourier |F_Syr|                          : {f_syr:.10f}")
+    print(f"  Max primitive Fourier |F_LatP|                         : {f_lat:.10f}")
+    if r <= 2:
+        print("\n  Exact rational probabilities:")
+        for a in sorted(pi_lat):
+            print(f"    a={a:2d}: pi_LatP(a) = {str(pi_lat[a]):>12s}   |   pi_Syr(2a mod {mod}) = {pi_syr[(2*a)%mod]}")
+
+
+def cmd_cycle(args: argparse.Namespace) -> None:
+    pairs: list[tuple[int, int]] = []
+    for tok in args.phases:
+        k_str, l_str = tok.split(",")
+        pairs.append((int(k_str), int(l_str)))
+    sol = evaluate_dual_lattice_cycle(pairs)
+    print(f"Dual Lattice m-Cycle Evaluation for phases = {list(sol.phases)}")
+    print("=" * 72)
+    print(f"  Total K = {sol.K}, L = {sol.L}, S = K + L = {sol.K + sol.L}")
+    print(f"  Denominator 2^(K+L) - 3^K = {sol.denominator}")
+    print(f"  Dual Lattice RHS          = {sol.dual_rhs}")
+    print(f"  y_0 + 1                   = {sol.y0_plus_1}")
+    print(f"  t_0 = 2^k0*(y_0 + 1) - 1  = {sol.t0}  (integer cycle: {sol.is_integer_cycle})")
+
+
+def cmd_log3(args: argparse.Namespace) -> None:
+    u = args.u
+    prec = args.bits
+    val = two_adic_quarter_log3(prec, u=u)
+    seq = two_adic_post_decay_v2_sequence(u=u, precision_bits=prec)
+    print(f"2-Adic Post-Decay Stabilization Limit (u/4)*log_2(3) for u={u} ({prec}-bit precision)")
+    print("=" * 78)
+    print(f"  (u/4)*log_2(3) mod 2^{prec} = {val}")
+    print(f"  Residue mod 16             = {val % 16}")
+    print(f"  Universal post-decay v2s   = {seq}")
+    print(f"  Cumulative divisions covered = {sum(seq)} ({len(seq)} odd steps)")
+
+
+def cmd_steiner(_args: argparse.Namespace) -> None:
+    cert = verify_convergent_1cycle_certificate()
+    print("Pure-Integer Convergent-Determinant 1-Cycle Certificate (Theorems 7.3 & 7.4)")
+    print("=" * 78)
+    for k, v in cert.items():
+        print(f"  {k:<28s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -172,6 +255,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_dec.add_argument("number", type=int)
     p_dec.add_argument("steps", type=int)
     p_dec.set_defaults(func=cmd_decomp)
+
+    p_ph = sub.add_parser("phase", help="Trace the Lattice Phase Map P(t) and verify (2,3)-adic conservation (Theorem 6.1).")
+    p_ph.add_argument("number", type=int)
+    p_ph.set_defaults(func=cmd_phase)
+
+    p_tao = sub.add_parser("tao-duality", help="Verify exact rational half-shift duality pi_LatP(a) = pi_Syr(2a) mod 3^r (Theorem 6.6).")
+    p_tao.add_argument("r", type=int, nargs="?", default=2)
+    p_tao.set_defaults(func=cmd_tao_duality)
+
+    p_cyc = sub.add_parser("cycle", help="Evaluate the Dual Lattice m-Cycle Equation for phases k,l ... (Theorem 7.1).")
+    p_cyc.add_argument("phases", nargs="+", help="Phase pairs formatted as k,l (e.g. 4,1 3,3)")
+    p_cyc.set_defaults(func=cmd_cycle)
+
+    p_l3 = sub.add_parser("log3", help="Compute 2-adic limit (u/4)*log_2(3) and universal post-decay v2 sequence (Theorem 8.1).")
+    p_l3.add_argument("u", type=int, nargs="?", default=1)
+    p_l3.add_argument("--bits", type=int, default=64)
+    p_l3.set_defaults(func=cmd_log3)
+
+    p_st = sub.add_parser("steiner", help="Verify the convergent-determinant 1-cycle exclusion certificate up to k=15600.")
+    p_st.set_defaults(func=cmd_steiner)
 
     return parser
 

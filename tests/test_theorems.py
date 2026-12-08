@@ -5,15 +5,19 @@ from __future__ import annotations
 import unittest
 
 from collatz_research import (
+    bad_parity_count,
     binomial_carry_trace,
     canonical_lattice_point,
     collatz_odd_orbit,
     collatz_odd_step,
+    collatz_short_step,
     collatz_standard_orbit,
     collatz_standard_step,
     countdown_popcount_formula,
     decompose_blocks,
     decompose_unshifted_collatz,
+    dual_residual_trace,
+    evaluate_dual_lattice_cycle,
     expand_isolated_block,
     first_collision_step,
     initial_decay_valuation,
@@ -24,13 +28,20 @@ from collatz_research import (
     lattice_collapse_value,
     lattice_coordinates,
     lattice_countdown_path,
+    lattice_phase_mgf,
+    lattice_phase_orbit,
+    lattice_phase_stationary_mod3r,
+    lattice_phase_step,
     lattice_step,
     lattice_value,
+    max_primitive_fourier_coeff,
     naive_independent_decomposition,
     odd_matrix_coordinates,
     odd_matrix_value,
+    parity_vector,
     periodic_carry_superposition,
     popcount,
+    post_decay_odd,
     predict_carry_collisions,
     predict_first_order_carries,
     predict_pure_3s_rk,
@@ -39,9 +50,14 @@ from collatz_research import (
     rk_breach_expected_ones,
     rk_countdown_wave_state,
     solve_repunit_diophantine,
+    syracuse_stationary_mod3r,
     synthesize_3x,
+    two_adic_post_decay_v2_sequence,
+    two_adic_quarter_log3,
     unshifted_collatz,
     v2,
+    v3,
+    verify_convergent_1cycle_certificate,
 )
 
 
@@ -377,6 +393,168 @@ class TestDoc05BaseAgnosticWaveModel(unittest.TestCase):
                 rk_breach_expected_ones(k_test, s_fixed, l_test),
                 places=12,
             )
+
+
+class TestDoc06LatticePhaseErgodicityAndTaoDuality(unittest.TestCase):
+    """Verify Theorems 6.1 through 6.6."""
+
+    def test_theorem_6_1_lattice_phase_and_23adic_conservation(self) -> None:
+        for t in range(1, 5000, 2):
+            st = lattice_phase_step(t)
+            # Exact affine law: 2^(x+l) * P(t) = 3^x * t + (3^x - 2^x)
+            self.assertEqual(
+                (1 << (st.x + st.halvings)) * st.next_odd,
+                (3**st.x) * t + ((3**st.x) - (1 << st.x)),
+            )
+            # Exact (2,3)-adic valuation conservation: v3(2^l * P(t) + 1) = v2(t + 1) + v3(t + 1)
+            self.assertEqual(v3((1 << st.halvings) * st.next_odd + 1), v2(t + 1) + v3(t + 1))
+            # Always coprime to 3
+            self.assertNotEqual(st.next_odd % 3, 0)
+            # Matches executing x + l shortened Collatz steps
+            cur = t
+            for _ in range(st.x + st.halvings):
+                cur = collatz_short_step(cur)
+            self.assertEqual(cur, st.next_odd)
+
+    def test_theorem_6_2_parity_vector_bijection(self) -> None:
+        for n_bits in range(1, 11):
+            seen = {parity_vector(x, n_bits) for x in range(1 << n_bits)}
+            self.assertEqual(len(seen), 1 << n_bits)
+
+    def test_theorems_6_3_to_6_5_terras_korec_and_mgf(self) -> None:
+        # MGF boundary identities M(0) = M(1) = 1, M(1/2) < 7/8
+        self.assertAlmostEqual(lattice_phase_mgf(0.0), 1.0, places=12)
+        self.assertAlmostEqual(lattice_phase_mgf(1.0), 1.0, places=12)
+        self.assertLess(lattice_phase_mgf(0.5), 7.0 / 8.0)
+
+        # Pure-integer Terras Markov bounds
+        for n_bits in range(1, 28):
+            bad = bad_parity_count(n_bits, n_bits)
+            self.assertLessEqual(bad * bad * (128**n_bits), (121**n_bits) * ((1 << n_bits) ** 2))
+            self.assertLessEqual(bad * bad * (1800**n_bits), (1681**n_bits) * ((1 << n_bits) ** 2))
+
+        # Pure-integer Korec 7/8 and 5/6 bounds
+        for m in range(1, 5):
+            bad_78 = bad_parity_count(8 * m, 7 * m)
+            self.assertLessEqual(
+                (bad_78**3) * ((2**31 * 9**24) ** m),
+                ((22**24) ** m) * ((1 << (8 * m)) ** 3),
+            )
+            bad_56 = bad_parity_count(6 * m, 5 * m)
+            self.assertLessEqual(
+                (bad_56**7) * ((2**47 * 35**42) ** m),
+                ((76**42) ** m) * ((1 << (6 * m)) ** 7),
+            )
+
+    def test_theorem_6_6_exact_rational_tao_half_shift_duality(self) -> None:
+        for r in (1, 2, 3):
+            mod = 3**r
+            pi_syr = syracuse_stationary_mod3r(r)
+            pi_lat = lattice_phase_stationary_mod3r(r)
+            self.assertEqual(sum(pi_syr.values()), 1)
+            self.assertEqual(sum(pi_lat.values()), 1)
+            # EXACT rational identity pi_LatP(a) == pi_Syr(2a mod 3^r)!
+            for a in pi_lat:
+                self.assertEqual(pi_lat[a], pi_syr[(2 * a) % mod])
+            # Identical primitive 3-adic Fourier decay norms!
+            self.assertAlmostEqual(
+                max_primitive_fourier_coeff(pi_lat, r),
+                max_primitive_fourier_coeff(pi_syr, r),
+                places=12,
+            )
+
+
+class TestDoc07DualLatticeCyclesAndSteiner(unittest.TestCase):
+    """Verify Theorems 7.1 through 7.5."""
+
+    def test_theorem_7_1_dual_lattice_m_cycle_symmetry(self) -> None:
+        # Trivial positive 1-cycle: t0 = 1 (y0 + 1 = +1)
+        s1 = evaluate_dual_lattice_cycle([(1, 1)])
+        self.assertTrue(s1.is_integer_cycle)
+        self.assertEqual(s1.t0, 1)
+        self.assertEqual(s1.y0_plus_1, 1)
+
+        # Negative 1-cycle: t0 = -5 (y0 + 1 = -1)
+        s_neg1 = evaluate_dual_lattice_cycle([(2, 1)])
+        self.assertTrue(s_neg1.is_integer_cycle)
+        self.assertEqual(s_neg1.t0, -5)
+        self.assertEqual(s_neg1.y0_plus_1, -1)
+
+        # Negative 2-cycle: t0 = -17 (y0 + 1 = -1)
+        s_neg2 = evaluate_dual_lattice_cycle([(4, 1), (3, 3)])
+        self.assertTrue(s_neg2.is_integer_cycle)
+        self.assertEqual(s_neg2.t0, -17)
+        self.assertEqual(s_neg2.y0_plus_1, -1)
+
+    def test_theorem_7_2_repunit_cycle_exclusions_and_lock(self) -> None:
+        for k in range(2, 60):
+            rep = (1 << k) - 1
+            st1 = lattice_phase_step(rep)
+            self.assertNotEqual(st1.next_odd, rep)
+            st2 = lattice_phase_step(st1.next_odd)
+            self.assertNotEqual(st2.next_odd, rep)
+            if k >= 3 and k % 2 == 1:
+                self.assertEqual(st1.halvings, 1)
+                self.assertEqual(st1.next_odd, (3**k - 1) // 2)
+                self.assertEqual(right_k(st1.next_odd), 1)
+                self.assertEqual(st2.halvings, v2(k + 1))
+
+    def test_theorems_7_3_and_7_4_convergent_1cycle_certificate(self) -> None:
+        cert = verify_convergent_1cycle_certificate()
+        self.assertEqual(cert["determinant"], 1)
+        self.assertTrue(cert["upper_convergent_ok"])
+        self.assertTrue(cert["lower_convergent_ok"])
+        self.assertTrue(cert["bernoulli_k30_ok"])
+        self.assertTrue(cert["small_2_to_29_ok"])
+        self.assertEqual(cert["all_1cycles_excluded_up_to"], 15600)
+
+
+class TestDoc08TwoAdicStabilizationAndBarriers(unittest.TestCase):
+    """Verify Theorems 8.1 through 8.3."""
+
+    def test_theorem_8_1_quadratic_recurrence_and_2adic_stabilization(self) -> None:
+        for u in (1, 3, 5, 7):
+            lim = two_adic_quarter_log3(48, u=u)
+            for a in range(1, 7):
+                xa = post_decay_odd(a, u)
+                xa1 = post_decay_odd(a + 1, u)
+                # Exact quadratic recurrence X_{a+1} = X_a + 2^(a+1) * X_a^2
+                self.assertEqual(xa1, xa + (1 << (a + 1)) * xa * xa)
+                # Exact mod-4 theorem
+                self.assertEqual(xa % 4, u % 4)
+                # Exact 2-adic Cauchy match to (u/4)*log_2(3) mod 2^(a+1)
+                self.assertEqual(xa % (1 << (a + 1)), lim % (1 << (a + 1)))
+        # Mersenne-power Mod-16 lock for a >= 3
+        for a in range(3, 8):
+            xa = post_decay_odd(a, 1)
+            self.assertEqual(xa % 16, 13)
+            self.assertEqual(right_k(xa), 1)
+            self.assertEqual(v2(3 * xa + 1), 3)
+        # Universal 2-adic v2 prefix matches actual post-decay orbit of 2^(2^a) - 1
+        univ = two_adic_post_decay_v2_sequence(u=1, precision_bits=64)
+        self.assertEqual(univ[:6], [3, 1, 1, 4, 1, 1])
+
+    def test_theorem_8_2_omega_3s_lower_bounds(self) -> None:
+        for s in range(1, 200):
+            w = popcount(3**s)
+            self.assertGreaterEqual(w, 2)
+            if s >= 3:
+                self.assertGreaterEqual(w, 3)
+            if s >= 3 and s % 2 == 1:
+                self.assertGreaterEqual(w, 4)
+
+    def test_theorem_8_3_dual_3delta_minus_1_recurrence(self) -> None:
+        # Verify exact dual 3*Delta - 1 recurrence on integer-scaled residuals
+        trace = dual_residual_trace(x=27, p=100, q=1, steps=20)
+        for idx in range(len(trace) - 1):
+            n, cur, res, delta = trace[idx]
+            _, _, res_next, delta_next = trace[idx + 1]
+            if cur % 2 == 0:
+                self.assertEqual(res_next, res)
+                self.assertEqual(delta_next, delta / 2)
+            else:
+                self.assertEqual(res_next, 3 * res - (1 << n))
+                self.assertEqual(delta_next, (3 * delta - 1) / 2)
 
 
 if __name__ == "__main__":

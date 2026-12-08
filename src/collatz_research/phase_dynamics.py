@@ -1,8 +1,8 @@
 """Lattice Phase Map ergodicity, Tao 3-adic duality, Dual Lattice cycles, 2-adic stabilization,
 higher m-cycle bounds, 3-adic Doeblin spectral gaps, and arbitrary-m cycle obstructions.
 
-Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 12.3
-(docs/06 through docs/12), matching the Lean 4 formalizations in lean/CollatzResearch/.
+Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 16.3
+(docs/06 through docs/16), matching the Lean 4 formalizations in lean/CollatzResearch/.
 """
 
 from __future__ import annotations
@@ -558,4 +558,232 @@ def sign_and_constant_sensitivity_cycles() -> dict[str, list[list[int]]]:
     return {
         "3n-1": [_trace(1, -1), _trace(5, -1), _trace(17, -1)],
         "3n+5": [_trace(1, 5), _trace(5, 5), _trace(19, 5), _trace(23, 5)],
+    }
+
+
+def certified_pow_upper_trace(
+    base: int, exp: int, precision: int = 192
+) -> tuple[list[tuple[bool, int, int]], int, int]:
+    """Generate and self-verify a proof-carrying binary-exponentiation upper trace (Theorem 13.1).
+
+    Guarantees ``2^precision * base^exp <= m_final * 2^e_final`` with every step checked in pure int.
+    """
+    mask = 1 << precision
+    bits = [bool((exp >> i) & 1) for i in range(exp.bit_length() - 1, -1, -1)]
+    cur_q, cur_m, cur_e = 0, mask, 0
+    trace: list[tuple[bool, int, int]] = []
+    for bit in bits:
+        q_next = 2 * cur_q + (1 if bit else 0)
+        val = (base * cur_m * cur_m) if bit else (cur_m * cur_m)
+        sh = max(0, val.bit_length() - precision)
+        if 2 * cur_e + sh < precision:
+            sh = precision - 2 * cur_e
+        m_next = (val + (1 << sh) - 1) >> sh
+        if m_next >= mask:
+            sh += 1
+            m_next = (val + (1 << sh) - 1) >> sh
+        e_next = 2 * cur_e + sh - precision
+        assert 2 * cur_e <= precision + e_next
+        assert val <= m_next * (1 << (precision + e_next - 2 * cur_e))
+        trace.append((bit, m_next, e_next))
+        cur_q, cur_m, cur_e = q_next, m_next, e_next
+    assert cur_q == exp
+    return trace, cur_m, cur_e
+
+
+def certified_pow_lower_trace(
+    base: int, exp: int, precision: int = 192
+) -> tuple[list[tuple[bool, int, int]], int, int]:
+    """Generate and self-verify a proof-carrying binary-exponentiation lower trace (Theorem 13.1).
+
+    Guarantees ``m_final * 2^e_final <= 2^precision * base^exp`` with every step checked in pure int.
+    """
+    mask = 1 << precision
+    bits = [bool((exp >> i) & 1) for i in range(exp.bit_length() - 1, -1, -1)]
+    cur_q, cur_m, cur_e = 0, mask, 0
+    trace: list[tuple[bool, int, int]] = []
+    for bit in bits:
+        q_next = 2 * cur_q + (1 if bit else 0)
+        val = (base * cur_m * cur_m) if bit else (cur_m * cur_m)
+        sh = max(0, val.bit_length() - precision)
+        if 2 * cur_e + sh < precision:
+            sh = precision - 2 * cur_e
+        m_next = val >> sh
+        e_next = 2 * cur_e + sh - precision
+        assert 2 * cur_e <= precision + e_next
+        assert m_next * (1 << (precision + e_next - 2 * cur_e)) <= val
+        trace.append((bit, m_next, e_next))
+        cur_q, cur_m, cur_e = q_next, m_next, e_next
+    assert cur_q == exp
+    return trace, cur_m, cur_e
+
+
+def verify_record_cycle_certificates() -> dict[str, object]:
+    """Verify Hercher's 186.26B-step record and global m<=77 (2^68) / m<=82 (2^71) certificates (Doc 13)."""
+    p_prec = 192
+
+    def _check_lo(p_exp: int, q_exp: int) -> bool:
+        _, m_f, e_f = certified_pow_lower_trace(3, q_exp, p_prec)
+        return e_f <= p_exp + p_prec and (1 << (p_exp + p_prec - e_f)) < m_f
+
+    def _check_up(d_val: int, p_exp: int, q_exp: int) -> bool:
+        _, m_f, e_f = certified_pow_upper_trace(3, q_exp, p_prec)
+        return e_f <= p_exp + p_prec and (d_val + 1) * m_f < d_val * (1 << (p_exp + p_prec - e_f))
+
+    # 1. Hercher (2023) exact world record under Barina 2021 (2^68)
+    p21, q21, d21 = 10439860591, 6586818670, 98783722262
+    p22, q22 = 103768467013, 65470613321
+    k_hercher = q21 + q22
+    s_hercher = 114208327604
+    hercher_ok = (
+        p21 * q22 == p22 * q21 + 1
+        and _check_lo(p22, q22)
+        and _check_up(d21, p21, q21)
+        and q21 * (d21 + 1) <= 3 * (1 << 68)
+        and _check_lo(s_hercher - 1, k_hercher)
+    )
+
+    # 2. Global 1 <= m <= 77 under Barina 2021 (2^68) + LMN 1995 (5-step certified ladder)
+    steps_68 = [
+        (630138897, 397573379, 9809721694, 6189245291, 9447912345),
+        (267731211425355, 168919587247987, 83130157078217, 52449289519716, 116814325900740),
+        (78285710594523935, 49392784093569421, 9881527843552324, 6234549927241963, 14335084915425226),
+        (206745572560704147, 130441933147714940, 423372672964960618, 267118416222671843, 557640174953178857),
+        (325919355854421968365, 205632218873398596256, 12261796429850908150604, 7736332199829210068325, 11350000000000000000000),
+    ]
+    num77, den77 = height_exponent(77, 41, 65)
+    k_lo = 1
+    m77_ok = True
+    for idx, (p_u, q_u, p_l, q_l, d_u) in enumerate(steps_68):
+        t_eff = (1 << 90) - 1 if idx == 4 else (1 << 68)
+        if idx == 4:
+            m77_ok = m77_ok and (den77 * 90 <= num77 * k_lo)
+        m77_ok = (
+            m77_ok
+            and (p_u * q_l == p_l * q_u + 1)
+            and _check_lo(p_l, q_l)
+            and _check_up(d_u, p_u, q_u)
+            and (77 * q_u <= t_eff)
+            and (77 * q_u * (d_u + k_lo) <= k_lo * t_eff)
+        )
+        k_lo = q_u + q_l
+    m77_ok = m77_ok and ((107 * (72 + 3) ** 2 // 4 + 77 + 4) * den77 <= num77 * (1 << 72))
+
+    # 3. Global 1 <= m <= 82 under Barina 2025 (2^71) + LMN 1995 (5-step certified ladder)
+    steps_71 = [
+        (630138897, 397573379, 9809721694, 6189245291, 9447912345),
+        (600251839738223, 378716745326851, 83130157078217, 52449289519716, 359823283983389),
+        (186982516873599499, 117972833293231014, 9881527843552324, 6234549927241963, 81635823109231316),
+        (630118245525664765, 397560349370386783, 6724555128221608268, 4242721909926539673, 6592538796884170128),
+        (325919355854421968365, 205632218873398596256, 12261796429850908150604, 7736332199829210068325, 11350000000000000000000),
+    ]
+    num82, den82 = height_exponent(82, 41, 65)
+    k_lo = 1
+    m82_ok = True
+    for idx, (p_u, q_u, p_l, q_l, d_u) in enumerate(steps_71):
+        t_eff = (1 << 105) - 1 if idx == 4 else (1 << 71)
+        if idx == 4:
+            m82_ok = m82_ok and (den82 * 105 <= num82 * k_lo)
+        m82_ok = (
+            m82_ok
+            and (p_u * q_l == p_l * q_u + 1)
+            and _check_lo(p_l, q_l)
+            and _check_up(d_u, p_u, q_u)
+            and (82 * q_u <= t_eff)
+            and (82 * q_u * (d_u + k_lo) <= k_lo * t_eff)
+        )
+        k_lo = q_u + q_l
+    m82_ok = (
+        m82_ok
+        and ((107 * (72 + 3) ** 2 // 4 + 82 + 4) * den82 <= num82 * k_lo)
+        and ((107 * (73 + 3) ** 2 // 4 + 82 + 4) * den82 <= num82 * (1 << 73))
+    )
+
+    return {
+        "hercher_2023_ok": hercher_ok,
+        "hercher_min_K": k_hercher,
+        "hercher_min_S": s_hercher,
+        "hercher_min_standard_steps": k_hercher + s_hercher,
+        "barina68_m1_to_77_ok": m77_ok,
+        "barina68_max_m_excluded": 77 if m77_ok else 0,
+        "barina71_m1_to_82_ok": m82_ok,
+        "barina71_max_m_excluded": 82 if m82_ok else 0,
+    }
+
+
+def verify_sharp_korec_793_certificate() -> dict[str, object]:
+    """Verify Korec theta = 793/1000 = 0.793 and multi-stage sub-polynomial milestones (Doc 14)."""
+    a_val, b_val, r_val, c_val, d_val = 10013103, 10000000, 839, 793, 1000
+    rd = r_val * d_val
+    _, m_b, e_b = certified_pow_upper_trace(b_val, r_val, 192)
+    _, m_a, e_a = certified_pow_lower_trace(a_val, r_val, 192)
+    weight_ok = e_b <= e_a and 3 * m_b <= (m_a << (e_a - e_b))
+
+    _, m_ab, e_ab = certified_pow_upper_trace(a_val + b_val, rd, 192)
+    _, m_2b, e_2b = certified_pow_lower_trace(2 * b_val, rd, 192)
+    decay_ok = e_ab <= c_val + e_2b and m_ab < (m_2b << (c_val + e_2b - e_ab))
+
+    milestones_ok = (
+        10 * (4**11) < 5**11
+        and 100 * (4**21) < 5**21
+        and 1000 * (4**31) < 5**31
+    )
+    return {
+        "theta": Fraction(c_val, d_val),
+        "theta_float": c_val / d_val,
+        "gap_to_log4_3": (c_val / d_val) - (math.log(3) / math.log(4)),
+        "weight_cert_ok": weight_ok,
+        "decay_cert_ok": decay_ok,
+        "subpoly_milestones_ok": milestones_ok,
+        "stages_for_n_0_1": 11,
+        "stages_for_n_0_01": 21,
+        "stages_for_n_0_001": 31,
+    }
+
+
+def verify_omega_and_deep_repunits() -> dict[str, object]:
+    """Verify omega(3^s) >= 4 (s >= 5), > 63.09% density cert, and N=255 repunit collapse (Doc 15)."""
+    le3_exponents = [s for s in range(0, 501) if popcount(3**s) <= 3]
+    omega_ok = le3_exponents == [0, 1, 2, 4]
+
+    _, m_n, e_n = certified_pow_upper_trace(300001, 6309, 192)
+    _, m_d, e_d = certified_pow_lower_trace(100000, 6309, 192)
+    density_6309_ok = e_n <= 10000 + e_d and m_n < (m_d << (10000 + e_d - e_n))
+
+    repunit_table = [
+        mersenne_power_post_peak_collapse(127, u=1),
+        mersenne_power_post_peak_collapse(255, u=1),
+        mersenne_power_post_peak_collapse(63, u=3),
+        mersenne_power_post_peak_collapse(127, u=3),
+        mersenne_power_post_peak_collapse(255, u=3),
+        mersenne_power_post_peak_collapse(255, u=5),
+    ]
+    return {
+        "omega_le3_classification_0_to_500": le3_exponents,
+        "omega_ge4_for_s_ge5_ok": omega_ok,
+        "density_6309_floor_100k_ok": density_6309_ok,
+        "deep_repunit_collapses": repunit_table,
+    }
+
+
+def verify_cycle_denominator_arithmetic() -> dict[str, object]:
+    """Verify Gersonides twin, Mod-24 denominator lock, and 21.69B-digit threshold (Doc 16)."""
+    gersonides_twin_sols = [
+        (k, s)
+        for k in range(0, 40)
+        for s in range(0, 65)
+        if (1 << s) == (3**k) + 1
+    ]
+    mod24_residues = sorted(
+        {((1 << s) - (3**k)) % 24 for k in range(94, 102) for s in range(149, 165) if (1 << s) > (3**k)}
+    )
+    k_hercher = 72057431991
+    decimal_digits_floor = int(k_hercher * math.log10(2))
+    return {
+        "gersonides_twin_solutions": gersonides_twin_sols,
+        "gersonides_twin_ok": gersonides_twin_sols == [(0, 1), (1, 2)],
+        "allowed_mod24_residues": mod24_residues,
+        "mod24_lock_ok": mod24_residues == [5, 7, 13, 23],
+        "barina_denom_min_bits": k_hercher,
+        "barina_denom_min_decimal_digits": decimal_digits_floor,
     }

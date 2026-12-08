@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/12."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/16."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ from collatz_research import (
     bad_parity_count,
     binomial_carry_trace,
     canonical_lattice_point,
+    certified_pow_lower_trace,
+    certified_pow_upper_trace,
     collatz_odd_orbit,
     collatz_odd_step,
     collatz_short_step,
@@ -64,7 +66,11 @@ from collatz_research import (
     v3,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_cycle_denominator_arithmetic,
     verify_m1_to_6_global_certificate,
+    verify_omega_and_deep_repunits,
+    verify_record_cycle_certificates,
+    verify_sharp_korec_793_certificate,
 )
 
 
@@ -697,6 +703,88 @@ class TestDoc12ArbitraryCyclesAndEquivalences(unittest.TestCase):
         sens = sign_and_constant_sensitivity_cycles()
         self.assertEqual([len(c) for c in sens["3n-1"]], [1, 3, 11])
         self.assertEqual([len(c) for c in sens["3n+5"]], [3, 2, 5, 5])
+
+
+class TestDoc13CertifiedExpAndRecordCycles(unittest.TestCase):
+    """Verify Theorems 13.1 through 13.3 (192-bit traces, Hercher 186B record, global m<=77/82)."""
+
+    def test_theorem_13_1_certified_pow_traces(self) -> None:
+        for base, exp in [(3, 53), (3, 190537), (3, 6586818670), (100000, 6309)]:
+            tr_u, m_u, e_u = certified_pow_upper_trace(base, exp, 192)
+            tr_l, m_l, e_l = certified_pow_lower_trace(base, exp, 192)
+            self.assertEqual(len(tr_u), exp.bit_length())
+            self.assertEqual(len(tr_l), exp.bit_length())
+            # Lower bound <= upper bound
+            self.assertLessEqual(m_l << e_l, m_u << e_u)
+
+    def test_theorems_13_2_and_13_3_hercher_and_global_m77_m82(self) -> None:
+        cert = verify_record_cycle_certificates()
+        self.assertTrue(cert["hercher_2023_ok"])
+        self.assertEqual(cert["hercher_min_K"], 72057431991)
+        self.assertEqual(cert["hercher_min_S"], 114208327604)
+        self.assertEqual(cert["hercher_min_standard_steps"], 186265759595)
+        self.assertTrue(cert["barina68_m1_to_77_ok"])
+        self.assertEqual(cert["barina68_max_m_excluded"], 77)
+        self.assertTrue(cert["barina71_m1_to_82_ok"])
+        self.assertEqual(cert["barina71_max_m_excluded"], 82)
+
+
+class TestDoc14SharpKorecAndTaoCascade(unittest.TestCase):
+    """Verify Theorems 14.1 through 14.3 (Korec 0.793, 3-fiber vanishing, sub-poly cascade)."""
+
+    def test_theorems_14_1_and_14_3_korec_793_and_milestones(self) -> None:
+        cert = verify_sharp_korec_793_certificate()
+        self.assertTrue(cert["weight_cert_ok"])
+        self.assertTrue(cert["decay_cert_ok"])
+        self.assertTrue(cert["subpoly_milestones_ok"])
+        self.assertLess(cert["gap_to_log4_3"], 0.0006)
+
+    def test_theorem_14_2_eisenstein_3fiber_vanishing(self) -> None:
+        # Exact 1 + omega^x + omega^(2x) = 0 in Z[omega] for every unit x coprime to 3
+        def omega_pow(k: int) -> tuple[int, int]:
+            r = k % 3
+            return (1, 0) if r == 0 else ((0, 1) if r == 1 else (-1, -1))
+
+        for x in range(1, 50):
+            if x % 3 != 0:
+                a0, b0 = omega_pow(0)
+                a1, b1 = omega_pow(x)
+                a2, b2 = omega_pow(2 * x)
+                self.assertEqual((a0 + a1 + a2, b0 + b1 + b2), (0, 0))
+
+
+class TestDoc15OmegaFourDivergentAndDeepRepunits(unittest.TestCase):
+    """Verify Theorems 15.1 through 15.3 (omega(3^s)>=4, >63.09% density, N=255 repunits)."""
+
+    def test_theorems_15_1_to_15_3_omega_density_and_deep_repunits(self) -> None:
+        info = verify_omega_and_deep_repunits()
+        self.assertTrue(info["omega_ge4_for_s_ge5_ok"])
+        self.assertEqual(info["omega_le3_classification_0_to_500"], [0, 1, 2, 4])
+        self.assertTrue(info["density_6309_floor_100k_ok"])
+        # Verify exact odd-step counts matching Lean 4 kernel certificates
+        expected = [
+            (1, 127, 66),
+            (1, 255, 135),
+            (3, 63, 20),
+            (3, 127, 47),
+            (3, 255, 109),
+            (5, 255, 121),
+        ]
+        for row, (exp_u, exp_n, exp_k) in zip(info["deep_repunit_collapses"], expected):
+            self.assertEqual((row["u"], row["n_steps"], row["odd_steps"]), (exp_u, exp_n, exp_k))
+        # Spot-check u=3, N=255 gives > 5.7e24x collapse!
+        self.assertGreater(info["deep_repunit_collapses"][4]["collapse_factor"], 5.7e24)
+
+
+class TestDoc16CycleArithmeticAndDivisibility(unittest.TestCase):
+    """Verify Theorems 16.1 through 16.3 (Gersonides twin, Mod-24 lock, 21.69B-digit denom)."""
+
+    def test_theorems_16_1_to_16_3_denom_arithmetic(self) -> None:
+        info = verify_cycle_denominator_arithmetic()
+        self.assertTrue(info["gersonides_twin_ok"])
+        self.assertTrue(info["mod24_lock_ok"])
+        self.assertEqual(info["allowed_mod24_residues"], [5, 7, 13, 23])
+        self.assertGreater(info["barina_denom_min_decimal_digits"], 21_690_000_000)
 
 
 if __name__ == "__main__":

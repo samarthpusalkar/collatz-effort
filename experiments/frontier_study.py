@@ -1,8 +1,9 @@
-"""Reproducible computational studies for Monographs 06-12 (Phase Ergodicity, Tao Duality, Dual Cycles,
-2-Adic Stabilization, Global m<=6 Cycles, 3-Adic Doeblin Spectral Gap, Repunit Descent, Arbitrary-m Bounds).
+"""Reproducible computational studies for Monographs 06-16 (Phase Ergodicity, Tao Duality, Dual Cycles,
+2-Adic Stabilization, Global m<=6/77/82 Cycles, Hercher 186B Record, Doeblin Gap, Korec 0.793,
+omega(3^s)>=4, Ultra-Deep Repunits, Mod-24 Cycle Denominator Lock).
 
 Usage:
-    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary]
+    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom]
 """
 
 from __future__ import annotations
@@ -27,7 +28,11 @@ from collatz_research import (
     v2,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_cycle_denominator_arithmetic,
     verify_m1_to_6_global_certificate,
+    verify_omega_and_deep_repunits,
+    verify_record_cycle_certificates,
+    verify_sharp_korec_793_certificate,
 )
 
 
@@ -169,13 +174,74 @@ def study_arbitrary_m_and_sensitivity() -> None:
         print(f"  Positive cycles of {name:<4s}        : {cycs}")
 
 
+def study_record_cycles() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 10: 192-Bit Certified Hercher 186.26B Record & Global m<=77 / m<=82 (Doc 13)")
+    print("=" * 80)
+    c = verify_record_cycle_certificates()
+    print(f"  Hercher 2023 arbitrary-m (2^68) : K >= {c['hercher_min_K']:,}, S >= {c['hercher_min_S']:,} "
+          f"({c['hercher_min_standard_steps']:,} std steps), ok={c['hercher_2023_ok']}")
+    print(f"  Global m excluded (2^68 + LMN)  : 1 <= m <= {c['barina68_max_m_excluded']} (ok={c['barina68_m1_to_77_ok']})")
+    print(f"  Global m excluded (2^71 + LMN)  : 1 <= m <= {c['barina71_max_m_excluded']} (ok={c['barina71_m1_to_82_ok']})")
+
+
+def study_sharp_korec_793() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 11: Sharp Korec theta=793/1000=0.793 & Sub-Polynomial Cascade (Doc 14)")
+    print("=" * 80)
+    c = verify_sharp_korec_793_certificate()
+    print(f"  Exponent theta                  : {c['theta']} = {c['theta_float']:.6f} "
+          f"(gap to log_4 3: {c['gap_to_log4_3']:.6f})")
+    print(f"  Certified weight & decay        : weight={c['weight_cert_ok']}, decay={c['decay_cert_ok']}")
+    print(f"  Sub-polynomial milestones       : n^0.1 in {c['stages_for_n_0_1']}, "
+          f"n^0.01 in {c['stages_for_n_0_01']}, n^0.001 in {c['stages_for_n_0_001']} stages")
+
+
+def study_omega_and_deep_repunits() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 12: omega(3^s)>=4 (s>=5), >63.09% Floor & Ultra-Deep Repunits (Doc 15)")
+    print("=" * 80)
+    info = verify_omega_and_deep_repunits()
+    print(f"  Exact omega(3^s)<=3 (0..500)    : {info['omega_le3_classification_0_to_500']}")
+    print(f"  6309/10000 floor-100k cert      : {info['density_6309_floor_100k_ok']}")
+    for r in info["deep_repunit_collapses"]:
+        print(f"  u={r['u']}, N={r['n_steps']:3d} (all a>={r['valid_for_all_a_ge']:3d}): "
+              f"K={r['odd_steps']:3d}, drop factor > {r['collapse_factor']:.3e}x")
+
+
+def study_cycle_denom_arithmetic() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 13: Gersonides Twin, Mod-24 Lock & 21.69B-Digit Cycle Denom (Doc 16)")
+    print("=" * 80)
+    info = verify_cycle_denominator_arithmetic()
+    print(f"  2^S = 3^K + 1 solutions         : {info['gersonides_twin_solutions']}")
+    print(f"  Allowed (2^S - 3^K) mod 24      : {info['allowed_mod24_residues']}")
+    print(f"  Min denom bits (2^68 + LMN)     : > {info['barina_denom_min_bits']:,} bits "
+          f"(> {info['barina_denom_min_decimal_digits']:,} decimal digits)")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-12).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-16).")
     parser.add_argument(
         "study",
         nargs="?",
         default="all",
-        choices=("all", "tao", "mgf", "cycles", "stabilize", "omega", "m6", "doeblin", "repunit-drop", "arbitrary"),
+        choices=(
+            "all",
+            "tao",
+            "mgf",
+            "cycles",
+            "stabilize",
+            "omega",
+            "m6",
+            "doeblin",
+            "repunit-drop",
+            "arbitrary",
+            "records",
+            "korec793",
+            "deep-repunits",
+            "denom",
+        ),
     )
     args = parser.parse_args()
     if args.study in ("all", "tao"):
@@ -196,6 +262,14 @@ def main() -> None:
         study_repunit_post_peak_collapse()
     if args.study in ("all", "arbitrary"):
         study_arbitrary_m_and_sensitivity()
+    if args.study in ("all", "records"):
+        study_record_cycles()
+    if args.study in ("all", "korec793"):
+        study_sharp_korec_793()
+    if args.study in ("all", "deep-repunits"):
+        study_omega_and_deep_repunits()
+    if args.study in ("all", "denom"):
+        study_cycle_denom_arithmetic()
 
 
 if __name__ == "__main__":

@@ -28,7 +28,11 @@ from .phase_dynamics import (
     v3,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_cycle_denominator_arithmetic,
     verify_m1_to_6_global_certificate,
+    verify_omega_and_deep_repunits,
+    verify_record_cycle_certificates,
+    verify_sharp_korec_793_certificate,
 )
 from .waves import (
     binomial_carry_trace,
@@ -259,6 +263,43 @@ def cmd_arbitrary_cycles(_args: argparse.Namespace) -> None:
         print(f"    {name}: {cycs}")
 
 
+def cmd_record_cycles(_args: argparse.Namespace) -> None:
+    cert = verify_record_cycle_certificates()
+    print("192-Bit Certified Record Cycle Exclusions: Hercher 186.26B & Global m<=77/82 (Doc 13)")
+    print("=" * 84)
+    for k, v in cert.items():
+        print(f"  {k:<32s}: {v}")
+
+
+def cmd_korec_793(_args: argparse.Namespace) -> None:
+    cert = verify_sharp_korec_793_certificate()
+    print("Sharp Korec theta=793/1000=0.793 & Sub-Polynomial Cascade Milestones (Doc 14)")
+    print("=" * 84)
+    for k, v in cert.items():
+        print(f"  {k:<26s}: {v}")
+
+
+def cmd_deep_repunits(_args: argparse.Namespace) -> None:
+    info = verify_omega_and_deep_repunits()
+    print("omega(3^s)>=4 Classification, >63.09% Floor & Ultra-Deep Repunit Collapse (Doc 15)")
+    print("=" * 84)
+    print(f"  omega(3^s) <= 3 for 0..500        : {info['omega_le3_classification_0_to_500']}")
+    print(f"  density 6309/10000 (floor 100k)   : {info['density_6309_floor_100k_ok']}")
+    for row in info["deep_repunit_collapses"]:
+        print(
+            f"  u={row['u']}, N={row['n_steps']:3d} (all a >= {row['valid_for_all_a_ge']:3d}): "
+            f"K={row['odd_steps']:3d}, collapse factor > {row['collapse_factor']:.3e}x"
+        )
+
+
+def cmd_denom_lock(_args: argparse.Namespace) -> None:
+    info = verify_cycle_denominator_arithmetic()
+    print("Gersonides Twin, Mod-24 Denominator Lock & 21.69B-Digit Threshold (Doc 16)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<34s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -331,6 +372,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ac = sub.add_parser("arbitrary-cycles", help="Verify arbitrary-m cycle length bounds & sign/constant sensitivity (Theorems 12.1–12.2).")
     p_ac.set_defaults(func=cmd_arbitrary_cycles)
+
+    p_rc = sub.add_parser("record-cycles", help="Verify 192-bit Hercher 186.26B record & global m<=77/82 exclusions (Doc 13).")
+    p_rc.set_defaults(func=cmd_record_cycles)
+
+    p_k7 = sub.add_parser("korec-793", help="Verify sharp Korec theta=0.793 & sub-polynomial cascade milestones (Doc 14).")
+    p_k7.set_defaults(func=cmd_korec_793)
+
+    p_dr = sub.add_parser("deep-repunits", help="Verify omega(3^s)>=4, >63.09%% density & N=255 repunit collapses (Doc 15).")
+    p_dr.set_defaults(func=cmd_deep_repunits)
+
+    p_dl = sub.add_parser("denom-lock", help="Verify Gersonides twin, Mod-24 cycle denominator lock & 21.69B-digit bound (Doc 16).")
+    p_dl.set_defaults(func=cmd_denom_lock)
 
     return parser
 

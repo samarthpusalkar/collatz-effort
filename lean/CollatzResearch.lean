@@ -1,0 +1,6 @@
+import CollatzResearch.Basic
+import CollatzResearch.Doc01Lattice
+import CollatzResearch.Doc02BinaryAlgebra
+import CollatzResearch.Doc03StructuralDynamics
+import CollatzResearch.Doc04Decomposition
+import CollatzResearch.Doc05WaveModel

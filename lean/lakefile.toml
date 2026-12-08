@@ -1,0 +1,6 @@
+name = "collatz_research"
+version = "0.2.0"
+defaultTargets = ["CollatzResearch"]
+
+[[lean_lib]]
+name = "CollatzResearch"

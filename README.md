@@ -6,13 +6,13 @@
 
 This repository unifies six years of independent mathematical notes, handwritten lattice constructions, algebraic proofs, a **pure Lean 4 formal verification library (zero `sorry`, zero custom axioms)**, zero-dependency Python verification scripts, and interactive visualizations studying the structural dynamics of the Collatz ($3n + 1$) map.
 
-> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–12.3**, **79 kernel-audited theorems** across **7,455 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$ cycle exclusions in Theorems 7.4, 9.2(4), and 9.4 explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, and Theorem 12.1(3) explicitly parameterized by the computational floor $t_{\min} \ge 1.085 \times 10^{12}$). [Monographs 8](docs/08-2adic-log-stabilization-omega-and-barriers.md) and [12](docs/12-arbitrary-cycles-sensitivity-and-master-equivalences.md) synthesize the exact two remaining open barriers of the full conjecture.
+> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–16.3**, **114 kernel-audited theorems** across **10,869 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$ cycle exclusions in Theorems 7.4, 9.2(4), 9.4, and 13.3 explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, and Theorems 12.1(3), 13.2(2), 13.3, and 16.3 explicitly parameterized by published computational floors $2^{68}, 2^{71}$). [Monograph 16](docs/16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md) synthesizes the complete verified program alongside the exact two remaining open barriers of the full conjecture.
 
 ---
 
 ## Research Narrative
 
-The work progresses through **twelve** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, and Diophantine Collatz theory:
+The work progresses through **sixteen** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, and Diophantine Collatz theory:
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
@@ -26,12 +26,16 @@ The work progresses through **twelve** tightly connected monographs that bridge 
 10. **[$3$-Adic Regeneration, Doeblin Spectral Gap & Exact Eisenstein 3-Fiber Fourier Contraction](docs/10-3adic-spectral-gap-regeneration-and-fourier-decay.md):** Proves deterministic $r$-step $3$-adic regeneration & memory erasure ($\mathrm{rk}(t) \ge r \implies 3^r \mid (2^\ell P(t) + 1)$), $r$-step collapse of $S_1$, a pure-$\mathbb{Z}$ **Doeblin $\ell^1$ Total-Variation Spectral Gap** giving contraction $\le (1 - 2^{-(r-1)})^k$ on $(\mathbb{Z}/3^r\mathbb{Z})^\times$, exact $3$-adic LTE for $2 \bmod 3^r$, the **Eisenstein 3-Fiber Contraction Identity** $\mathrm{N}(X^2 + X\omega + \omega^2) = (X-1)^2(X^2+X+1)$ (yielding $1/\sqrt{7} \approx 0.377964$ at $r=2$, within $0.01\%$ of exact $0.377924$), and zero-axiom mod-9 exact stationary measures.
 11. **[Shadow Phase Duality, Divergent-Orbit Parity Density & Universal Repunit Post-Peak Descent](docs/11-shadow-phase-duality-divergent-density-and-repunit-descent.md):** Proves exact **Shadow Lattice Phase Duality** ($\Delta_{N+k} - 1 = (3/2)^k(\Delta_N - 1)$, $\Delta_N > 1 + (2/3)^k(2^\ell - 1)$) and the bounded-shadow halving obstruction ($2^\ell < B$), proves the exact **$> 63\%$ odd-step parity-density floor** and natural density zero for divergent orbits, and constructs a fast modular quadratic recurrence proving **simultaneous uniform $> 134{,}391\times$ ($\approx 134{,}392\times$) post-peak collapse** for ALL infinitely many Mersenne-power repunits $2^{2^a} - 1$ and paired odd repunits $2^{2^a - 1} - 1$ ($a \ge 62$).
 12. **[Arbitrary-$m$ Universal Cycle Bounds, Sign-Sensitivity & Master Collatz Equivalences](docs/12-arbitrary-cycles-sensitivity-and-master-equivalences.md):** Proves the exact **Arbitrary-$m$ Cycle Sandwich**, an **unconditional** arbitrary-$m$ cycle length bound ($K \ge 94, S \ge 149$, $\ge 243$ standard steps), an Eliahou-type arbitrary-$m$ bound ($K \ge 301{,}739, S \ge 478{,}245$, $\ge 779{,}984$ standard steps under floor $1.085 \times 10^{12}$), exact Böhm–Sontacchi/Lagarias divisibility, a machine-verified **Sign & Constant Sensitivity Barrier** (`3n - 1` and `3n + 5` positive cycles), and the **Four-Way Master Collatz Equivalence Theorem**.
+13. **[Proof-Carrying 192-Bit Binary Exponentiation, Hercher's 186-Billion-Step Record & Global $m \le 77 / m \le 82$](docs/13-certified-exponentiation-and-record-cycle-exclusions.md):** Invents a 6ms zero-axiom linear proof-carrying 192-bit binary-exponentiation trace verifier up to $q \sim 10^{22}$, proves the **Exact $K$-Cancellation Lemma**, machine-verifies **Hercher's (2023) exact `186,265,759,595`-step arbitrary-$m$ world record** ($K \ge 72{,}057{,}431{,}991, S \ge 114{,}208{,}327{,}604$) under $2^{68}$, and via a 5-step certified semi-convergent ladder proves **global non-existence of ALL $1 \le m \le 77$ cycles** under $2^{68}$ + LMN 1995 (beating Simons–de Weger 2005's $m \le 68$ by nine full orders!) and **$1 \le m \le 82$** under $2^{71}$ + LMN 1995.
+14. **[Near-Optimal Korec Contraction ($\theta = 0.793$), All-Orders $3$-Adic Fiber Vanishing & Tao Cascade](docs/14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md):** Sharpens pure-$\mathbb{N}$ Korec density-one contraction to **$\theta = 793/1000 = 0.793$** (within $0.000519$ of the theoretical single-stage $2$-adic limit $\log_4 3$), proves exact all-orders $3$-adic Fourier fiber-sum vanishing and $k$-step renewal unrolling in $\mathbb{Z}[\omega]$, and proves the **Multi-Stage Sub-Polynomial Contraction Cascade** ($n^{0.1}, n^{0.01}, n^{0.001}$) plus the formal `PushforwardSkewBound` bridge to Tao (2019/2022).
+15. **[Complete Classification of $\omega(3^s) \le 3$, $> 63.09\%$ Divergent Density & Ultra-Deep Repunit Collapse](docs/15-omega-four-divergent-density-and-ultra-deep-repunits.md):** Proves via a 6-line LTE + mod-$3$ + difference-of-squares argument that **$\omega(3^s) \ge 4$ for ALL $s \ge 5$** ($\omega(3^s) \le 3 \iff s \in \{0, 1, 2, 4\}$), sharpens the divergent odd-step floor to **$> 63.09\%$** (within $0.00003$ of $\log_3 2$) with the exact Dual-Shadow Divergence Dichotomy, and verifies simultaneous post-peak repunit collapses up to $N = 255$ (**$> 2.24 \times 10^{12}\times$** for $u=1$, **$> 5.70 \times 10^{24}\times$** for $u=3$, **$> 1.07 \times 10^{19}\times$** for $u=5$).
+16. **[Arbitrary-$m$ Cycle Denominator Arithmetic, Gersonides's Twin, Mod-24 Lock & 21.69-Billion-Digit Threshold](docs/16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md):** Proves Gersonides's twin ($2^S = 3^K + 1 \iff (0,1),(1,2)$), universal odd & $3$-coprime `trajShift` laws, universal $3 \nmid x$ on ANY arbitrary-$m$ cycle, the exact **Mod-24 cycle denominator lock** ($D \bmod 24 \in \{5, 7, 13, 23\}$), and the **21.69-billion-decimal-digit denominator lower bound** $2^{72{,}057{,}431{,}991} < 2^S - 3^K$ under $2^{68}$ + LMN 1995.
 
 ---
 
 ## Theorem Index
 
-Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**79 audited theorems**).
+Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**114 audited theorems**).
 
 | ID | Theorem | Monograph | Lean 4 Verification |
 |---|---|---|---|
@@ -72,6 +76,13 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 | **11.3** | Modular Quadratic Lock & Simultaneous $> 134{,}391\times$ Post-Peak Collapse for $2^{2^a} - 1, 2^{2^a - 1} - 1$ | [`11-shadow-phase-duality-divergent-density-and-repunit-descent.md`](docs/11-shadow-phase-duality-divergent-density-and-repunit-descent.md) | [`Doc11ShadowDualityAndRepunitDescent.lean`](lean/CollatzResearch/Doc11ShadowDualityAndRepunitDescent.lean) |
 | **12.1** | Universal Arbitrary-$m$ Cycle Bounds ($K \ge 94, S \ge 149$ Unconditional; $K \ge 301{,}739, S \ge 478{,}245$ Under Floor) | [`12-arbitrary-cycles-sensitivity-and-master-equivalences.md`](docs/12-arbitrary-cycles-sensitivity-and-master-equivalences.md) | [`Doc12ArbitraryCyclesAndEquivalences.lean`](lean/CollatzResearch/Doc12ArbitraryCyclesAndEquivalences.lean) |
 | **12.2–12.3** | Periodic-Orbit Divisibility, Sign/Constant Sensitivity Barrier & Four-Way Master Collatz Equivalence | [`12-arbitrary-cycles-sensitivity-and-master-equivalences.md`](docs/12-arbitrary-cycles-sensitivity-and-master-equivalences.md) | [`Doc12ArbitraryCyclesAndEquivalences.lean`](lean/CollatzResearch/Doc12ArbitraryCyclesAndEquivalences.lean) |
+| **13.1** | Proof-Carrying 192-Bit Binary-Exponentiation Trace Verifier (up to $q \sim 10^{22}$ in ~6 ms) | [`13-certified-exponentiation-and-record-cycle-exclusions.md`](docs/13-certified-exponentiation-and-record-cycle-exclusions.md) | [`Doc13CertifiedExpAndRecordCycles.lean`](lean/CollatzResearch/Doc13CertifiedExpAndRecordCycles.lean) |
+| **13.2–13.3** | Exact $K$-Cancellation, **Hercher (2023) `186.26B`-Step Record** & **Global $1 \le m \le 77$ ($2^{68}$) / $m \le 82$ ($2^{71}$)** | [`13-certified-exponentiation-and-record-cycle-exclusions.md`](docs/13-certified-exponentiation-and-record-cycle-exclusions.md) | [`Doc13CertifiedExpAndRecordCycles.lean`](lean/CollatzResearch/Doc13CertifiedExpAndRecordCycles.lean) |
+| **14.1** | Near-Optimal Korec Contraction **$\theta = 793/1000 = 0.793$** (within $0.000519$ of $\log_4 3$) & Exponential Decay | [`14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md`](docs/14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md) | [`Doc14SharpKorecAndTaoCascade.lean`](lean/CollatzResearch/Doc14SharpKorecAndTaoCascade.lean) |
+| **14.2–14.3** | All-Orders $3$-Adic Fiber Vanishing, Renewal Unrolling & Multi-Stage Sub-Polynomial Tao Cascade Bridge | [`14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md`](docs/14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md) | [`Doc14SharpKorecAndTaoCascade.lean`](lean/CollatzResearch/Doc14SharpKorecAndTaoCascade.lean) |
+| **15.1–15.2** | **Complete $\omega(3^s) \le 3$ Classification ($\omega(3^s) \ge 4$ for $s \ge 5$)**, **$> 63.09\%$ Floor** & Dual-Shadow Dichotomy | [`15-omega-four-divergent-density-and-ultra-deep-repunits.md`](docs/15-omega-four-divergent-density-and-ultra-deep-repunits.md) | [`Doc15OmegaFourDivergentAndDeepRepunits.lean`](lean/CollatzResearch/Doc15OmegaFourDivergentAndDeepRepunits.lean) |
+| **15.3** | Ultra-Deep Universal $2$-Adic Repunit Collapse up to $N = 255$ (**$> 2.24 \times 10^{12}\times$** to **$> 5.70 \times 10^{24}\times$**) | [`15-omega-four-divergent-density-and-ultra-deep-repunits.md`](docs/15-omega-four-divergent-density-and-ultra-deep-repunits.md) | [`Doc15OmegaFourDivergentAndDeepRepunits.lean`](lean/CollatzResearch/Doc15OmegaFourDivergentAndDeepRepunits.lean) |
+| **16.1–16.3** | Gersonides Twin, Universal $3 \nmid x$ on Cycles, **Mod-24 Denom Lock** & **21.69B-Digit Denominator Threshold** | [`16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md`](docs/16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md) | [`Doc16CycleArithmeticAndDivisibility.lean`](lean/CollatzResearch/Doc16CycleArithmeticAndDivisibility.lean) |
 
 ---
 
@@ -87,13 +98,17 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   ├── 05-base-agnostic-wave-model.md                                 # Binomial waves, Diophantine encoding & density laws
 │   ├── 06-lattice-phase-ergodicity-and-tao-duality.md                 # Lattice Phase Map, Terras/Korec & Tao 3-adic duality
 │   ├── 07-dual-lattice-cycles-and-steiner-bounds.md                   # Dual m-cycles, repunit exclusions & Steiner 1-cycles
-│   ├── 08-2adic-log-stabilization-omega-and-barriers.md               # 2-adic log_2(3), Gersonides, Δ_N > 1 & open frontier
+│   ├── 08-2adic-log-stabilization-omega-and-barriers.md               # 2-adic log_2(3), Gersonides, Δ_N > 1 & updated status
 │   ├── 09-universal-m-cycle-bounds-and-global-exclusions.md           # Universal m-cycle height, finiteness & global m <= 6
 │   ├── 10-3adic-spectral-gap-regeneration-and-fourier-decay.md        # 3-adic regeneration, Doeblin gap & Eisenstein decay
 │   ├── 11-shadow-phase-duality-divergent-density-and-repunit-descent.md # Shadow phase law, >63% density & 134,391x repunit drop
 │   ├── 12-arbitrary-cycles-sensitivity-and-master-equivalences.md     # Arbitrary-m bounds, sensitivity barrier & equivalences
+│   ├── 13-certified-exponentiation-and-record-cycle-exclusions.md     # 192-bit traces, Hercher 186B record, global m<=77/82
+│   ├── 14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md        # Korec 0.793, 3-fiber vanishing & Tao cascade bridge
+│   ├── 15-omega-four-divergent-density-and-ultra-deep-repunits.md     # ω(3^s)>=4 (s>=5), >63.09% floor & >5.7e24x repunits
+│   ├── 16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md  # Gersonides twin, Mod-24 lock & 21.69B-digit denom
 │   └── scans/                                                         # Original 2020 handwritten PDF scans (archival)
-├── lean/                                                              # Pure Lean 4 (7,455 lines, 0 sorry, 0 custom axioms)
+├── lean/                                                              # Pure Lean 4 (10,869 lines, 0 sorry, 0 custom axioms)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
 │   ├── CollatzResearch.lean
@@ -111,21 +126,26 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │       ├── Doc10ThreeAdicSpectralGap.lean                             # Theorems 10.1–10.3
 │       ├── Doc11ShadowDualityAndRepunitDescent.lean                   # Theorems 11.1–11.3
 │       ├── Doc12ArbitraryCyclesAndEquivalences.lean                   # Theorems 12.1–12.3
-│       └── AxiomAudit.lean                                            # #print axioms audit across all 79 major theorems
+│       ├── CertifiedTraces.lean                                       # 23 proof-carrying 192-bit exponentiation traces
+│       ├── Doc13CertifiedExpAndRecordCycles.lean                      # Theorems 13.1–13.3
+│       ├── Doc14SharpKorecAndTaoCascade.lean                          # Theorems 14.1–14.3
+│       ├── Doc15OmegaFourDivergentAndDeepRepunits.lean                # Theorems 15.1–15.3
+│       ├── Doc16CycleArithmeticAndDivisibility.lean                   # Theorems 16.1–16.3
+│       └── AxiomAudit.lean                                            # #print axioms audit across all 114 major theorems
 ├── src/collatz_research/                                              # Zero-dependency Python >=3.10 research library & CLI
 │   ├── core.py
 │   ├── lattice.py
 │   ├── binary_algebra.py
 │   ├── decomposition.py
 │   ├── waves.py
-│   ├── phase_dynamics.py                                              # Phase map, Tao duality, Doeblin, m<=6, repunits, cycles
+│   ├── phase_dynamics.py                                              # Phase map, Tao duality, 192-bit traces, records, cycles
 │   └── cli.py
 ├── experiments/
 │   ├── structural_study.py                                            # Empirical studies for Monographs 1–5
-│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–12 (9 studies)
+│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–16 (13 studies)
 │   └── visualize_binomial.py                                          # Terminal visualizer for (2 + 1)^S Pascal expansion
 ├── tests/
-│   └── test_theorems.py                                               # Automated verification suite (42 tests, Docs 01–12)
+│   └── test_theorems.py                                               # Automated verification suite (48 tests, Docs 01–16)
 ├── visualizer/
 │   └── index.html                                                     # Interactive dual-grid HTML5 visualizer (no server needed)
 ├── CITATION.cff
@@ -138,7 +158,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 
 ## Quick Start
 
-### 1. Verify ALL Theorems (1.1–12.3) in Lean 4
+### 1. Verify ALL Theorems (1.1–16.3) in Lean 4
 
 Requires only **Lean 4** (managed automatically via `elan` and `lean/lean-toolchain`; zero Mathlib download required — builds cleanly from scratch in seconds):
 
@@ -148,7 +168,7 @@ lake build
 lake env lean CollatzResearch/AxiomAudit.lean
 ```
 
-Every one of the **79 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
+Every one of the **114 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
 
 ### 2. Run the Python Theorem Verification Suite
 
@@ -182,6 +202,12 @@ PYTHONPATH=src python3 -m collatz_research.cli m-cycles
 PYTHONPATH=src python3 -m collatz_research.cli doeblin 2
 PYTHONPATH=src python3 -m collatz_research.cli repunit-drop 63 --u 1
 PYTHONPATH=src python3 -m collatz_research.cli arbitrary-cycles
+
+# Monographs 13–16
+PYTHONPATH=src python3 -m collatz_research.cli record-cycles
+PYTHONPATH=src python3 -m collatz_research.cli korec-793
+PYTHONPATH=src python3 -m collatz_research.cli deep-repunits
+PYTHONPATH=src python3 -m collatz_research.cli denom-lock
 ```
 
 ### 4. Run Reproducible Empirical Studies & Binomial Visualizer

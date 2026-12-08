@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/05."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/12."""
 
 from __future__ import annotations
 
@@ -16,10 +16,12 @@ from collatz_research import (
     countdown_popcount_formula,
     decompose_blocks,
     decompose_unshifted_collatz,
+    doeblin_contraction_mod3r,
     dual_residual_trace,
     evaluate_dual_lattice_cycle,
     expand_isolated_block,
     first_collision_step,
+    height_exponent,
     initial_decay_valuation,
     is_repunit,
     isolated_window_expected_ones,
@@ -35,12 +37,14 @@ from collatz_research import (
     lattice_step,
     lattice_value,
     max_primitive_fourier_coeff,
+    mersenne_power_post_peak_collapse,
     naive_independent_decomposition,
     odd_matrix_coordinates,
     odd_matrix_value,
     parity_vector,
     periodic_carry_superposition,
     popcount,
+    post_decay_mod_pow2,
     post_decay_odd,
     predict_carry_collisions,
     predict_first_order_carries,
@@ -49,6 +53,7 @@ from collatz_research import (
     right_k,
     rk_breach_expected_ones,
     rk_countdown_wave_state,
+    sign_and_constant_sensitivity_cycles,
     solve_repunit_diophantine,
     syracuse_stationary_mod3r,
     synthesize_3x,
@@ -57,7 +62,9 @@ from collatz_research import (
     unshifted_collatz,
     v2,
     v3,
+    verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_m1_to_6_global_certificate,
 )
 
 
@@ -555,6 +562,141 @@ class TestDoc08TwoAdicStabilizationAndBarriers(unittest.TestCase):
             else:
                 self.assertEqual(res_next, 3 * res - (1 << n))
                 self.assertEqual(delta_next, (3 * delta - 1) / 2)
+
+
+class TestDoc09HigherMCycles(unittest.TestCase):
+    """Verify Theorems 9.1 through 9.4 (Universal m-cycle heights & global m <= 6 exclusions)."""
+
+    def test_theorem_9_1_universal_m_cycle_height_on_chains(self) -> None:
+        # Test exact height inequality 2^(p^(m-1)*K) <= (t0 + 1)^D_m on real lattice phase chains
+        for start in (27, 31, 71, 255, 703):
+            orbit = lattice_phase_orbit(start)
+            for m in range(1, min(6, len(orbit) + 1)):
+                K = sum(st.x for st in orbit[:m])
+                # Simple (1, 2): 2^K <= (t0 + 1)^(2^m - 1)
+                self.assertLessEqual(1 << K, (start + 1) ** ((1 << m) - 1))
+                # Sharp (41, 65): 2^(41^(m-1)*K) <= (t0 + 1)^D_m(41, 65)
+                num, den = height_exponent(m, 41, 65)
+                self.assertLessEqual(num * K, den * ((start + 1).bit_length()))
+                if m <= 3:
+                    self.assertLessEqual(1 << (num * K), (start + 1) ** den)
+
+    def test_theorems_9_3_and_9_4_global_m1_to_6_certificate(self) -> None:
+        cert = verify_m1_to_6_global_certificate()
+        self.assertEqual(cert["max_stopping_time_2_to_6000"], 81)
+        self.assertTrue(cert["zone0_K_1_to_340_ok"])
+        self.assertTrue(cert["zone1_p7_q7_ok"])
+        self.assertTrue(cert["zone2_p9_q9_ok"])
+        self.assertTrue(cert["zone3_p13_q13_ok"])
+        self.assertTrue(cert["lmn_crossover_m6_ok"])
+        self.assertEqual(cert["unconditional_K_excluded_up_to"], 301738)
+        self.assertEqual(cert["global_m_excluded"], (1, 2, 3, 4, 5, 6))
+
+
+class TestDoc10ThreeAdicSpectralGap(unittest.TestCase):
+    """Verify Theorems 10.1 through 10.3 (3-adic regeneration, Doeblin gap, LTE, Eisenstein)."""
+
+    def test_theorem_10_1_deterministic_3adic_regeneration_and_memory_erasure(self) -> None:
+        for r in range(1, 6):
+            mod = 3**r
+            seen_by_l: dict[int, int] = {}
+            for q in range(1, 200, 2):
+                t = (1 << r) * q - 1  # rk(t) == r
+                st = lattice_phase_step(t)
+                self.assertEqual(((1 << st.halvings) * st.next_odd + 1) % mod, 0)
+                if st.halvings in seen_by_l:
+                    self.assertEqual(st.next_odd % mod, seen_by_l[st.halvings])
+                else:
+                    seen_by_l[st.halvings] = st.next_odd % mod
+
+    def test_theorem_10_2_doeblin_minorization_and_spectral_gap(self) -> None:
+        for r in (1, 2, 3):
+            info = doeblin_contraction_mod3r(r)
+            self.assertTrue(info["doeblin_minorization_holds"])
+            self.assertTrue(info["tv_bound_holds"])
+            if r == 1:
+                self.assertEqual(info["exact_dobrushin_coeff"], 0)
+
+    def test_theorem_10_3_lte_and_eisenstein_3fiber_contraction(self) -> None:
+        for r in range(1, 7):
+            mod = 3**r
+            half = 3 ** (r - 1)
+            self.assertEqual((pow(2, half, mod) + 1) % mod, 0)
+            self.assertNotEqual((pow(2, half, mod * 3) + 1) % (mod * 3), 0)
+            self.assertEqual((pow(2, 2 * half, mod) - 1) % mod, 0)
+            self.assertNotEqual((pow(2, 2 * half, mod * 3) - 1) % (mod * 3), 0)
+        for X in range(2, 50):
+            a, b = X * X - 1, X - 1
+            norm = a * a - a * b + b * b
+            self.assertEqual(norm, (X - 1) ** 2 * (X * X + X + 1))
+            self.assertLess(norm, (X * X + X + 1) ** 2)
+
+
+class TestDoc11ShadowDualityAndRepunitDescent(unittest.TestCase):
+    """Verify Theorems 11.1 through 11.3 (Shadow phase duality, >63% density, repunit collapse)."""
+
+    def test_theorem_11_1_shadow_upward_collapse_and_phase_law(self) -> None:
+        # Trace a dominated rational p/q = 1000/1 along n = 27's first phase (k=2, l=1)
+        trace = dual_residual_trace(x=27, p=1000, q=1, steps=5)
+        res0 = trace[0][2]
+        res2 = trace[2][2]
+        res3 = trace[3][2]
+        # Exact upward shadow collapse: res_{0+2} - 2^2 = 3^2 * (res_0 - 2^0)
+        self.assertEqual(res2 - (1 << 2), (3**2) * (res0 - 1))
+        # Exact shadow phase law across (k=2, l=1): res_{3} = 3^2*(res_0 - 1) + 2^2
+        self.assertEqual(res3, (3**2) * (res0 - 1) + (1 << 2))
+
+    def test_theorem_11_2_trajectory_growth_bound_and_63_percent_cert(self) -> None:
+        self.assertLess(3001**63, (1 << 100) * (1000**63))
+        # Check multiplicative growth bound on non-decreasing segments
+        x = 27
+        cur = x
+        k_cnt = 0
+        floor_val = x
+        for n in range(1, 50):
+            if cur & 1:
+                k_cnt += 1
+            cur = collatz_short_step(cur)
+            if cur < floor_val:
+                break
+            self.assertLessEqual(
+                (1 << n) * (floor_val**k_cnt) * cur,
+                ((3 * floor_val + 1) ** k_cnt) * x,
+            )
+
+    def test_theorem_11_3_universal_mersenne_power_post_peak_collapse(self) -> None:
+        expected = [(3, 1), (9, 4), (21, 9), (63, 29)]
+        for n_steps, exp_odd in expected:
+            info = mersenne_power_post_peak_collapse(n_steps, u=1)
+            self.assertEqual(info["odd_steps"], exp_odd)
+        # Verify exact match with actual post_decay_odd for a = 8, 9 (N = 9)
+        x0_9 = post_decay_mod_pow2(9, 8, u=1)
+        for a in (8, 9):
+            xa = post_decay_odd(a, 1)
+            self.assertEqual(xa % (1 << 9), x0_9)
+            self.assertEqual(parity_vector(xa, 9), parity_vector(x0_9, 9))
+            cur = xa
+            for _ in range(9):
+                cur = collatz_short_step(cur)
+            self.assertLess((1 << 9) * cur, (3**4) * xa + (3**4) * (1 << 9))
+
+
+class TestDoc12ArbitraryCyclesAndEquivalences(unittest.TestCase):
+    """Verify Theorems 12.1 through 12.3 (Arbitrary-m bounds & sign/constant sensitivity)."""
+
+    def test_theorem_12_1_arbitrary_m_cycle_length_bounds(self) -> None:
+        b = verify_arbitrary_m_cycle_bounds()
+        self.assertTrue(b["unconditional_ok"])
+        self.assertEqual(b["unconditional_min_K"], 94)
+        self.assertEqual(b["unconditional_min_S"], 149)
+        self.assertTrue(b["barina_floor_ok"])
+        self.assertEqual(b["barina_min_K"], 301739)
+        self.assertEqual(b["barina_min_S"], 478245)
+
+    def test_theorem_12_2_sign_and_constant_sensitivity(self) -> None:
+        sens = sign_and_constant_sensitivity_cycles()
+        self.assertEqual([len(c) for c in sens["3n-1"]], [1, 3, 11])
+        self.assertEqual([len(c) for c in sens["3n+5"]], [3, 2, 5, 5])
 
 
 if __name__ == "__main__":

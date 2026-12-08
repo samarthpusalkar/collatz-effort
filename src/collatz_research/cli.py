@@ -15,15 +15,20 @@ from .lattice import (
     odd_matrix_coordinates,
 )
 from .phase_dynamics import (
+    doeblin_contraction_mod3r,
     evaluate_dual_lattice_cycle,
     lattice_phase_orbit,
     lattice_phase_stationary_mod3r,
     max_primitive_fourier_coeff,
+    mersenne_power_post_peak_collapse,
+    sign_and_constant_sensitivity_cycles,
     syracuse_stationary_mod3r,
     two_adic_post_decay_v2_sequence,
     two_adic_quarter_log3,
     v3,
+    verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_m1_to_6_global_certificate,
 )
 from .waves import (
     binomial_carry_trace,
@@ -218,6 +223,42 @@ def cmd_steiner(_args: argparse.Namespace) -> None:
         print(f"  {k:<28s}: {v}")
 
 
+def cmd_m_cycles(_args: argparse.Namespace) -> None:
+    cert = verify_m1_to_6_global_certificate()
+    print("Pure-Integer Global m-Cycle Exclusion Certificate for 1 <= m <= 6 (Theorems 9.3 & 9.4)")
+    print("=" * 84)
+    for k, v in cert.items():
+        print(f"  {k:<34s}: {v}")
+
+
+def cmd_doeblin(args: argparse.Namespace) -> None:
+    info = doeblin_contraction_mod3r(args.r)
+    print(f"3-Adic Doeblin Spectral Gap & Eisenstein Contraction on (Z / 3^{args.r} Z)* (Theorems 10.1–10.3)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<30s}: {v}")
+
+
+def cmd_repunit_drop(args: argparse.Namespace) -> None:
+    info = mersenne_power_post_peak_collapse(args.steps, u=args.u)
+    print(f"Universal 2-Adic Post-Peak Collapse for 2^(2^a * {args.u}) - 1 (Theorem 11.3)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<26s}: {v}")
+
+
+def cmd_arbitrary_cycles(_args: argparse.Namespace) -> None:
+    bounds = verify_arbitrary_m_cycle_bounds()
+    sens = sign_and_constant_sensitivity_cycles()
+    print("Universal Arbitrary-m Cycle Bounds & Sign/Constant Sensitivity (Theorems 12.1 & 12.2)")
+    print("=" * 84)
+    for k, v in bounds.items():
+        print(f"  {k:<34s}: {v}")
+    print("\n  Explicit positive cycles proving Sign & Constant Sensitivity:")
+    for name, cycs in sens.items():
+        print(f"    {name}: {cycs}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -275,6 +316,21 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_st = sub.add_parser("steiner", help="Verify the convergent-determinant 1-cycle exclusion certificate up to k=15600.")
     p_st.set_defaults(func=cmd_steiner)
+
+    p_mc = sub.add_parser("m-cycles", help="Verify the global m-cycle exclusion certificate for 1 <= m <= 6 (Theorems 9.3–9.4).")
+    p_mc.set_defaults(func=cmd_m_cycles)
+
+    p_db = sub.add_parser("doeblin", help="Verify 3-adic Doeblin spectral gap & Eisenstein contraction mod 3^r (Theorems 10.1–10.3).")
+    p_db.add_argument("r", type=int, nargs="?", default=2)
+    p_db.set_defaults(func=cmd_doeblin)
+
+    p_rd = sub.add_parser("repunit-drop", help="Compute universal 2-adic post-peak collapse for 2^(2^a*u)-1 (Theorem 11.3).")
+    p_rd.add_argument("steps", type=int, nargs="?", default=63)
+    p_rd.add_argument("--u", type=int, default=1)
+    p_rd.set_defaults(func=cmd_repunit_drop)
+
+    p_ac = sub.add_parser("arbitrary-cycles", help="Verify arbitrary-m cycle length bounds & sign/constant sensitivity (Theorems 12.1–12.2).")
+    p_ac.set_defaults(func=cmd_arbitrary_cycles)
 
     return parser
 

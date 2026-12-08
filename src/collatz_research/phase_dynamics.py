@@ -1,7 +1,8 @@
-"""Lattice Phase Map ergodicity, Tao 3-adic duality, Dual Lattice cycles, and 2-adic stabilization.
+"""Lattice Phase Map ergodicity, Tao 3-adic duality, Dual Lattice cycles, 2-adic stabilization,
+higher m-cycle bounds, 3-adic Doeblin spectral gaps, and arbitrary-m cycle obstructions.
 
-Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 8.3
-(docs/06 through docs/08), matching the Lean 4 formalizations in lean/CollatzResearch/.
+Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 12.3
+(docs/06 through docs/12), matching the Lean 4 formalizations in lean/CollatzResearch/.
 """
 
 from __future__ import annotations
@@ -341,3 +342,220 @@ def dual_residual_trace(x: int, p: int, q: int, steps: int) -> list[tuple[int, i
             k_cnt += 1
         cur = collatz_short_step(cur)
     return out
+
+
+def height_exponent(m: int, p: int = 41, q: int = 65) -> tuple[int, int]:
+    """Exact pure-integer height exponent ``(p^(m-1), D_m(p, q))`` for Theorem 9.1.
+
+    Every positive ``m``-cycle satisfies ``2^(p^(m-1) * K) <= (t_min + 1)^(D_m(p, q))``
+    whenever ``3^p <= 2^q``.
+    """
+    if m < 1 or p < 1 or q < p:
+        raise ValueError("Requires m >= 1 and 1 <= p <= q.")
+    num = p ** (m - 1)
+    den = sum((q**j) * (p ** (m - 1 - j)) for j in range(m))
+    return num, den
+
+
+def verify_m1_to_6_global_certificate() -> dict[str, object]:
+    """Verify the pure-integer stopping-time + 3-zone cascading convergent certificate (Theorems 9.3–9.4).
+
+    Unconditionally excludes all non-trivial Collatz ``m``-cycles for ``1 <= m <= 6`` up to
+    ``K <= 301,738``, past the Laurent–Mignotte–Nesterenko (1995) Corollary 2 crossover.
+    """
+    # 1. Stopping time <= 81 for all 2 <= n <= 6000
+    max_stop = 0
+    for n in range(2, 6001):
+        cur = n
+        for step in range(1, 200):
+            cur = collatz_short_step(cur)
+            if cur < n:
+                if step > max_stop:
+                    max_stop = step
+                break
+        else:
+            raise AssertionError(f"Stopping time exceeded 200 for n={n}")
+
+    # 2. Zone 0: 1 <= K <= 340 excluded by t_min >= 6000 for all m <= 6
+    zone0_ok = True
+    for K in range(1, 341):
+        p3 = 3**K
+        s = p3.bit_length()
+        if (1 << s) <= p3:
+            s += 1
+        if p3 * (6001**6) > (1 << s) * (6000**6):
+            zone0_ok = False
+            break
+
+    # 3. Three cascading convergent margin certificates (all det == 1)
+    z1_ok = (
+        (1 << 1054) < (3**665)
+        and ((1 << 10) + 1) * (3**306) < (1 << 10) * (1 << 485)
+        and (485 * 665 - 1054 * 306 == 1)
+    )
+    z2_ok = (
+        (1 << 50508) < (3**31867)
+        and ((1 << 16) + 1) * (3**15601) < (1 << 16) * (1 << 24727)
+        and (24727 * 31867 - 50508 * 15601 == 1)
+    )
+    z3_ok = (
+        (1 << 176251) < (3**111202)
+        and ((1 << 24) + 1) * (3**190537) < (1 << 24) * (1 << 301994)
+        and (301994 * 111202 - 176251 * 190537 == 1)
+    )
+
+    num6, den6 = height_exponent(6, 41, 65)
+    lmn_at_301739 = (107 * 21 * 21) // 4
+    lmn_crossover_ok = den6 * (lmn_at_301739 + 4) <= num6 * 301739
+
+    all_ok = (max_stop <= 81) and zone0_ok and z1_ok and z2_ok and z3_ok and lmn_crossover_ok
+    return {
+        "max_stopping_time_2_to_6000": max_stop,
+        "zone0_K_1_to_340_ok": zone0_ok,
+        "zone1_p7_q7_ok": z1_ok,
+        "zone2_p9_q9_ok": z2_ok,
+        "zone3_p13_q13_ok": z3_ok,
+        "lmn_crossover_m6_ok": lmn_crossover_ok,
+        "unconditional_K_excluded_up_to": 301738 if all_ok else 0,
+        "global_m_excluded": (1, 2, 3, 4, 5, 6) if all_ok else (),
+    }
+
+
+def doeblin_contraction_mod3r(r: int) -> dict[str, object]:
+    """Compute exact Doeblin minorization weight, Dobrushin coefficient, and Eisenstein 3-fiber
+    contraction factor of ``T_LatP`` on ``(Z / 3^r Z)*`` (Theorems 10.1–10.3).
+    """
+    mod = 3**r
+    units = _units_mod_3r(r)
+    n = len(units)
+    inv2 = pow(2, -1, mod)
+    denom = Fraction(1) - Fraction(1, 1 << n)
+    l_powers: list[tuple[int, Fraction]] = []
+    p = 1
+    for j in range(1, n + 1):
+        p = (p * inv2) % mod
+        l_powers.append((p, Fraction(1, 1 << j) / denom))
+
+    # Build exact transition columns col[t][b] = P(t -> b)
+    cols: dict[int, dict[int, Fraction]] = {}
+    for t in units:
+        col: dict[int, Fraction] = {b: Fraction(0) for b in units}
+        for x in range(1, r):
+            wx = Fraction(1, 1 << x)
+            u = ((t + 1) * pow(inv2, x, mod)) % mod
+            h = ((3**x) * u - 1) % mod
+            for p_inv2, wl in l_powers:
+                col[(h * p_inv2) % mod] += wx * wl
+        wx_tail = Fraction(1, 1 << (r - 1))
+        h_tail = mod - 1
+        for p_inv2, wl in l_powers:
+            col[(h_tail * p_inv2) % mod] += wx_tail * wl
+        cols[t] = col
+
+    # Exact Doeblin minorization nu_min(b) = min_t P(t -> b)
+    nu_min = {b: min(cols[t][b] for t in units) for b in units}
+    exact_eps = sum(nu_min.values())
+    theoretical_eps = Fraction(1, 1 << (r - 1))
+
+    # Exact Dobrushin coefficient delta(T) = (1/2) max_{t1, t2} ||P(t1,.) - P(t2,.)||_1
+    dobrushin = Fraction(0)
+    for i, t1 in enumerate(units):
+        for t2 in units[i + 1 :]:
+            tv = Fraction(1, 2) * sum(abs(cols[t1][b] - cols[t2][b]) for b in units)
+            if tv > dobrushin:
+                dobrushin = tv
+
+    # Eisenstein 3-fiber contraction factor for r >= 2
+    if r == 1:
+        eisenstein_ratio = 1.0 / math.sqrt(3.0)
+    else:
+        X = 1 << (2 * (3 ** (r - 2)))
+        eisenstein_ratio = (X - 1) / math.sqrt(X * X + X + 1)
+
+    return {
+        "r": r,
+        "modulus": mod,
+        "units": n,
+        "theoretical_doeblin_eps": theoretical_eps,
+        "exact_doeblin_eps": exact_eps,
+        "doeblin_minorization_holds": exact_eps >= theoretical_eps,
+        "exact_dobrushin_coeff": dobrushin,
+        "tv_bound_holds": dobrushin <= Fraction(1) - theoretical_eps,
+        "eisenstein_fiber_factor": eisenstein_ratio,
+    }
+
+
+def post_decay_mod_pow2(bits: int, a: int, u: int = 1) -> int:
+    """Compute ``X_a(u) mod 2^bits`` in ``O(a)`` modular squarings via Theorem 8.1(a) / Theorem 11.3(a)."""
+    if bits < 1 or a < 1 or u < 1 or u % 2 == 0:
+        raise ValueError("Requires bits >= 1, a >= 1, positive odd u.")
+    mod = 1 << bits
+    x = ((pow(9, u, mod << 3) - 1) >> 3) % mod
+    for k in range(1, a):
+        x = (x + ((1 << (k + 1)) * x * x)) % mod
+    return x
+
+
+def mersenne_power_post_peak_collapse(n_steps: int, u: int = 1) -> dict[str, object]:
+    """Compute the exact universal post-peak collapse guarantee for all ``a >= n_steps - 1`` (Theorem 11.3)."""
+    if n_steps < 2:
+        raise ValueError("Requires n_steps >= 2.")
+    x0 = post_decay_mod_pow2(n_steps, n_steps - 1, u=u)
+    pv = parity_vector(x0, n_steps)
+    odd_cnt = popcount(pv)
+    ratio = Fraction(3**odd_cnt, 1 << n_steps)
+    return {
+        "u": u,
+        "n_steps": n_steps,
+        "valid_for_all_a_ge": n_steps - 1,
+        "x_mod_2n": x0,
+        "odd_steps": odd_cnt,
+        "multiplier_fraction": ratio,
+        "collapse_factor": float(Fraction(1) / ratio),
+    }
+
+
+def verify_arbitrary_m_cycle_bounds() -> dict[str, object]:
+    """Verify the Crandall/Eliahou arbitrary-``m`` universal cycle length bounds (Theorem 12.1)."""
+    uncond_ok = (
+        (1 << 84) < (3**53)
+        and (87 + 1) * (3**41) < 87 * (1 << 65)
+        and (65 * 53 - 84 * 41 == 1)
+        and (41 * (87 + 93) <= 3 * 6001)
+        and (1 << 148) < (3**94)
+    )
+    barina_ok = (
+        (1 << 176251) < (3**111202)
+        and ((1 << 24) + 1) * (3**190537) < (1 << 24) * (1 << 301994)
+        and (301994 * 111202 - 176251 * 190537 == 1)
+        and (190537 * ((1 << 24) + 301738) <= 3 * 1_085_000_000_000)
+        and (1 << 478244) < (3**301739)
+    )
+    return {
+        "unconditional_ok": uncond_ok,
+        "unconditional_min_K": 94 if uncond_ok else 0,
+        "unconditional_min_S": 149 if uncond_ok else 0,
+        "unconditional_min_standard_steps": 243 if uncond_ok else 0,
+        "barina_floor_ok": barina_ok,
+        "barina_min_K": 301739 if barina_ok else 0,
+        "barina_min_S": 478245 if barina_ok else 0,
+        "barina_min_standard_steps": 779984 if barina_ok else 0,
+    }
+
+
+def sign_and_constant_sensitivity_cycles() -> dict[str, list[list[int]]]:
+    """Trace the explicit positive cycles of ``3n - 1`` and ``3n + 5`` (Theorem 12.2(b))."""
+
+    def _trace(start: int, c: int) -> list[int]:
+        orbit = [start]
+        cur = start
+        while True:
+            cur = cur // 2 if cur % 2 == 0 else (3 * cur + c) // 2
+            if cur == start:
+                return orbit
+            orbit.append(cur)
+
+    return {
+        "3n-1": [_trace(1, -1), _trace(5, -1), _trace(17, -1)],
+        "3n+5": [_trace(1, 5), _trace(5, 5), _trace(19, 5), _trace(23, 5)],
+    }

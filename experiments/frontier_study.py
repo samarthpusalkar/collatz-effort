@@ -1,27 +1,33 @@
-"""Reproducible computational studies for Monographs 06-08 (Phase Ergodicity, Tao Duality, Dual Cycles, 2-Adic Stabilization).
+"""Reproducible computational studies for Monographs 06-12 (Phase Ergodicity, Tao Duality, Dual Cycles,
+2-Adic Stabilization, Global m<=6 Cycles, 3-Adic Doeblin Spectral Gap, Repunit Descent, Arbitrary-m Bounds).
 
 Usage:
-    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega]
+    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary]
 """
 
 from __future__ import annotations
 
 import argparse
-import math
 
 from collatz_research import (
     bad_parity_count,
+    doeblin_contraction_mod3r,
     evaluate_dual_lattice_cycle,
+    height_exponent,
     lattice_phase_mgf,
     lattice_phase_stationary_mod3r,
     max_primitive_fourier_coeff,
+    mersenne_power_post_peak_collapse,
     popcount,
     post_decay_odd,
+    sign_and_constant_sensitivity_cycles,
     syracuse_stationary_mod3r,
     two_adic_post_decay_v2_sequence,
     two_adic_quarter_log3,
     v2,
+    verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_m1_to_6_global_certificate,
 )
 
 
@@ -109,13 +115,67 @@ def study_omega_lower_bounds() -> None:
           f"{[(s, popcount(3**s)) for s in range(1, 501) if popcount(3**s) <= 5]}")
 
 
+def study_m1_to_6_global() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 6: Universal m-Cycle Exponential Height & Global Exclusion for 1 <= m <= 6 (Doc 09)")
+    print("=" * 80)
+    for m in range(1, 7):
+        num, den = height_exponent(m, 41, 65)
+        print(f"  m={m}: sharp exponent 41^{m-1}/D_{m}(41,65) = {num/den:.8f}")
+    cert = verify_m1_to_6_global_certificate()
+    print(f"\n  Max stopping time (2..6000)         : {cert['max_stopping_time_2_to_6000']}")
+    print(f"  Unconditional K excluded (m <= 6)   : up to K = {cert['unconditional_K_excluded_up_to']:,}")
+    print(f"  Global m excluded (under LMN 1995)  : {cert['global_m_excluded']}")
+
+
+def study_3adic_doeblin() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 7: 3-Adic Doeblin Spectral Gap & Eisenstein 3-Fiber Contraction (Doc 10)")
+    print("=" * 80)
+    print(f"{'r':>2}  {'3^r':>4}  {'eps_theory':>10}  {'eps_exact':>12}  {'dobrushin':>12}  {'eisenstein':>10}")
+    print("-" * 80)
+    for r in (1, 2, 3):
+        info = doeblin_contraction_mod3r(r)
+        print(
+            f"{r:2d}  {info['modulus']:4d}  {str(info['theoretical_doeblin_eps']):>10s}  "
+            f"{float(info['exact_doeblin_eps']):12.6f}  {float(info['exact_dobrushin_coeff']):12.6f}  "
+            f"{info['eisenstein_fiber_factor']:10.6f}"
+        )
+
+
+def study_repunit_post_peak_collapse() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 8: Universal 2-Adic Post-Peak Collapse for Infinite Repunits 2^(2^a) - 1 (Doc 11)")
+    print("=" * 80)
+    for n_steps in (3, 9, 21, 63):
+        info = mersenne_power_post_peak_collapse(n_steps, u=1)
+        print(
+            f"  N={n_steps:2d} (all a >= {info['valid_for_all_a_ge']:2d}): "
+            f"oddSteps={info['odd_steps']:2d}, drop factor > {info['collapse_factor']:10,.1f}x"
+        )
+
+
+def study_arbitrary_m_and_sensitivity() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 9: Arbitrary-m Universal Cycle Bounds & Sign/Constant Sensitivity (Doc 12)")
+    print("=" * 80)
+    b = verify_arbitrary_m_cycle_bounds()
+    print(f"  Unconditional arbitrary-m bound : K >= {b['unconditional_min_K']}, "
+          f"S >= {b['unconditional_min_S']} ({b['unconditional_min_standard_steps']} std steps)")
+    print(f"  Under Barina floor (t >= 2^68)  : K >= {b['barina_min_K']:,}, "
+          f"S >= {b['barina_min_S']:,} ({b['barina_min_standard_steps']:,} std steps)")
+    sens = sign_and_constant_sensitivity_cycles()
+    for name, cycs in sens.items():
+        print(f"  Positive cycles of {name:<4s}        : {cycs}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-08).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-12).")
     parser.add_argument(
         "study",
         nargs="?",
         default="all",
-        choices=("all", "tao", "mgf", "cycles", "stabilize", "omega"),
+        choices=("all", "tao", "mgf", "cycles", "stabilize", "omega", "m6", "doeblin", "repunit-drop", "arbitrary"),
     )
     args = parser.parse_args()
     if args.study in ("all", "tao"):
@@ -128,6 +188,14 @@ def main() -> None:
         study_2adic_stabilization()
     if args.study in ("all", "omega"):
         study_omega_lower_bounds()
+    if args.study in ("all", "m6"):
+        study_m1_to_6_global()
+    if args.study in ("all", "doeblin"):
+        study_3adic_doeblin()
+    if args.study in ("all", "repunit-drop"):
+        study_repunit_post_peak_collapse()
+    if args.study in ("all", "arbitrary"):
+        study_arbitrary_m_and_sensitivity()
 
 
 if __name__ == "__main__":

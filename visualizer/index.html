@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collatz Dual-Grid Research Visualizer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #141829;
+      color: #e9ecf5;
+      min-height: 100vh;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #1b223b;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid #283358;
+    }
+
+    .header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ff5c77;
+      white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #111526;
+      border: 1px solid #2a3761;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #a9b4d4;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: #ff5c77;
+      color: #fff;
+    }
+
+    .mode-btn:hover:not(.active) {
+      color: #fff;
+      background: #1e2847;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .search-box input {
+      padding: 7px 12px;
+      border: 1px solid #2b3a67;
+      border-radius: 999px;
+      background: #111526;
+      color: #fff;
+      width: 145px;
+      outline: none;
+      font-size: 0.85rem;
+    }
+
+    .search-box input:focus {
+      border-color: #ff5c77;
+    }
+
+    .search-box button {
+      padding: 7px 14px;
+      background: #ff5c77;
+      border: none;
+      border-radius: 999px;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .search-box button.secondary {
+      background: #28365f;
+    }
+
+    .search-box button:hover {
+      filter: brightness(1.1);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: #c7d0ea;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.clicked { background: #ff5c77; }
+    .legend-dot.odd { background: #ff9f1c; }
+    .legend-dot.even { background: #ffd166; }
+    .legend-dot.collapse { background: #2ec4b6; }
+    .legend-dot.same-val { background: transparent; border: 2px dashed #7cc6fe; }
+
+    .subtitle-bar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      background: #151b30;
+      border-bottom: 1px solid #242f52;
+      padding: 6px 18px;
+      font-size: 0.8rem;
+      color: #9fb0db;
+      z-index: 900;
+    }
+
+    .subtitle-bar strong {
+      color: #e9ecf5;
+    }
+
+    .grid-container {
+      margin-top: 90px;
+      padding: 16px 20px 80px 20px;
+      overflow: auto;
+      height: calc(100vh - 90px);
+    }
+
+    .grid {
+      display: grid;
+      gap: 7px;
+      width: max-content;
+    }
+
+    .col-header {
+      background: #1d2c54;
+      padding: 9px 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: #ff7b93;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      min-width: 74px;
+    }
+
+    .col-header.margin-col {
+      background: #182342;
+      color: #7cc6fe;
+      min-width: 66px;
+    }
+
+    .row-header {
+      background: #1d2c54;
+      padding: 9px 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #ff7b93;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .row-header.delta-header {
+      background: #17203a;
+      color: #7cc6fe;
+      font-weight: 600;
+    }
+
+    .cell {
+      background: #1b2440;
+      padding: 10px 8px;
+      border-radius: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      font-size: 0.82rem;
+      min-width: 74px;
+      border: 2px solid transparent;
+      user-select: none;
+    }
+
+    .cell:hover {
+      background: #26355e;
+      transform: scale(1.04);
+    }
+
+    .cell.first-col {
+      border-left: 3px solid #ff5c77;
+    }
+
+    .cell.canonical-col {
+      border-bottom: 2px solid #283a66;
+    }
+
+    .cell.clicked {
+      background: #ff5c77 !important;
+      color: #fff;
+      font-weight: 700;
+      border-color: #fff;
+      box-shadow: 0 0 14px rgba(255, 92, 119, 0.55);
+    }
+
+    .cell.highlight-odd {
+      background: #ff9f1c !important;
+      color: #111;
+      font-weight: 700;
+      border-color: #ffbe5c;
+    }
+
+    .cell.highlight-even {
+      background: #ffd166 !important;
+      color: #111;
+      font-weight: 600;
+      border-color: #ffe299;
+    }
+
+    .cell.highlight-collapse {
+      background: #2ec4b6 !important;
+      color: #081c1a;
+      font-weight: 700;
+      border-color: #80eddf;
+    }
+
+    .cell.highlight-same {
+      border: 2px dashed #7cc6fe;
+      background: #21345c;
+    }
+
+    .info-panel {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1b223b;
+      border: 1px solid #2e3c68;
+      padding: 15px 18px;
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      width: 380px;
+      max-width: calc(100vw - 36px);
+      font-size: 0.84rem;
+      z-index: 200;
+      display: none;
+    }
+
+    .info-panel.visible {
+      display: block;
+    }
+
+    .info-panel h3 {
+      color: #ff5c77;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    .meta-row {
+      margin: 4px 0;
+      line-height: 1.45;
+      color: #d6ddf2;
+    }
+
+    .meta-row code {
+      background: #111526;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #8ce99a;
+      font-size: 0.78rem;
+    }
+
+    .sequence {
+      margin-top: 6px;
+      word-break: break-word;
+      line-height: 1.65;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sequence span {
+      padding: 2px 6px;
+      border-radius: 7px;
+      margin: 2px;
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .sequence span.odd { background: #ff9f1c; color: #111; }
+    .sequence span.even { background: #ffd166; color: #111; }
+    .sequence span.collapse { background: #2ec4b6; color: #081c1a; }
+
+    .load-more {
+      grid-column: 1 / -1;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .load-more button {
+      padding: 9px 24px;
+      background: #23335c;
+      border: 1px solid #35497e;
+      border-radius: 999px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .load-more button:hover {
+      background: #2f4478;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #94a3c8;
+      cursor: pointer;
+      font-size: 1.25rem;
+    }
+
+    .close-btn:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Collatz Dual-Grid Visualizer</h1>
+
+    <div class="mode-switch" role="tablist">
+      <button id="btnLattice" class="mode-btn active" onclick="setMode('lattice')">
+        2020 Lattice: 2^x(y+1) - 1
+      </button>
+      <button id="btnMatrix" class="mode-btn" onclick="setMode('matrix')">
+        2-Adic Matrix: (2r+1) * 2^c
+      </button>
+    </div>
+
+    <div class="search-box">
+      <input type="number" id="searchInput" min="1" placeholder="Enter integer..." />
+      <button onclick="searchNumber()">Find</button>
+      <button class="secondary" onclick="clearHighlights()">Clear</button>
+    </div>
+
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="subtitle-bar" id="subtitleBar"></div>
+
+  <div class="grid-container" id="gridContainer">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="info-panel" id="infoPanel">
+    <button class="close-btn" onclick="closeInfoPanel()">&times;</button>
+    <h3 id="infoTitle">Collatz Trajectory</h3>
+    <div id="infoMeta"></div>
+    <div style="margin-top: 8px">
+      <strong id="infoSeqLabel">Sequence:</strong>
+      <div class="sequence" id="infoSequence"></div>
+    </div>
+  </div>
+
+  <script>
+    const MATRIX_COLS = 12; // 2^0 .. 2^11
+    const LATTICE_COLS = 9; // x = 0 .. 8
+    const MAX_AUTO_ROWS = 400;
+
+    let currentMode = "lattice"; // "lattice" | "matrix"
+    let numRows = 45;
+    let activeSelection = null;
+
+    function getValuation2(n) {
+      if (n <= 0) return 0;
+      let c = 0;
+      while (n % 2 === 0) {
+        n /= 2;
+        c++;
+      }
+      return c;
+    }
+
+    function getOddPart(n) {
+      while (n > 0 && n % 2 === 0) n /= 2;
+      return n;
+    }
+
+    function getBlockInfo(n) {
+      const bin = n.toString(2);
+      const rev = bin.split("").reverse().join("");
+      const blocks = [];
+      let i = 0;
+      while (i < rev.length) {
+        if (rev[i] === "1") {
+          const start = i;
+          while (i < rev.length && rev[i] === "1") i++;
+          blocks.push([start, i - start]);
+        } else {
+          i++;
+        }
+      }
+      const gaps = [];
+      for (let k = 0; k < blocks.length - 1; k++) {
+        gaps.push(blocks[k + 1][0] - (blocks[k][0] + blocks[k][1]));
+      }
+      const rk = blocks.length > 0 && blocks[0][0] === 0 ? blocks[0][1] : 0;
+      return {
+        bin,
+        lengths: blocks.map((b) => b[1]),
+        gaps,
+        rk,
+      };
+    }
+
+    function latticeValue(x, y) {
+      return Math.pow(2, x) * (y + 1) - 1;
+    }
+
+    function canonicalLattice(t) {
+      const x = getValuation2(t + 1);
+      const y = (t + 1) / Math.pow(2, x) - 1;
+      return { x, y };
+    }
+
+    function latticeCountdownPath(x, y) {
+      const path = [{ x, y, value: latticeValue(x, y) }];
+      let cx = x;
+      let cy = y;
+      while (cx > 0) {
+        cx = cx - 1;
+        cy = 3 * cy + 2;
+        path.push({ x: cx, y: cy, value: latticeValue(cx, cy) });
+      }
+      return path;
+    }
+
+    function matrixPosition(n) {
+      const odd = getOddPart(n);
+      const col = getValuation2(n);
+      const row = (odd - 1) / 2;
+      return { row, col, odd };
+    }
+
+    function matrixValue(row, col) {
+      return (2 * row + 1) * Math.pow(2, col);
+    }
+
+    function collatzSequence(start) {
+      const seq = [];
+      let n = start;
+      const seen = new Set();
+      while (n !== 1 && !seen.has(n) && seq.length < 5000 && Number.isSafeInteger(n)) {
+        seen.add(n);
+        seq.push(n);
+        n = n % 2 === 0 ? n / 2 : 3 * n + 1;
+      }
+      seq.push(n);
+      return seq;
+    }
+
+    function updateChrome() {
+      document.getElementById("btnLattice").classList.toggle("active", currentMode === "lattice");
+      document.getElementById("btnMatrix").classList.toggle("active", currentMode === "matrix");
+
+      const legend = document.getElementById("legend");
+      const sub = document.getElementById("subtitleBar");
+
+      if (currentMode === "lattice") {
+        sub.innerHTML =
+          "<strong>2020 Handwritten Lattice</strong> — g(x, -y) = 2<sup>x</sup>(y + 1) - 1. " +
+          "Each shortened odd step (3t+1)/2 moves <strong>1 column left</strong> and <strong>&Delta;y = 2(y+1) rows down</strong> until hitting column x = 0 at H(x, -y) = 3<sup>x</sup>(y+1) - 1.";
+        legend.innerHTML = `
+          <div class="legend-item"><div class="legend-dot clicked"></div><span>Selected (x, -y)</span></div>
+          <div class="legend-item"><div class="legend-dot odd"></div><span>Countdown walk (3t+1)/2</span></div>
+          <div class="legend-item"><div class="legend-dot collapse"></div><span>Collapse H(x,-y) at x=0</span></div>
+          <div class="legend-item"><div class="legend-dot same-val"></div><span>Duplicate occurrences of t</span></div>
+        `;
+      } else {
+        sub.innerHTML =
+          "<strong>2-Adic Odd-Part Matrix</strong> — M(r, c) = (2r + 1) &middot; 2<sup>c</sup>. " +
+          "Every positive integer appears <strong>uniquely</strong>. Halving moves left to column 2<sup>0</sup>; odd steps jump via 3n + 1.";
+        legend.innerHTML = `
+          <div class="legend-item"><div class="legend-dot clicked"></div><span>Selected</span></div>
+          <div class="legend-item"><div class="legend-dot odd"></div><span>Odd hits (Col 2^0)</span></div>
+          <div class="legend-item"><div class="legend-dot even"></div><span>Even steps</span></div>
+        `;
+      }
+    }
+
+    function setMode(mode) {
+      if (currentMode === mode) return;
+      currentMode = mode;
+      activeSelection = null;
+      numRows = 45;
+      closeInfoPanel();
+      updateChrome();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      if (currentMode === "lattice") {
+        renderLatticeGrid(grid);
+      } else {
+        renderMatrixGrid(grid);
+      }
+
+      if (activeSelection) {
+        applySelection(activeSelection, false);
+      }
+    }
+
+    function renderLatticeGrid(grid) {
+      grid.style.gridTemplateColumns = `72px repeat(${LATTICE_COLS}, 1fr)`;
+
+      const deltaCorner = document.createElement("div");
+      deltaCorner.className = "col-header margin-col";
+      deltaCorner.textContent = "Δy = 2(y+1)";
+      grid.appendChild(deltaCorner);
+
+      for (let x = 0; x < LATTICE_COLS; x++) {
+        const hdr = document.createElement("div");
+        hdr.className = "col-header";
+        hdr.textContent = x === 0 ? "x=0 (y)" : `x=${x}`;
+        grid.appendChild(hdr);
+      }
+
+      for (let y = 0; y < numRows; y++) {
+        const deltaHdr = document.createElement("div");
+        deltaHdr.className = "row-header delta-header";
+        deltaHdr.textContent = 2 * (y + 1);
+        grid.appendChild(deltaHdr);
+
+        for (let x = 0; x < LATTICE_COLS; x++) {
+          const val = latticeValue(x, y);
+          const cell = document.createElement("div");
+          cell.className = "cell" + (x === 0 ? " first-col" : "");
+          cell.textContent = val.toLocaleString();
+          cell.id = `cell-${y}-${x}`;
+          cell.onclick = () => selectLatticeCell(x, y);
+          grid.appendChild(cell);
+        }
+      }
+
+      appendLoadMore(grid, `Load More Rows (Currently: y = 0..${numRows - 1})`);
+    }
+
+    function renderMatrixGrid(grid) {
+      grid.style.gridTemplateColumns = `66px repeat(${MATRIX_COLS}, 1fr)`;
+
+      const corner = document.createElement("div");
+      corner.className = "col-header";
+      corner.textContent = "Odd \\ 2^c";
+      grid.appendChild(corner);
+
+      for (let c = 0; c < MATRIX_COLS; c++) {
+        const hdr = document.createElement("div");
+        hdr.className = "col-header";
+        hdr.textContent = `2^${c}`;
+        grid.appendChild(hdr);
+      }
+
+      for (let r = 0; r < numRows; r++) {
+        const odd = 2 * r + 1;
+        const rowHdr = document.createElement("div");
+        rowHdr.className = "row-header";
+        rowHdr.textContent = odd.toLocaleString();
+        grid.appendChild(rowHdr);
+
+        for (let c = 0; c < MATRIX_COLS; c++) {
+          const val = matrixValue(r, c);
+          const cell = document.createElement("div");
+          cell.className = "cell" + (c === 0 ? " first-col" : "");
+          cell.textContent = val.toLocaleString();
+          cell.id = `cell-${r}-${c}`;
+          cell.onclick = () => selectMatrixCell(val, r, c);
+          grid.appendChild(cell);
+        }
+      }
+
+      appendLoadMore(grid, `Load More Rows (Currently: ${numRows} odd rows)`);
+    }
+
+    function appendLoadMore(grid, label) {
+      const wrap = document.createElement("div");
+      wrap.className = "load-more";
+      wrap.innerHTML = `<button onclick="loadMoreRows()">${label}</button>`;
+      grid.appendChild(wrap);
+    }
+
+    function loadMoreRows() {
+      numRows += 45;
+      renderGrid();
+    }
+
+    function clearCellClasses() {
+      document.querySelectorAll(".cell").forEach((el) => {
+        el.classList.remove(
+          "clicked",
+          "highlight-odd",
+          "highlight-even",
+          "highlight-collapse",
+          "highlight-same"
+        );
+      });
+    }
+
+    function clearHighlights() {
+      clearCellClasses();
+      activeSelection = null;
+      closeInfoPanel();
+    }
+
+    function selectLatticeCell(x, y) {
+      activeSelection = { mode: "lattice", x, y, value: latticeValue(x, y) };
+      applySelection(activeSelection, true);
+    }
+
+    function selectMatrixCell(value, row, col) {
+      activeSelection = { mode: "matrix", value, row, col };
+      applySelection(activeSelection, true);
+    }
+
+    function applySelection(sel, allowExpand) {
+      clearCellClasses();
+
+      if (sel.mode === "lattice") {
+        const { x, y, value } = sel;
+        const path = latticeCountdownPath(x, y);
+        const lastPt = path[path.length - 1];
+
+        if (allowExpand && lastPt.y >= numRows && lastPt.y <= MAX_AUTO_ROWS) {
+          numRows = Math.min(MAX_AUTO_ROWS, lastPt.y + 10);
+          renderGrid();
+          return;
+        }
+
+        // Highlight all duplicate occurrences of value on lattice (Theorem 1.1)
+        const m = getValuation2(value + 1);
+        for (let xi = 0; xi <= m && xi < LATTICE_COLS; xi++) {
+          const yi = (value + 1) / Math.pow(2, xi) - 1;
+          const dup = document.getElementById(`cell-${yi}-${xi}`);
+          if (dup) dup.classList.add("highlight-same");
+        }
+
+        // Highlight diagonal countdown path (Theorem 1.2 & 1.3)
+        path.forEach((pt, idx) => {
+          const el = document.getElementById(`cell-${pt.y}-${pt.x}`);
+          if (!el) return;
+          if (idx === 0) {
+            el.classList.add("clicked");
+          } else if (idx === path.length - 1) {
+            el.classList.add("highlight-collapse");
+          } else {
+            el.classList.add("highlight-odd");
+          }
+        });
+
+        showLatticeInfo(x, y, value, path);
+      } else {
+        const { value } = sel;
+        const seq = collatzSequence(value);
+
+        if (allowExpand) {
+          const maxRow = Math.max(...seq.map((n) => matrixPosition(n).row));
+          if (maxRow >= numRows && maxRow <= MAX_AUTO_ROWS) {
+            numRows = Math.min(MAX_AUTO_ROWS, maxRow + 15);
+            renderGrid();
+            return;
+          }
+        }
+
+        seq.forEach((n) => {
+          const pos = matrixPosition(n);
+          const el = document.getElementById(`cell-${pos.row}-${pos.col}`);
+          if (!el) return;
+          if (n === value) {
+            el.classList.add("clicked");
+          } else if (pos.col === 0) {
+            el.classList.add("highlight-odd");
+          } else {
+            el.classList.add("highlight-even");
+          }
+        });
+
+        showMatrixInfo(value, seq);
+      }
+    }
+
+    function showLatticeInfo(x, y, value, path) {
+      const canon = canonicalLattice(value);
+      const binfo = value > 0 ? getBlockInfo(value) : { bin: "0", lengths: [], gaps: [], rk: 0 };
+      const hVal = path[path.length - 1].value;
+      const fullSeq = value > 0 ? collatzSequence(value) : [0];
+
+      document.getElementById("infoTitle").textContent = `Lattice Point (x=${x}, -y=-${y})`;
+      document.getElementById("infoMeta").innerHTML = `
+        <div class="meta-row"><strong>Value t:</strong> ${value.toLocaleString()} &nbsp; <code>${binfo.bin}</code></div>
+        <div class="meta-row"><strong>Canonical point:</strong> (x=${canon.x}, -y=-${canon.y}) &nbsp;|&nbsp; rk = ${binfo.rk} &nbsp;|&nbsp; &Delta;y = ${2 * (y + 1)}</div>
+        <div class="meta-row"><strong>Collapse H(${x}, -${y}):</strong> 3<sup>${x}</sup>(${y + 1}) - 1 = <strong>${hVal.toLocaleString()}</strong> (${2 * x} std steps)</div>
+        <div class="meta-row"><strong>Full steps to 1:</strong> ${value > 0 ? fullSeq.length - 1 : 0} standard steps</div>
+      `;
+      document.getElementById("infoSeqLabel").textContent = "Lattice Countdown Walk (Theorem 1.2 -> 1.3):";
+      document.getElementById("infoSequence").innerHTML = path
+        .map((pt, idx) => {
+          const cls = idx === path.length - 1 ? "collapse" : "odd";
+          return `<span class="${cls}">(${pt.x},-${pt.y}): ${pt.value.toLocaleString()}</span>`;
+        })
+        .join(" &rarr; ");
+
+      document.getElementById("infoPanel").classList.add("visible");
+    }
+
+    function showMatrixInfo(start, seq) {
+      const pos = matrixPosition(start);
+      const binfo = getBlockInfo(start);
+      const oddHits = seq.filter((n) => n % 2 === 1).length;
+
+      document.getElementById("infoTitle").textContent = `Matrix Cell M(${pos.row}, ${pos.col})`;
+      document.getElementById("infoMeta").innerHTML = `
+        <div class="meta-row"><strong>Start:</strong> ${start.toLocaleString()} = ${pos.odd} &times; 2<sup>${pos.col}</sup></div>
+        <div class="meta-row"><strong>Binary:</strong> <code>${binfo.bin}</code> &nbsp;|&nbsp; blocks=[${binfo.lengths}] &nbsp; rk=${binfo.rk}</div>
+        <div class="meta-row"><strong>Steps:</strong> ${seq.length - 1} total &nbsp;|&nbsp; <strong>Odd hits:</strong> ${oddHits}</div>
+      `;
+      document.getElementById("infoSeqLabel").textContent = "Full Collatz Sequence:";
+      document.getElementById("infoSequence").innerHTML = seq
+        .map((n) => `<span class="${n % 2 ? "odd" : "even"}">${n.toLocaleString()}</span>`)
+        .join(" &rarr; ");
+
+      document.getElementById("infoPanel").classList.add("visible");
+    }
+
+    function closeInfoPanel() {
+      document.getElementById("infoPanel").classList.remove("visible");
+    }
+
+    function searchNumber() {
+      const value = parseInt(document.getElementById("searchInput").value, 10);
+      if (isNaN(value) || value < 1) {
+        alert("Please enter a positive integer.");
+        return;
+      }
+
+      if (currentMode === "lattice") {
+        const canon = canonicalLattice(value);
+        if (canon.x >= LATTICE_COLS) {
+          // Fall back to column 0 if rk exceeds visible columns
+          if (value >= numRows && value <= MAX_AUTO_ROWS) {
+            numRows = value + 10;
+            renderGrid();
+          }
+          selectLatticeCell(0, value);
+          return;
+        }
+        if (canon.y >= numRows && canon.y <= MAX_AUTO_ROWS) {
+          numRows = canon.y + 15;
+          renderGrid();
+        }
+        selectLatticeCell(canon.x, canon.y);
+        const cell = document.getElementById(`cell-${canon.y}-${canon.x}`);
+        if (cell) cell.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        const pos = matrixPosition(value);
+        if (pos.col >= MATRIX_COLS) {
+          alert(`Number ${value} has v2 = ${pos.col}, exceeding visible columns (max 2^${MATRIX_COLS - 1}).`);
+          return;
+        }
+        if (pos.row >= numRows && pos.row <= MAX_AUTO_ROWS) {
+          numRows = pos.row + 15;
+          renderGrid();
+        }
+        selectMatrixCell(value, pos.row, pos.col);
+        const cell = document.getElementById(`cell-${pos.row}-${pos.col}`);
+        if (cell) cell.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") searchNumber();
+    });
+
+    updateChrome();
+    renderGrid();
+  </script>
+</body>
+</html>

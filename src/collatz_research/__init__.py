@@ -1,0 +1,121 @@
+"""Collatz Conjecture Structural Research Library.
+
+Provides verified computational implementations for:
+- 2020 fourth-quadrant lattice g(x, -y) = 2^x(y + 1) - 1 & 2-adic odd-part matrix
+- Binary block-gap decomposition and parallel 3x carry algebra
+- Odd Collatz structural dynamics (rk countdown, repunit pairing, preimages, lk alternation)
+- Unshifted multi-block decomposition, collision timing, and exact countdown popcount
+- Base-agnostic binomial waves, 2-adic Diophantine trajectory encoding, and window density laws
+"""
+
+from .binary_algebra import (
+    Binary3xBreakdown,
+    expand_isolated_block,
+    predict_carry_collisions,
+    predict_first_order_carries,
+    synthesize_3x,
+)
+from .core import (
+    BlockDecomposition,
+    collatz_odd_orbit,
+    collatz_odd_step,
+    collatz_standard_orbit,
+    collatz_standard_step,
+    count_isolated_singletons,
+    decompose_blocks,
+    is_repunit,
+    left_k,
+    lsb,
+    odd_part,
+    popcount,
+    repunit_preimages,
+    right_k,
+    unshifted_collatz,
+    v2,
+)
+from .decomposition import (
+    CollisionStepRecord,
+    DecompositionResult,
+    countdown_popcount_formula,
+    decompose_unshifted_collatz,
+    first_collision_step,
+    naive_independent_decomposition,
+    predict_pure_3s_rk,
+    recursive_phase_summary,
+    track_lsb_divergence,
+)
+from .lattice import (
+    LatticePoint,
+    canonical_lattice_point,
+    lattice_collapse_value,
+    lattice_coordinates,
+    lattice_countdown_path,
+    lattice_step,
+    lattice_value,
+    odd_matrix_coordinates,
+    odd_matrix_value,
+)
+from .waves import (
+    DiophantineSolution,
+    binomial_carry_trace,
+    initial_decay_valuation,
+    isolated_window_expected_ones,
+    isolated_window_period,
+    isolated_window_state,
+    periodic_carry_superposition,
+    rk_breach_expected_ones,
+    rk_countdown_wave_state,
+    solve_repunit_diophantine,
+)
+
+__all__ = [
+    "Binary3xBreakdown",
+    "BlockDecomposition",
+    "CollisionStepRecord",
+    "DecompositionResult",
+    "DiophantineSolution",
+    "LatticePoint",
+    "binomial_carry_trace",
+    "canonical_lattice_point",
+    "collatz_odd_orbit",
+    "collatz_odd_step",
+    "collatz_standard_orbit",
+    "collatz_standard_step",
+    "count_isolated_singletons",
+    "countdown_popcount_formula",
+    "decompose_blocks",
+    "decompose_unshifted_collatz",
+    "expand_isolated_block",
+    "first_collision_step",
+    "initial_decay_valuation",
+    "is_repunit",
+    "isolated_window_expected_ones",
+    "isolated_window_period",
+    "isolated_window_state",
+    "lattice_collapse_value",
+    "lattice_coordinates",
+    "lattice_countdown_path",
+    "lattice_step",
+    "lattice_value",
+    "left_k",
+    "lsb",
+    "naive_independent_decomposition",
+    "odd_matrix_coordinates",
+    "odd_matrix_value",
+    "odd_part",
+    "periodic_carry_superposition",
+    "popcount",
+    "predict_carry_collisions",
+    "predict_first_order_carries",
+    "predict_pure_3s_rk",
+    "recursive_phase_summary",
+    "repunit_preimages",
+    "right_k",
+    "rk_breach_expected_ones",
+    "rk_countdown_wave_state",
+    "solve_repunit_diophantine",
+    "synthesize_3x",
+    "track_lsb_divergence",
+    "unshifted_collatz",
+    "v2",
+]

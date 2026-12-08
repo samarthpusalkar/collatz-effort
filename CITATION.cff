@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you reference these mathematical notes, proofs, or verification code, please cite this repository."
+type: software
+title: "Collatz Conjecture Structural Research: Lattice Geometry, Binary Carry Algebra, and 2-Adic Wave Dynamics"
+authors:
+  - family-names: Pusalkar
+    given-names: Samarth
+    email: samarthpusalkar@gmail.com
+date-released: 2026-03-31
+license: MIT
+keywords:
+  - collatz conjecture
+  - 2-adic valuation
+  - binary dynamics
+  - number theory
+  - binomial expansion
+  - lattice geometry

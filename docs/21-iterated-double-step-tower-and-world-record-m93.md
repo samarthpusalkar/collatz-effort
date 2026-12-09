@@ -120,8 +120,10 @@ Assuming `LMN1995_GeneralBound` (explicit hypothesis, zero custom axioms):
 | Hercher (2023) (*J. Integer Seq.*) | $3 \cdot 2^{69} \approx 2^{70.58}$ | Single-step polytope + Baker | $m \le 91$ | Computer-assisted |
 | Monograph 19 ($s$-Arc Shells) | $2^{68}$ / $2^{71}$ | Zero-Loss Min + 2-Shell $s$-Arc | $m \le 88$ / $m \le 91$ | Pure Lean 4 Kernel |
 | **Monograph 21 (1-Level Tower `[76]`)** | **$2^{71}$** | **Double-Step Contraction ($d = 1$)** | **$m \le 92$ (+1)** | **Pure Lean 4 Kernel (32.7s)** |
-| **Monograph 21 (2-Level Tower `[76, 118]`)** | **$2^{68}$ / $2^{71}$** | **Iterated Double-Step Tower ($d = 2$)** | **$m \le 90$ / $m \le 93$ (+2)** | **Pure Lean 4 Kernel (ZERO `native_decide`)!** |
+| **Monograph 21 (2-Level Tower `[76, 118]`)** | **$2^{68}$ / $2^{71}$** | **Iterated Double-Step Tower ($d = 2$)** | **$m \le 90$ / $m \le 93$ (+2)** | **Pure Lean 4 Kernel (ZERO Mathlib, ZERO `native_decide`)** |
 | **Monograph 21 (5-Level Tower)** | **$2^{71}$** | **Iterated Tower `[76,118,184,289,455]`** | **$m \le 96$ (+5)** | **Lean 4 (parameterized) + Python exhaustive** |
+
+> **Scholarly Literature Context (Peer-Reviewed vs. 2026 Preprints):** Christian Hercher (2023, *J. Integer Seq.* Vol. 26, Art. 23.3.5) remains the peer-reviewed published benchmark at $1 \le m \le 91$, which our pure zero-Mathlib Lean 4 Double-Step Tower surpasses by $+2$ kernel-verified ($m \le 93$) and $+5$ parameterized ($m \le 96$). In parallel, recent 2026 preprints have also pushed the conditional $2^{71}$ frontier using complementary techniques: Xinjun Wang (June/Aug 2026, preprint claiming $m \le 95$) and Hexagon Math / Collatz Lab (`arXiv:2612.00599`, Dec 2026, Lean 4 / Mathlib preprint claiming $1 \le m \le 100$ via cyclic Raney suffix rotations, Padé bounds, and 2-adic Hensel reflection, while noting a denominator issue in Wang's Raney bound for $92 \le m \le 95$). Our contribution is an independent, self-contained **zero-Mathlib, zero-`native_decide`** pure Lean 4 proof engine built directly from the Iterated 2-Adic Double-Step Tower, complemented in [Monograph 22](22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md) by orthogonal **arbitrary unbounded-$m$** geometric and localized-perturbation exclusions.
 
 ---
 

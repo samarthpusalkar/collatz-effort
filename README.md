@@ -6,13 +6,13 @@
 
 This repository unifies six years of independent mathematical notes, handwritten lattice constructions, algebraic proofs, a **pure Lean 4 formal verification library (zero `sorry`, zero custom axioms)**, zero-dependency Python verification scripts, and interactive visualizations studying the structural dynamics of the Collatz ($3n + 1$) map.
 
-> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–21.3**, **175 kernel-audited theorems** across **28,718 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$ and Stern–Brocot cycle exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, and 21.3(a) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, and 21.3(a) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) breaks Hercher's (2023) published world record $1 \le m \le 91$ by $+2$ to prove **NEW WORLD RECORD $1 \le m \le 93$** 100% inside Lean 4's pure kernel alongside the exact remaining unbounded-$m$ exponential horizon.
+> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–22.3**, **184 kernel-audited theorems** across **32,815 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, and localized Christoffel exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), and 22.3(c) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b), and 22.3(c) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), while [Monograph 22](docs/22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md) attacks **arbitrary unbounded $m \ge 1$** via 100% unconditional 2-IET Rigidity ($x_{\max} \ge 2 t_{\min} + 3$), Zero-Barina 1-Swap Almost-Christoffel Non-Existence, Universal 10.44B-Bit Stern–Brocot Parent Depth, and 2-Billion-Step Localized Christoffel Exclusion.
 
 ---
 
 ## Research Narrative
 
-The work progresses through **twenty-one** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, combinatorial, and Diophantine Collatz theory:
+The work progresses through **twenty-two** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, geometric (2-IET), combinatorial, and Diophantine Collatz theory:
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
@@ -34,13 +34,14 @@ The work progresses through **twenty-one** tightly connected monographs that bri
 18. **[Stern–Brocot Renormalization: Generalized Steiner 2-Block Non-Existence ($u^a v^b$) & $r$-Block Exclusions up to $r \le 4{,}000$](docs/18-stern-brocot-renormalization.md):** Lifts Steiner (1977) and Simons–de Weger (2005) to **every depth of the infinite Stern–Brocot tree**: proves unconditional exclusion of all same-sign 2-block words $u^a v^b$, exclusion of **ALL straddling Stern–Brocot 2-block words $u^a v^b$ across the entire infinite tree under LMN 1995 ALONE** (arbitrary unbounded $m$, ZERO Barina!), universal fixed-$r$ finiteness at every depth, and concrete unbounded-$m$ exclusions over $\{u, v\}$ up to **$r \le 187$** (`(2,3),(1,2)`), **$r \le 170$** (`(2,3),(3,5)`), **$r \le 990$** (`(7,11),(5,8)`), and **$r \le 4{,}000$** (`(12,19),(5,8)`)!
 19. **[Zero-Loss Convergent Minimum Lemma, Exact $s$-Arc Shell Partitions & World-Record Global $1 \le m \le 91$](docs/19-world-record-m91-and-arc-partitions.md):** Proves the 4-line pure-$\mathbb{N}$ **Zero-Loss Convergent Minimum Lemma**, exact 3-line integer $s$-arc convexity, and 2-level $s$-arc shell partitions advancing our global Lean 4 record to **$1 \le m \le 88$ under Barina 2021 ($2^{68}$)** and **$1 \le m \le 91$ under Barina 2025 ($2^{71}$) — matching Hercher's (2023) published world record** directly inside Lean 4's kernel — plus the formal **$m = 92$ polytope ceiling witness** at $(q_{43}, p_{43})$!
 20. **[Cycle Matrix $M_w \mathbf{x} = \mathbf{1}$, Cyclic Cokernel / Smith Normal Form, Exact $\mathbb{F}_p$ Laws & Explicit ABC Barriers](docs/20-matrix-lattice-modular-and-abc-barriers.md):** Formalizes the exact Syracuse cycle matrix balance & $r$-window equations, cyclic cokernel / SNF $\mathrm{diag}(1, \dots, 1, D)$ invariance, universal mod-$p$ phase-sum congruences with exact unconditional **Mod-5** ($\sum 2^{a_j + j} \equiv 0 \pmod 5$) and **Mod-7** ($\sum 5^j 2^{a_j} \equiv 0 \pmod 7$) cycle invariants, Baker-free `ExplicitABC_10` separation & 2-block finiteness, AND the formal **Squarefree ABC Non-Obstruction Barrier** proving why `ExplicitABC_10` alone cannot rule out arbitrary unbounded-$m$ cycles near convergents of $\log_2 3$.
-21. **[The Iterated 2-Adic Double-Step Tower & World-Record Global Non-Existence of ALL $1 \le m \le 93$ Cycles](docs/21-iterated-double-step-tower-and-world-record-m93.md):** Invents and kernel-verifies the **Iterated 2-Adic Double-Step Tower** (`DoubleStepClearance` at $B = 76$ and $B = 118$, $9{,}755$ total 3-run classes, $540{,}958$ phase steps proved via pure-kernel `rfl` with zero `native_decide`), compressing two consecutive phases into a single factor of $\log_2 3$ (cutting the cycle height amplification rate in half to $\sqrt{\log_2 3} \approx 1.25895$ per phase!). Breaks directly through Monograph 19's $m = 92$ single-step ceiling and **shatters Hercher's (2023) published world record $1 \le m \le 91$ by $+2$** to prove **NEW WORLD RECORD $1 \le m \le 93$** under $2^{71}$ + LMN 1995 (and **$1 \le m \le 90$** under $2^{68}$, **$1 \le m \le 92$** from $B = 76$ alone, plus a parameterized 5-level **$1 \le m \le 96$** theorem whose $161{,}740$ extra 3-run classes at $B \in \{184, 289, 455\}$ pass with 0 failures in zero-dependency Python), alongside the exact $\sqrt{\log_2 3}$ exponential unbounded-$m$ horizon.
+21. **[The Iterated 2-Adic Double-Step Tower & World-Record Global Non-Existence of ALL $1 \le m \le 93$ Cycles](docs/21-iterated-double-step-tower-and-world-record-m93.md):** Invents and kernel-verifies the **Iterated 2-Adic Double-Step Tower** (`DoubleStepClearance` at $B = 76$ and $B = 118$, $9{,}755$ total 3-run classes, $540{,}958$ phase steps proved via pure-kernel `rfl` with zero `native_decide`), compressing two consecutive phases into a single factor of $\log_2 3$ (cutting the cycle height amplification rate in half to $\sqrt{\log_2 3} \approx 1.25895$ per phase!). Breaks directly through Monograph 19's $m = 92$ single-step ceiling and **surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ by $+2$** to prove **$1 \le m \le 93$** under $2^{71}$ + LMN 1995 inside Lean 4's pure zero-Mathlib kernel (and **$1 \le m \le 90$** under $2^{68}$, **$1 \le m \le 92$** from $B = 76$ alone, plus a parameterized 5-level **$1 \le m \le 96$** theorem whose $161{,}740$ extra 3-run classes at $B \in \{184, 289, 455\}$ pass with 0 failures in zero-dependency Python), alongside the exact $\sqrt{\log_2 3}$ exponential unbounded-$m$ horizon and scholarly comparison to the 2026 preprint frontier.
+22. **[2-Interval Exchange Rigidity, Exact Stern–Brocot Parent Determinants & Global Unbounded-$m$ Exclusion of 1-Swap and 2-Billion-Step Localized Christoffel Cycles](docs/22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md):** Attacks **arbitrary unbounded $m \ge 1$** exact divisibility $(2^S - 3^K) \mid B_S(w)$ from interval-exchange geometry and Stern–Brocot $SL_2(\mathbb{Z})$ algebra: proves **100% unconditionally (ZERO LMN, ZERO Barina!)** that every non-trivial cycle has dynamic range **$x_{\max} \ge 2 t_{\min} + 3$** (sharp against the $298{,}679/148{,}813 \approx 2.00708$ rational cycle and piercing Monograph 12's `3n - 1` / `3n + 5` sensitivity barrier), proves the **Exact Stern–Brocot Parent Determinant Laws** ($B(u)D(v) - B(v)D(u) = 2^{S_v - 1} 3^{K_u - 1}$) and universal oddness + collapse of ANY contiguous $W$-window perturbation around `chrPositions K S`, proves **ZERO-Barina global non-existence of ALL 1-swap Almost-Christoffel cycles** (under two-sided LMN 1995 alone, arbitrary unbounded $m$), proves **Universal Stern–Brocot Parent Depth** ($K_u \ge 12.77\text{B}, K_v \ge 6.58\text{B}, \min(S_u, S_v) \ge 10.43\text{B}$ under $2^{68}$ alone — zero LMN!), and proves **2-Billion-Step Localized Christoffel Exclusion** ruling out all contiguous perturbations of width $W \le 2{,}000{,}000{,}000$ ($> 2^{3.17 \times 10^9}$ unstructured bit patterns per coprime $(K, S)$)!
 
 ---
 
 ## Theorem Index
 
-Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**175 audited theorems**).
+Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**184 audited theorems**).
 
 | ID | Theorem | Monograph | Lean 4 Verification |
 |---|---|---|---|
@@ -92,7 +93,8 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 | **18.1–18.3** | **Generalized Steiner 2-Block Non-Existence ($u^a v^b$, Unbounded $m$, ZERO Barina!)** & **Stern–Brocot Renormalized $r$-Block Exclusions up to $r \le 4{,}000$** | [`18-stern-brocot-renormalization.md`](docs/18-stern-brocot-renormalization.md) | [`Doc18SternBrocotRenormalization.lean`](lean/CollatzResearch/Doc18SternBrocotRenormalization.lean) |
 | **19.1–19.3** | **Zero-Loss Convergent Minimum Lemma**, **Exact $s$-Arc Shell Partitions**, **Global $1 \le m \le 88$ ($2^{68}$) & WORLD RECORD MATCH $1 \le m \le 91$ ($2^{71}$)** & **$m = 92$ Polytope Ceiling Witness** | [`19-world-record-m91-and-arc-partitions.md`](docs/19-world-record-m91-and-arc-partitions.md) | [`Doc19WorldRecordM91AndArcPartitions.lean`](lean/CollatzResearch/Doc19WorldRecordM91AndArcPartitions.lean) |
 | **20.1–20.3** | **Cycle Matrix $M_w \mathbf{x} = \mathbf{1}$ Balance / SNF Cokernel**, **Exact Mod-5 & Mod-7 Phase-Sum Laws**, **Explicit ABC Separation & Squarefree ABC Non-Obstruction Barrier** | [`20-matrix-lattice-modular-and-abc-barriers.md`](docs/20-matrix-lattice-modular-and-abc-barriers.md) | [`Doc20MatrixLatticeAndDivisibilityBarriers.lean`](lean/CollatzResearch/Doc20MatrixLatticeAndDivisibilityBarriers.lean) |
-| **21.1–21.3** | **Iterated 2-Adic Double-Step Tower** ($\sqrt{\log_2 3}$ Rate), **Global $1 \le m \le 90$ ($2^{68}$)**, **NEW WORLD RECORD $1 \le m \le 93$ ($2^{71}$, Pure Lean 4 Kernel!)**, **Parameterized $1 \le m \le 96$** & **Exponential Horizon** | [`21-iterated-double-step-tower-and-world-record-m93.md`](docs/21-iterated-double-step-tower-and-world-record-m93.md) | [`DoubleStepCore.lean`](lean/CollatzResearch/DoubleStepCore.lean), [`Doc21IteratedDoubleStepWorldRecord.lean`](lean/CollatzResearch/Doc21IteratedDoubleStepWorldRecord.lean) |
+| **21.1–21.3** | **Iterated 2-Adic Double-Step Tower** ($\sqrt{\log_2 3}$ Rate), **Global $1 \le m \le 90$ ($2^{68}$)**, **$1 \le m \le 93$ ($2^{71}$, Pure Zero-Mathlib Lean 4 Kernel!)**, **Parameterized $1 \le m \le 96$** & **Exponential Horizon** | [`21-iterated-double-step-tower-and-world-record-m93.md`](docs/21-iterated-double-step-tower-and-world-record-m93.md) | [`DoubleStepCore.lean`](lean/CollatzResearch/DoubleStepCore.lean), [`Doc21IteratedDoubleStepWorldRecord.lean`](lean/CollatzResearch/Doc21IteratedDoubleStepWorldRecord.lean) |
+| **22.1–22.3** | **2-IET Rigidity & Sharp $x_{\max} \ge 2 t_{\min} + 3$ (Unconditional!)**, **Exact Stern–Brocot Parent Dets & $W$-Window Collapse**, **Zero-Barina 1-Swap Exclusion**, **Universal 10.44B-Bit Parent Depth (Zero LMN!)** & **2-Billion-Step Localized Christoffel Exclusion (Unbounded $m$)** | [`22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md`](docs/22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md) | [`Doc22IntervalExchangeAndLocalizedChristoffel.lean`](lean/CollatzResearch/Doc22IntervalExchangeAndLocalizedChristoffel.lean) |
 
 ---
 
@@ -121,9 +123,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   ├── 18-stern-brocot-renormalization.md                             # Generalized Steiner u^a v^b & r-block up to r<=4000
 │   ├── 19-world-record-m91-and-arc-partitions.md                      # Zero-loss min, s-arc shells, world-record m<=91 & m=92 witness
 │   ├── 20-matrix-lattice-modular-and-abc-barriers.md                  # Cycle matrix M*x=1, SNF, mod-5/7 laws & ABC barrier
-│   ├── 21-iterated-double-step-tower-and-world-record-m93.md          # Iterated 2-adic Double-Step Tower & NEW world record m<=93
+│   ├── 21-iterated-double-step-tower-and-world-record-m93.md          # Iterated 2-adic Double-Step Tower & m<=93 / m<=96
+│   ├── 22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md # 2-IET xMax>=2*tMin+3, Zero-Barina 1-Swap & 2B-Window
 │   └── scans/                                                         # Original 2020 handwritten PDF scans (archival)
-├── lean/                                                              # Pure Lean 4 (28,718 lines, 0 sorry, 0 custom axioms)
+├── lean/                                                              # Pure Lean 4 (32,815 lines, 0 sorry, 0 custom axioms)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
 │   ├── CollatzResearch.lean
@@ -154,9 +157,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │       ├── DoubleStepCore.lean                                        # 3-run 2-adic congruence & Double-Step Contraction Lemma
 │       ├── DoubleStepCert76.lean (+ 76A..76D)                         # Kernel-verified B=76 clearance table (2,851 classes, rfl)
 │       ├── DoubleStepCert118.lean (+ 118A..118L)                      # Kernel-verified B=118 clearance table (6,904 classes, rfl)
-│       ├── CertifiedTraces3.lean                                      # 192-bit traces for 49th/48th convergents (u49n LMN tail)
-│       ├── Doc21IteratedDoubleStepWorldRecord.lean                    # Theorems 21.1–21.3 (NEW WORLD RECORD m<=93 / m<=96!)
-│       └── AxiomAudit.lean                                            # #print axioms audit across all 175 major theorems
+│       ├── CertifiedTraces3.lean                                      # 192-bit traces for u49n LMN tail & Doc 22 Zones 1–2
+│       ├── Doc21IteratedDoubleStepWorldRecord.lean                    # Theorems 21.1–21.3 (m<=90, m<=93 kernel, m<=96 tower)
+│       ├── Doc22IntervalExchangeAndLocalizedChristoffel.lean          # Theorems 22.1–22.3 (2-IET, Zero-Barina 1-Swap, 2B-Window)
+│       └── AxiomAudit.lean                                            # #print axioms audit across all 184 major theorems
 ├── src/collatz_research/                                              # Zero-dependency Python >=3.10 research library & CLI
 │   ├── core.py
 │   ├── lattice.py
@@ -167,10 +171,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   └── cli.py
 ├── experiments/
 │   ├── structural_study.py                                            # Empirical studies for Monographs 1–5
-│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–21 (18 studies)
+│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–22 (19 studies)
 │   └── visualize_binomial.py                                          # Terminal visualizer for (2 + 1)^S Pascal expansion
 ├── tests/
-│   └── test_theorems.py                                               # Automated verification suite (53 tests, Docs 01–21)
+│   └── test_theorems.py                                               # Automated verification suite (54 tests, Docs 01–22)
 ├── visualizer/
 │   └── index.html                                                     # Interactive dual-grid HTML5 visualizer (no server needed)
 ├── CITATION.cff
@@ -183,7 +187,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 
 ## Quick Start
 
-### 1. Verify ALL Theorems (1.1–21.3) in Lean 4
+### 1. Verify ALL Theorems (1.1–22.3) in Lean 4
 
 Requires only **Lean 4** (managed automatically via `elan` and `lean/lean-toolchain`; zero Mathlib download required):
 
@@ -193,7 +197,7 @@ lake build
 lake env lean CollatzResearch/AxiomAudit.lean
 ```
 
-Every one of the **175 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
+Every one of the **184 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
 
 ### 2. Run the Python Theorem Verification Suite
 
@@ -234,12 +238,13 @@ PYTHONPATH=src python3 -m collatz_research.cli korec-793
 PYTHONPATH=src python3 -m collatz_research.cli deep-repunits
 PYTHONPATH=src python3 -m collatz_research.cli denom-lock
 
-# Monographs 17–21
+# Monographs 17–22
 PYTHONPATH=src python3 -m collatz_research.cli christoffel
 PYTHONPATH=src python3 -m collatz_research.cli renorm
 PYTHONPATH=src python3 -m collatz_research.cli m91-record
 PYTHONPATH=src python3 -m collatz_research.cli matrix-abc
 PYTHONPATH=src python3 -m collatz_research.cli m93-record
+PYTHONPATH=src python3 -m collatz_research.cli iet2-localized
 ```
 
 ### 4. Run Reproducible Empirical Studies & Binomial Visualizer

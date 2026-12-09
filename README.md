@@ -6,13 +6,13 @@
 
 This repository unifies six years of independent mathematical notes, handwritten lattice constructions, algebraic proofs, a **pure Lean 4 formal verification library (zero `sorry`, zero custom axioms)**, zero-dependency Python verification scripts, and interactive visualizations studying the structural dynamics of the Collatz ($3n + 1$) map.
 
-> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–16.3**, **114 kernel-audited theorems** across **10,869 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$ cycle exclusions in Theorems 7.4, 9.2(4), 9.4, and 13.3 explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, and Theorems 12.1(3), 13.2(2), 13.3, and 16.3 explicitly parameterized by published computational floors $2^{68}, 2^{71}$). [Monograph 16](docs/16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md) synthesizes the complete verified program alongside the exact two remaining open barriers of the full conjecture.
+> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–20.3**, **155 kernel-audited theorems** across **18,242 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$ and Stern–Brocot cycle exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, and 19.2 explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, and 19.2 explicitly parameterized by published computational floors $2^{68}, 2^{71}$, and Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`). [Monograph 20](docs/20-matrix-lattice-modular-and-abc-barriers.md) synthesizes the complete 20-monograph verified program alongside the exact remaining open frontier.
 
 ---
 
 ## Research Narrative
 
-The work progresses through **sixteen** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, and Diophantine Collatz theory:
+The work progresses through **twenty** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, combinatorial, and Diophantine Collatz theory:
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
@@ -30,12 +30,16 @@ The work progresses through **sixteen** tightly connected monographs that bridge
 14. **[Near-Optimal Korec Contraction ($\theta = 0.793$), All-Orders $3$-Adic Fiber Vanishing & Tao Cascade](docs/14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md):** Sharpens pure-$\mathbb{N}$ Korec density-one contraction to **$\theta = 793/1000 = 0.793$** (within $0.000519$ of the theoretical single-stage $2$-adic limit $\log_4 3$), proves exact all-orders $3$-adic Fourier fiber-sum vanishing and $k$-step renewal unrolling in $\mathbb{Z}[\omega]$, and proves the **Multi-Stage Sub-Polynomial Contraction Cascade** ($n^{0.1}, n^{0.01}, n^{0.001}$) plus the formal `PushforwardSkewBound` bridge to Tao (2019/2022).
 15. **[Complete Classification of $\omega(3^s) \le 3$, $> 63.09\%$ Divergent Density & Ultra-Deep Repunit Collapse](docs/15-omega-four-divergent-density-and-ultra-deep-repunits.md):** Proves via a 6-line LTE + mod-$3$ + difference-of-squares argument that **$\omega(3^s) \ge 4$ for ALL $s \ge 5$** ($\omega(3^s) \le 3 \iff s \in \{0, 1, 2, 4\}$), sharpens the divergent odd-step floor to **$> 63.09\%$** (within $0.00003$ of $\log_3 2$) with the exact Dual-Shadow Divergence Dichotomy, and verifies simultaneous post-peak repunit collapses up to $N = 255$ (**$> 2.24 \times 10^{12}\times$** for $u=1$, **$> 5.70 \times 10^{24}\times$** for $u=3$, **$> 1.07 \times 10^{19}\times$** for $u=5$).
 16. **[Arbitrary-$m$ Cycle Denominator Arithmetic, Gersonides's Twin, Mod-24 Lock & 21.69-Billion-Digit Threshold](docs/16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md):** Proves Gersonides's twin ($2^S = 3^K + 1 \iff (0,1),(1,2)$), universal odd & $3$-coprime `trajShift` laws, universal $3 \nmid x$ on ANY arbitrary-$m$ cycle, the exact **Mod-24 cycle denominator lock** ($D \bmod 24 \in \{5, 7, 13, 23\}$), and the **21.69-billion-decimal-digit denominator lower bound** $2^{72{,}057{,}431{,}991} < 2^S - 3^K$ under $2^{68}$ + LMN 1995.
+17. **[Stern–Brocot $SL_2(\mathbb{Z})$ Tree, Universal Christoffel Coprimality & Unbounded-$m$ Extremality](docs/17-stern-brocot-christoffel-and-extremality.md):** Proves the **Stern–Brocot $2,3$-Smooth Determinant Law** ($B(u)D(v) - B(v)D(u) = 2^\alpha 3^\beta$), **Universal Christoffel Coprimality** ($\gcd(|2^S - 3^K|, B(\sigma^r w_{\mathrm{Chr}})) = 1$), **100% unconditional unbounded-$m$ non-existence** of ALL balanced/Christoffel cycles AND ALL pure $m = K$ ($S \ge 2K$) cycles (ZERO Baker/LMN, ZERO Barina!), a 5-line integer proof of Halbeisen–Hungerbühler extremality, the exact doubling identity $B_{\mathrm{ceil}} + 3^{K-1} = 2 B_{\mathrm{floor}}$, strict envelope $(2^S - 3^K) t_{\min} < B_{\mathrm{floor}}$, and **Universal 2-Fold Dynamic Range** $2K t_{\min} < (K + 1) x_{\max}$.
+18. **[Stern–Brocot Renormalization: Generalized Steiner 2-Block Non-Existence ($u^a v^b$) & $r$-Block Exclusions up to $r \le 4{,}000$](docs/18-stern-brocot-renormalization.md):** Lifts Steiner (1977) and Simons–de Weger (2005) to **every depth of the infinite Stern–Brocot tree**: proves unconditional exclusion of all same-sign 2-block words $u^a v^b$, exclusion of **ALL straddling Stern–Brocot 2-block words $u^a v^b$ across the entire infinite tree under LMN 1995 ALONE** (arbitrary unbounded $m$, ZERO Barina!), universal fixed-$r$ finiteness at every depth, and concrete unbounded-$m$ exclusions over $\{u, v\}$ up to **$r \le 187$** (`(2,3),(1,2)`), **$r \le 170$** (`(2,3),(3,5)`), **$r \le 990$** (`(7,11),(5,8)`), and **$r \le 4{,}000$** (`(12,19),(5,8)`)!
+19. **[Zero-Loss Convergent Minimum Lemma, Exact $s$-Arc Shell Partitions & World-Record Global $1 \le m \le 91$](docs/19-world-record-m91-and-arc-partitions.md):** Proves the 4-line pure-$\mathbb{N}$ **Zero-Loss Convergent Minimum Lemma**, exact 3-line integer $s$-arc convexity, and 2-level $s$-arc shell partitions advancing our global Lean 4 record to **$1 \le m \le 88$ under Barina 2021 ($2^{68}$)** and **$1 \le m \le 91$ under Barina 2025 ($2^{71}$) — matching Hercher's (2023) published world record** directly inside Lean 4's kernel — plus the formal **$m = 92$ polytope ceiling witness** at $(q_{43}, p_{43})$!
+20. **[Cycle Matrix $M_w \mathbf{x} = \mathbf{1}$, Cyclic Cokernel / Smith Normal Form, Exact $\mathbb{F}_p$ Laws & Explicit ABC Barriers](docs/20-matrix-lattice-modular-and-abc-barriers.md):** Formalizes the exact Syracuse cycle matrix balance & $r$-window equations, cyclic cokernel / SNF $\mathrm{diag}(1, \dots, 1, D)$ invariance, universal mod-$p$ phase-sum congruences with exact unconditional **Mod-5** ($\sum 2^{a_j + j} \equiv 0 \pmod 5$) and **Mod-7** ($\sum 5^j 2^{a_j} \equiv 0 \pmod 7$) cycle invariants, Baker-free `ExplicitABC_10` separation & 2-block finiteness, AND the formal **Squarefree ABC Non-Obstruction Barrier** proving why `ExplicitABC_10` alone cannot rule out arbitrary unbounded-$m$ cycles near convergents of $\log_2 3$.
 
 ---
 
 ## Theorem Index
 
-Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**114 audited theorems**).
+Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**155 audited theorems**).
 
 | ID | Theorem | Monograph | Lean 4 Verification |
 |---|---|---|---|
@@ -83,6 +87,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 | **15.1–15.2** | **Complete $\omega(3^s) \le 3$ Classification ($\omega(3^s) \ge 4$ for $s \ge 5$)**, **$> 63.09\%$ Floor** & Dual-Shadow Dichotomy | [`15-omega-four-divergent-density-and-ultra-deep-repunits.md`](docs/15-omega-four-divergent-density-and-ultra-deep-repunits.md) | [`Doc15OmegaFourDivergentAndDeepRepunits.lean`](lean/CollatzResearch/Doc15OmegaFourDivergentAndDeepRepunits.lean) |
 | **15.3** | Ultra-Deep Universal $2$-Adic Repunit Collapse up to $N = 255$ (**$> 2.24 \times 10^{12}\times$** to **$> 5.70 \times 10^{24}\times$**) | [`15-omega-four-divergent-density-and-ultra-deep-repunits.md`](docs/15-omega-four-divergent-density-and-ultra-deep-repunits.md) | [`Doc15OmegaFourDivergentAndDeepRepunits.lean`](lean/CollatzResearch/Doc15OmegaFourDivergentAndDeepRepunits.lean) |
 | **16.1–16.3** | Gersonides Twin, Universal $3 \nmid x$ on Cycles, **Mod-24 Denom Lock** & **21.69B-Digit Denominator Threshold** | [`16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md`](docs/16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md) | [`Doc16CycleArithmeticAndDivisibility.lean`](lean/CollatzResearch/Doc16CycleArithmeticAndDivisibility.lean) |
+| **17.1–17.3** | **Stern–Brocot $SL_2(\mathbb{Z})$ Det Law**, **Universal Christoffel Coprimality**, **Unconditional No Balanced / Pure $m = K$ Cycles (Unbounded $m$)**, Halbeisen–Hungerbühler Extremality & **2-Fold Dynamic Range** | [`17-stern-brocot-christoffel-and-extremality.md`](docs/17-stern-brocot-christoffel-and-extremality.md) | [`Doc17SternBrocotChristoffel.lean`](lean/CollatzResearch/Doc17SternBrocotChristoffel.lean) |
+| **18.1–18.3** | **Generalized Steiner 2-Block Non-Existence ($u^a v^b$, Unbounded $m$, ZERO Barina!)** & **Stern–Brocot Renormalized $r$-Block Exclusions up to $r \le 4{,}000$** | [`18-stern-brocot-renormalization.md`](docs/18-stern-brocot-renormalization.md) | [`Doc18SternBrocotRenormalization.lean`](lean/CollatzResearch/Doc18SternBrocotRenormalization.lean) |
+| **19.1–19.3** | **Zero-Loss Convergent Minimum Lemma**, **Exact $s$-Arc Shell Partitions**, **Global $1 \le m \le 88$ ($2^{68}$) & WORLD RECORD MATCH $1 \le m \le 91$ ($2^{71}$)** & **$m = 92$ Polytope Ceiling Witness** | [`19-world-record-m91-and-arc-partitions.md`](docs/19-world-record-m91-and-arc-partitions.md) | [`Doc19WorldRecordM91AndArcPartitions.lean`](lean/CollatzResearch/Doc19WorldRecordM91AndArcPartitions.lean) |
+| **20.1–20.3** | **Cycle Matrix $M_w \mathbf{x} = \mathbf{1}$ Balance / SNF Cokernel**, **Exact Mod-5 & Mod-7 Phase-Sum Laws**, **Explicit ABC Separation & Squarefree ABC Non-Obstruction Barrier** | [`20-matrix-lattice-modular-and-abc-barriers.md`](docs/20-matrix-lattice-modular-and-abc-barriers.md) | [`Doc20MatrixLatticeAndDivisibilityBarriers.lean`](lean/CollatzResearch/Doc20MatrixLatticeAndDivisibilityBarriers.lean) |
 
 ---
 
@@ -107,8 +115,12 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   ├── 14-sharp-korec-3adic-fiber-vanishing-and-tao-cascade.md        # Korec 0.793, 3-fiber vanishing & Tao cascade bridge
 │   ├── 15-omega-four-divergent-density-and-ultra-deep-repunits.md     # ω(3^s)>=4 (s>=5), >63.09% floor & >5.7e24x repunits
 │   ├── 16-cycle-denominator-arithmetic-mod24-and-21billion-digits.md  # Gersonides twin, Mod-24 lock & 21.69B-digit denom
+│   ├── 17-stern-brocot-christoffel-and-extremality.md                 # Stern-Brocot SL_2(Z), Christoffel coprimality & 2x range
+│   ├── 18-stern-brocot-renormalization.md                             # Generalized Steiner u^a v^b & r-block up to r<=4000
+│   ├── 19-world-record-m91-and-arc-partitions.md                      # Zero-loss min, s-arc shells, world-record m<=91 & m=92 witness
+│   ├── 20-matrix-lattice-modular-and-abc-barriers.md                  # Cycle matrix M*x=1, SNF, mod-5/7 laws & ABC barrier
 │   └── scans/                                                         # Original 2020 handwritten PDF scans (archival)
-├── lean/                                                              # Pure Lean 4 (10,869 lines, 0 sorry, 0 custom axioms)
+├── lean/                                                              # Pure Lean 4 (18,242 lines, 0 sorry, 0 custom axioms)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
 │   ├── CollatzResearch.lean
@@ -131,7 +143,12 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │       ├── Doc14SharpKorecAndTaoCascade.lean                          # Theorems 14.1–14.3
 │       ├── Doc15OmegaFourDivergentAndDeepRepunits.lean                # Theorems 15.1–15.3
 │       ├── Doc16CycleArithmeticAndDivisibility.lean                   # Theorems 16.1–16.3
-│       └── AxiomAudit.lean                                            # #print axioms audit across all 114 major theorems
+│       ├── CertifiedTraces2.lean                                      # 18 additional 192-bit traces (Docs 18–19)
+│       ├── Doc17SternBrocotChristoffel.lean                           # Theorems 17.1–17.3
+│       ├── Doc18SternBrocotRenormalization.lean                       # Theorems 18.1–18.3
+│       ├── Doc19WorldRecordM91AndArcPartitions.lean                   # Theorems 19.1–19.3 (world-record m<=91!)
+│       ├── Doc20MatrixLatticeAndDivisibilityBarriers.lean             # Theorems 20.1–20.3
+│       └── AxiomAudit.lean                                            # #print axioms audit across all 155 major theorems
 ├── src/collatz_research/                                              # Zero-dependency Python >=3.10 research library & CLI
 │   ├── core.py
 │   ├── lattice.py
@@ -142,10 +159,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   └── cli.py
 ├── experiments/
 │   ├── structural_study.py                                            # Empirical studies for Monographs 1–5
-│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–16 (13 studies)
+│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–20 (17 studies)
 │   └── visualize_binomial.py                                          # Terminal visualizer for (2 + 1)^S Pascal expansion
 ├── tests/
-│   └── test_theorems.py                                               # Automated verification suite (48 tests, Docs 01–16)
+│   └── test_theorems.py                                               # Automated verification suite (52 tests, Docs 01–20)
 ├── visualizer/
 │   └── index.html                                                     # Interactive dual-grid HTML5 visualizer (no server needed)
 ├── CITATION.cff
@@ -158,7 +175,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 
 ## Quick Start
 
-### 1. Verify ALL Theorems (1.1–16.3) in Lean 4
+### 1. Verify ALL Theorems (1.1–20.3) in Lean 4
 
 Requires only **Lean 4** (managed automatically via `elan` and `lean/lean-toolchain`; zero Mathlib download required — builds cleanly from scratch in seconds):
 
@@ -168,7 +185,7 @@ lake build
 lake env lean CollatzResearch/AxiomAudit.lean
 ```
 
-Every one of the **114 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
+Every one of the **155 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
 
 ### 2. Run the Python Theorem Verification Suite
 
@@ -208,6 +225,12 @@ PYTHONPATH=src python3 -m collatz_research.cli record-cycles
 PYTHONPATH=src python3 -m collatz_research.cli korec-793
 PYTHONPATH=src python3 -m collatz_research.cli deep-repunits
 PYTHONPATH=src python3 -m collatz_research.cli denom-lock
+
+# Monographs 17–20
+PYTHONPATH=src python3 -m collatz_research.cli christoffel
+PYTHONPATH=src python3 -m collatz_research.cli renorm
+PYTHONPATH=src python3 -m collatz_research.cli m91-record
+PYTHONPATH=src python3 -m collatz_research.cli matrix-abc
 ```
 
 ### 4. Run Reproducible Empirical Studies & Binomial Visualizer

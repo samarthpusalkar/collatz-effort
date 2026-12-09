@@ -8,6 +8,8 @@ Here we invent a **zero-axiom, proof-carrying 192-bit binary-exponentiation trac
 2. **Global non-existence of ALL non-trivial $m$-cycles for $1 \le m \le 77$** under Barina 2021 ($2^{68} \le t_{\min}$) + LMN (1995) — surpassing **Simons & de Weger's (2005)** famous $m \le 68$ record by **nine full cycle orders**.
 3. **Global non-existence of ALL non-trivial $m$-cycles for $1 \le m \le 82$** under Barina 2025 ($2^{71} \le t_{\min}$) + LMN (1995).
 
+> **Subsequent Record Upgrade ([Monograph 19](19-world-record-m91-and-arc-partitions.md)):** Building directly on the 192-bit trace engine proved here, Monograph 19 introduces the Zero-Loss Convergent Minimum Lemma and exact $s$-arc shell partitions to advance these global exclusions further to **$1 \le m \le 88$ under $2^{68}$** and **$1 \le m \le 91$ under $2^{71}$ — matching Hercher's (2023) published world record** directly inside Lean 4's kernel!
+
 Every theorem below is machine-verified with zero `sorry`, zero `native_decide`, and zero custom axioms in [`lean/CollatzResearch/Doc13CertifiedExpAndRecordCycles.lean`](../lean/CollatzResearch/Doc13CertifiedExpAndRecordCycles.lean) (with pure literal traces in [`lean/CollatzResearch/CertifiedTraces.lean`](../lean/CollatzResearch/CertifiedTraces.lean)) and independently verified in [`src/collatz_research/phase_dynamics.py`](../src/collatz_research/phase_dynamics.py).
 
 ---

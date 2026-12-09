@@ -3,7 +3,7 @@ import CollatzResearch
 /-!
 # Formal Kernel Axiom Audit
 
-Verifies via `#print axioms` that EVERY major theorem in `CollatzResearch` (Theorems 1.1–8.3)
+Verifies via `#print axioms` that EVERY major theorem in `CollatzResearch` (Monographs 01–20)
 depends ONLY on Lean's core logic (no `sorryAx`, no `Lean.ofReduceBool`, no custom axioms).
 -/
 
@@ -123,3 +123,44 @@ open CollatzResearch
 #print axioms theorem_16_2_cycle_denom_mod24
 #print axioms theorem_16_3_exponential_denom_bound
 #print axioms theorem_16_3_barina_denom_21billion_digits
+#print axioms theorem_17_1_stern_brocot_determinant
+#print axioms theorem_17_1_universal_christoffel_coprime
+#print axioms theorem_17_1_no_christoffel_cycle
+#print axioms theorem_17_2_corner_bounds
+#print axioms theorem_17_2_christoffel_extremality
+#print axioms theorem_17_2_christoffel_doubling
+#print axioms theorem_17_2_strict_envelope_and_dynamic_range
+#print axioms theorem_17_3_gcd_rotWord_invariant
+#print axioms theorem_17_3_no_pure_m_eq_K_cycle
+#print axioms theorem_18_1_two_block_divisibility_lock
+#print axioms theorem_18_1_same_sign_impossible
+#print axioms theorem_18_1_no_stern_brocot_two_block_cycle
+#print axioms theorem_18_2_renormalized_block_step
+#print axioms theorem_18_2_renormalized_height_bound
+#print axioms theorem_18_2_renormalized_product_bound
+#print axioms theorem_18_3_universal_fixed_r_bound
+#print axioms theorem_18_3_sb_23_12_le_187
+#print axioms theorem_18_3_sb_23_35_le_170
+#print axioms theorem_18_3_sb_711_58_le_990
+#print axioms theorem_18_3_sb_1219_58_le_4000
+#print axioms theorem_19_1_convergent_minimum
+#print axioms theorem_19_1_zero_loss_convergent_exclusion
+#print axioms heightExp_arc_convexity
+#print axioms theorem_19_1_s_arc_partition
+#print axioms theorem_19_2_global_no_m1_to_88_under_barina68
+#print axioms theorem_19_2_global_no_m1_to_91_under_barina71
+#print axioms theorem_19_3_polytope_ceiling_m92_under_barina71
+#print axioms theorem_20_1_linear_balance
+#print axioms theorem_20_1_r_window_equation
+#print axioms theorem_20_1_full_period_cofactor
+#print axioms theorem_20_1_cyclic_cokernel_snf
+#print axioms theorem_20_2_general_mod_p_congruence
+#print axioms theorem_20_2_general_mod_p_divisibility
+#print axioms theorem_20_2_mod5_law
+#print axioms theorem_20_2_mod5_cycle_invariant
+#print axioms theorem_20_2_mod7_law
+#print axioms theorem_20_2_mod7_cycle_invariant
+#print axioms theorem_20_2_abc_diophantine_separation
+#print axioms theorem_20_2_abc_two_block_finiteness
+#print axioms theorem_20_2_abc_squarefree_non_obstruction
+#print axioms theorem_20_3_unbounded_m_synthesis

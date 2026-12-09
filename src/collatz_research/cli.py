@@ -29,6 +29,7 @@ from .phase_dynamics import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
@@ -370,6 +371,14 @@ def cmd_symbolic_delocalization(args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_height_slice(_args: argparse.Namespace) -> None:
+    info = verify_height_slice_and_uncertainty()
+    print("Height-Slice Local Complexity, Multi-Valley & Uncertainty Principle (Doc 24)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -478,6 +487,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_sym = sub.add_parser("symbolic-delocalization", help="Verify Complexity <=2.70*L+200M, Macro W>(4/7)K, Global Hamming >300k, xMax>2*tMin+8M & Rotated SB Dets (Doc 23).")
     p_sym.add_argument("--max-k", type=int, default=24, help="Max coprime K for exhaustive rotated Stern-Brocot determinant verification.")
     p_sym.set_defaults(func=cmd_symbolic_delocalization)
+
+    p_hs = sub.add_parser("height-slice", help="Verify Height-Slice Local Complexity, Multi-Valley 4/5/6-IET, Uncertainty Principle & Syracuse Complexity (Doc 24).")
+    p_hs.set_defaults(func=cmd_height_slice)
 
     return parser
 

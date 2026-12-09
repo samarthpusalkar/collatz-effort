@@ -1,8 +1,8 @@
 """Lattice Phase Map ergodicity, Tao 3-adic duality, Dual Lattice cycles, 2-adic stabilization,
 higher m-cycle bounds, 3-adic Doeblin spectral gaps, and arbitrary-m cycle obstructions.
 
-Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 23.5
-(docs/06 through docs/23), matching the Lean 4 formalizations in lean/CollatzResearch/.
+Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 24.4
+(docs/06 through docs/24), matching the Lean 4 formalizations in lean/CollatzResearch/.
 """
 
 from __future__ import annotations
@@ -1819,4 +1819,121 @@ def verify_symbolic_complexity_and_delocalization(max_k: int = 24) -> dict[str, 
         "rotated_sb_det_u_ok": rotated_sb_det_u_ok,
         "rotated_sb_det_v_ok": rotated_sb_det_v_ok,
         "rotated_chr_coprime_ok": rotated_chr_coprime_ok,
+    }
+
+
+def verify_height_slice_and_uncertainty() -> dict[str, object]:
+    """Verify Theorems 24.1 through 24.4 (Doc 24: Universal Height-Slice Local-Scale
+    Complexity Law, Multi-Valley Amplification, the Complexity-Discrepancy Uncertainty
+    Principle for ALL k-IETs & Polynomial Complexity, and Unbounded-Alphabet Syracuse
+    Local-Scale Complexity).
+
+    Returns a dictionary of exact verification flags and numerical margins matching
+    ``Doc24HeightSliceComplexityAndUncertainty.lean``.
+    """
+    # 1. Exact compressed growth/decay laws across sample orbits
+    growth_decay_samples = 0
+    growth_decay_ok = True
+    for x0 in (1, 3, 5, 7, 15, 27, 31, 63, 127, 255):
+        x = x0
+        for r in range(1, 20):
+            x = collatz_short_step(x)
+            if not ((1 << r) * (x + 1) <= (3**r) * (x0 + 1)):
+                growth_decay_ok = False
+            if not (x0 <= (1 << r) * x):
+                growth_decay_ok = False
+            growth_decay_samples += 1
+
+    # 2. Exact certified bounds and Barina 2^68 + one-sided LMN thresholds
+    k_hercher = 72_057_431_991
+    s_hercher = 114_208_327_604
+
+    def doc24_lmn_bit(b: int) -> int:
+        return b + 1 + 27 * (b + 3) ** 2
+
+    e_36 = doc24_lmn_bit(36)  # 41,104
+    e_37 = doc24_lmn_bit(37)  # 43,238
+    cert_306_113_ok = (3**193 < (1 << 306)) and ((1 << 19) < 3**12)
+    poly_2m_b37_ok = 2_000_000 * e_37 < (1 << 37)
+    sq_8e_b37_ok = (8 * e_37) ** 2 < (1 << 37)
+
+    # Theorem 24.1: Microscopic local-scale complexity thresholds
+    # Zero-offset 2.70*L excluded for ALL L >= 341*E(K); zero-offset 2*L excluded for ALL L >= 4*E(K)
+    min_l_270_b36 = 341 * e_36  # 14,016,464 (0.0123% of S)
+    min_l_200_b36 = 4 * e_36    # 164,416 (0.000144% of S)
+    local_scale_270_ok = (
+        306 * (min_l_270_b36 - e_36) > 113 * ((27 * min_l_270_b36) // 10)
+        and 27 * min_l_270_b36 < 10 * s_hercher
+    )
+    local_scale_200_ok = (
+        306 * (min_l_200_b36 - e_36) > 113 * (2 * min_l_200_b36)
+        and 2 * min_l_200_b36 < s_hercher
+    )
+
+    # Theorem 24.2: Multi-valley amplification (V >= 2 rules out ALL 4-IETs, 5-IETs, 6-IETs!)
+    # 306 * 2 = 612 > 565 = 113 * 5 -> slope > 5.4159 > 5
+    multi_valley_v2_slope = 612 / 113
+    multi_valley_456_iet_ok = (
+        306 * 2 > 113 * 5
+        and (612 - 565) * 15 > 612
+        and (612 - 565) * 15 > 565
+        and (612 - 565) * 15 > 113
+    )
+
+    # Theorem 24.3: Complexity-Discrepancy Uncertainty Principle
+    # Arbitrary k-IET oscillation lower bounds at Barina floor & quadratic L^2 explosion
+    iet4_osc_floor = (s_hercher - 2) // 3 - e_36 - 3          # 38,069,401,427 (> 90.3% of S-K!)
+    iet100_osc_floor = (s_hercher - 2) // 99 - e_36 - 3       # 1,153,578,363
+    quad_l_floor = math.isqrt(s_hercher - 1)                  # 337,947
+    quad_osc_floor = quad_l_floor - e_36 - 3                  # 296,840 (> 296,000)
+    quad_digits_floor = int(quad_l_floor * math.log10(2.0))   # 101,732 decimal digits
+    uncertainty_ok = (
+        quad_l_floor == 337_947
+        and quad_l_floor * quad_l_floor < s_hercher
+        and quad_osc_floor > 296_000
+        and iet4_osc_floor > 38_069_400_000
+        and iet100_osc_floor > 1_153_500_000
+        and sq_8e_b37_ok
+        and 7 * e_37 - 3 > 296_000
+    )
+
+    # Theorem 24.4: Unbounded-alphabet Syracuse local-scale & linear + 100M exclusions
+    # Slope = (193 * 19) / (113 * 12) = 3667 / 1356 = 2.704277 > 2.70 = 27/10
+    syr_slope_num, syr_slope_den = 193 * 19, 113 * 12
+    min_r_syr_270_b36 = 400 * e_36 + 400  # 16,442,000 (0.0228% of K)
+    r_syr_macro_36 = (10 * (k_hercher - 100_000_001)) // 27
+    b_syr_macro_36 = (27 * r_syr_macro_36) // 10 + 100_000_000
+    syr_local_ok = (
+        syr_slope_num * 10 > 27 * syr_slope_den
+        and 193 * ((19 * min_r_syr_270_b36) // 12 - e_36) > 113 * ((27 * min_r_syr_270_b36) // 10)
+        and 27 * min_r_syr_270_b36 < 10 * k_hercher
+    )
+    syr_macro_100m_ok = (
+        b_syr_macro_36 < k_hercher
+        and 193 * ((19 * r_syr_macro_36) // 12 - e_36) > 113 * b_syr_macro_36
+        and poly_2m_b37_ok
+    )
+
+    return {
+        "growth_decay_samples": growth_decay_samples,
+        "growth_decay_ok": growth_decay_ok,
+        "cert_306_113_ok": cert_306_113_ok,
+        "poly_2m_b37_ok": poly_2m_b37_ok,
+        "sq_8e_b37_ok": sq_8e_b37_ok,
+        "min_l_270_b36": min_l_270_b36,
+        "min_l_200_b36": min_l_200_b36,
+        "local_scale_270_ok": local_scale_270_ok,
+        "local_scale_200_ok": local_scale_200_ok,
+        "multi_valley_v2_slope": round(multi_valley_v2_slope, 6),
+        "multi_valley_456_iet_ok": multi_valley_456_iet_ok,
+        "iet4_osc_floor": iet4_osc_floor,
+        "iet100_osc_floor": iet100_osc_floor,
+        "quad_l_floor": quad_l_floor,
+        "quad_osc_floor": quad_osc_floor,
+        "quad_digits_floor": quad_digits_floor,
+        "uncertainty_ok": uncertainty_ok,
+        "syr_slope": round(syr_slope_num / syr_slope_den, 6),
+        "min_r_syr_270_b36": min_r_syr_270_b36,
+        "syr_local_ok": syr_local_ok,
+        "syr_macro_100m_ok": syr_macro_100m_ok,
     }

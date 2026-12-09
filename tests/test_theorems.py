@@ -68,6 +68,7 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_double_step_clearance,
+    verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
@@ -931,6 +932,34 @@ class TestDoc23SymbolicComplexityAndGlobalDelocalization(unittest.TestCase):
         self.assertTrue(info["rotated_chr_coprime_ok"])
         self.assertGreaterEqual(info["rotated_sb_pairs_checked"], 150)
         self.assertGreaterEqual(info["rotated_sb_rotations_checked"], 2000)
+
+
+class TestDoc24HeightSliceComplexityAndUncertainty(unittest.TestCase):
+    """Verify Theorems 24.1 through 24.4 (Height-Slice Local Complexity, Multi-Valley, Uncertainty Principle, Syracuse Complexity)."""
+
+    def test_theorems_24_1_to_24_4_height_slice_and_uncertainty(self) -> None:
+        info = verify_height_slice_and_uncertainty()
+        self.assertTrue(info["growth_decay_ok"])
+        self.assertGreaterEqual(info["growth_decay_samples"], 150)
+        self.assertTrue(info["cert_306_113_ok"])
+        self.assertTrue(info["poly_2m_b37_ok"])
+        self.assertTrue(info["sq_8e_b37_ok"])
+        self.assertEqual(info["min_l_270_b36"], 14_016_464)
+        self.assertEqual(info["min_l_200_b36"], 164_416)
+        self.assertTrue(info["local_scale_270_ok"])
+        self.assertTrue(info["local_scale_200_ok"])
+        self.assertGreater(info["multi_valley_v2_slope"], 5.415)
+        self.assertTrue(info["multi_valley_456_iet_ok"])
+        self.assertGreater(info["iet4_osc_floor"], 38_069_400_000)
+        self.assertGreater(info["iet100_osc_floor"], 1_153_500_000)
+        self.assertEqual(info["quad_l_floor"], 337_947)
+        self.assertGreater(info["quad_osc_floor"], 296_000)
+        self.assertGreaterEqual(info["quad_digits_floor"], 101_732)
+        self.assertTrue(info["uncertainty_ok"])
+        self.assertGreater(info["syr_slope"], 2.704)
+        self.assertEqual(info["min_r_syr_270_b36"], 16_442_000)
+        self.assertTrue(info["syr_local_ok"])
+        self.assertTrue(info["syr_macro_100m_ok"])
 
 
 if __name__ == "__main__":

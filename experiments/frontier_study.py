@@ -32,6 +32,7 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
@@ -334,8 +335,26 @@ def study_symbolic_delocalization() -> None:
     )
 
 
+def study_height_slice_uncertainty() -> None:
+    print("\n=== Study 21: Height-Slice Local Complexity, Multi-Valley, Uncertainty Principle & Syracuse Complexity (Doc 24) ===")
+    info = verify_height_slice_and_uncertainty()
+    print(f"  Exact growth/decay laws         : {info['growth_decay_samples']} samples (ok={info['growth_decay_ok']})")
+    print(f"  Microscopic local scale 2.70*L  : L >= {info['min_l_270_b36']:,} (ok={info['local_scale_270_ok']})")
+    print(f"  Microscopic local scale 2.00*L  : L >= {info['min_l_200_b36']:,} (ok={info['local_scale_200_ok']})")
+    print(f"  Multi-valley V>=2 (4/5/6-IETs)  : slope > {info['multi_valley_v2_slope']} (ok={info['multi_valley_456_iet_ok']})")
+    print(
+        f"  Uncertainty (k-IET & L^2)       : 4-IET osc>{info['iet4_osc_floor']:,}, "
+        f"100-IET osc>{info['iet100_osc_floor']:,}, L^2 osc>{info['quad_osc_floor']:,}, "
+        f"M>{info['quad_digits_floor']:,} digits (ok={info['uncertainty_ok']})"
+    )
+    print(
+        f"  Unbounded-alphabet Syracuse     : slope>{info['syr_slope']}, R>={info['min_r_syr_270_b36']:,} "
+        f"(local={info['syr_local_ok']}, macro+100M={info['syr_macro_100m_ok']})"
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-23).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-24).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -362,6 +381,7 @@ def main() -> None:
             "m93",
             "iet2",
             "symbolic",
+            "height-slice",
         ),
     )
     args = parser.parse_args()
@@ -405,6 +425,8 @@ def main() -> None:
         study_iet2_localized()
     if args.study in ("all", "symbolic"):
         study_symbolic_delocalization()
+    if args.study in ("all", "height-slice"):
+        study_height_slice_uncertainty()
 
 
 if __name__ == "__main__":

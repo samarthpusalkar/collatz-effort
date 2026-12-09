@@ -1106,3 +1106,178 @@ def verify_matrix_modular_and_abc_barriers() -> dict[str, object]:
         "abc_squarefree_non_obstruction_ok": abc_non_obstruction_ok,
         "abc_non_obstruction_threshold_K": 100,
     }
+
+
+def verify_double_step_clearance(bit_width: int, target_exp: int = 68) -> dict[str, object]:
+    """Exhaustively verify 3-run double-step clearance at bit-width B against floor 2^target_exp (Doc 21).
+
+    Every pair (a, b) in the 3-run triangle (1 <= a <= B, a + b <= B, b = 0 => a = B) is either:
+      1. Analytically pruned when b >= 1 and 3^a * 2^B <= 2^(a + b) * 2^target_exp, OR
+      2. Solved for the unique residue t0 in [0, 2^B) satisfying
+         2^B | (3^a * (t0 + 1) + 2^a * (2^b - 1)), and verified via exact compressed Collatz
+         phase steps to drop strictly below 2^target_exp.
+    """
+    mod = 1 << bit_width
+    target = 1 << target_exp
+    inv3_1 = pow(3, -1, mod)
+    inv3 = [1] * (bit_width + 1)
+    for idx in range(1, bit_width + 1):
+        inv3[idx] = (inv3[idx - 1] * inv3_1) & (mod - 1)
+
+    total_words = 0
+    pruned = 0
+    surviving = 0
+    failures = 0
+    max_phases = 0
+    total_phases = 0
+
+    for a in range(1, bit_width + 1):
+        p3a = 3**a
+        p2a = 1 << a
+        bs = [0] if a == bit_width else range(1, bit_width - a + 1)
+        for b in bs:
+            total_words += 1
+            p2b = 1 << b
+            if b > 0 and p3a * mod <= p2a * p2b * target:
+                pruned += 1
+                continue
+            surviving += 1
+            t0p1 = ((-(p2a * (p2b - 1))) * inv3[a]) & (mod - 1)
+            t0 = (t0p1 - 1) & (mod - 1)
+            if (p3a * (t0 + 1) + p2a * (p2b - 1)) % mod != 0:
+                failures += 1
+                continue
+            cur = t0
+            phases = 0
+            steps = 0
+            while cur >= target and steps < 50_000:
+                if cur & 1:
+                    cp1 = cur + 1
+                    k = (cp1 & -cp1).bit_length() - 1
+                    cur = (3**k) * (cp1 >> k) - 1
+                    l = (cur & -cur).bit_length() - 1
+                    cur >>= l
+                    phases += 1
+                    steps += k + l
+                else:
+                    l = (cur & -cur).bit_length() - 1
+                    cur >>= l
+                    steps += l
+            if cur >= target:
+                failures += 1
+            else:
+                total_phases += phases
+                if phases > max_phases:
+                    max_phases = phases
+
+    return {
+        "B": bit_width,
+        "target_exp": target_exp,
+        "total_3run_classes": total_words,
+        "analytically_pruned": pruned,
+        "surviving_traced": surviving,
+        "total_phases": total_phases,
+        "max_phases": max_phases,
+        "failures": failures,
+        "clearance_ok": failures == 0 and total_words == bit_width * (bit_width - 1) // 2 + 1,
+    }
+
+
+def verify_iterated_double_step_world_record(verify_extended_levels: bool = False) -> dict[str, object]:
+    """Verify Monograph 21's Iterated 2-Adic Double-Step Tower & world-record m<=93 (2^71) / m<=90 (2^68)."""
+    p, q = 306, 485
+
+    # Exact convergent parameters (Doc 13 / Doc 19 / Doc 21)
+    convs = {
+        "u33n": (130441933147714940, 206745572560704147, 267118416222671843, 423372672964960618, 557640000000000000),
+        "u35n": (397560349370386783, 630118245525664765, 4242721909926539673, 6724555128221608268, 6592500000000000000),
+        "u37n": (4640282259296926456, 7354673373747273033, 22803850947114245497, 36143248623210700400, 37080400000000000000),
+        "u39n": (27444133206411171953, 43497921996957973433, 50247984153525417450, 79641170620168673833, 98780000000000000000),
+        "u41n": (77692117359936589403, 123139092617126647266, 127940101513462006853, 202780263237295321099, 293750000000000000000),
+        "u43n": (205632218873398596256, 325919355854421968365, 7736332199829210068325, 12261796429850908150604, 11235000000000000000000),
+        "u49n": (171940427682738454384974395, 272519130235098249773351391, 3473229337418774934657366, 5504938256213345873657899, 389000000000000000000000000),
+    }
+    dets_ok = all(p_up * q_lo == p_lo * q_up + 1 for (q_up, p_up, q_lo, p_lo, _) in convs.values())
+
+    def shifted_atom(d: int, length: int) -> int:
+        if length <= d:
+            return p ** (length - 1)
+        return (p**d) * _height_exp_int(p, q, length - d)
+
+    def shifted_interval_max(m_max: int, b0: int, d: int, slack_c: int, s_lo: int) -> int:
+        return (b0 - 2) * (p**s_lo) * shifted_atom(d, m_max - s_lo) + m_max * (b0 + slack_c) * (p ** (m_max - 1))
+
+    def check_tower_shell(m_max: int, b_lo: int, b0: int, d: int, slack_c: int, intervals: list[tuple[int, int, str]]) -> bool:
+        pm1 = p ** (m_max - 1)
+        for s_lo, s_hi, cname in intervals:
+            q_up, _, q_lo, _, d_cert = convs[cname]
+            if shifted_interval_max(m_max, b0, d, slack_c, s_lo) >= (q_up + q_lo) * pm1:
+                return False
+            if d_cert > _shell_d_eff(b_lo, b0, m_max, s_hi):
+                return False
+        return True
+
+    def check_std_shell(m_max: int, b_lo: int, b_eps: int, b_hi: int, intervals: list[tuple[int, int, str]]) -> bool:
+        pm1 = p ** (m_max - 1)
+        for s_lo, s_hi, cname in intervals:
+            q_up, _, q_lo, _, d_cert = convs[cname]
+            if _arc_height_num(p, q, m_max, b_eps, b_hi, s_lo) >= (q_up + q_lo) * pm1:
+                return False
+            if d_cert > _shell_d_eff(b_lo, b_hi, m_max, s_hi):
+                return False
+        return True
+
+    # 1. Exhaustively verify the kernel-verified B=76 and B=118 tables against 2^68 (covers both 2^68 and 2^71!)
+    c76 = verify_double_step_clearance(76, target_exp=68)
+    c118 = verify_double_step_clearance(118, target_exp=68)
+
+    # 2. Verify tower transition inequalities (B_i - 2) * q <= B_{i+1} * p AND (B_{i+1} - 2) * p <= (B_i - 2) * q
+    tower5 = [76, 118, 184, 289, 455]
+    tower_transitions_ok = all(
+        (tower5[i] - 2) * q <= tower5[i + 1] * p and (tower5[i + 1] - 2) * p <= (tower5[i] - 2) * q
+        for i in range(len(tower5) - 1)
+    )
+
+    # 3. Verify all 4 global theorems (m<=90 at 2^68, m<=92 single-table, m<=93 world record, m<=96 5-level)
+    lmn_87 = (107 * (87 + 3) ** 2) // 4 + 8
+    q49, _, q48, _, d49 = convs["u49n"]
+    u49_tail_setup_ok = d49 * 100 + 100 <= (1 << 96) and (1 << 87) <= q49 + q48
+
+    def tail_ok(m_max: int) -> bool:
+        return u49_tail_setup_ok and lmn_87 * _height_exp_int(p, q, m_max) < (p ** (m_max - 1)) * (1 << 87)
+
+    m90_s1 = check_tower_shell(90, 68, 76, 2, 118, [(0, 1, "u39n"), (2, 6, "u37n"), (7, 43, "u35n"), (44, 89, "u33n")])
+    m90_s2 = check_std_shell(90, 76, 96, 116, [(0, 0, "u41n"), (1, 89, "u41n")])
+    m92_s1 = check_tower_shell(92, 71, 76, 1, 2, [(0, 4, "u41n"), (5, 61, "u37n"), (62, 91, "u33n")])
+    m92_s2 = check_std_shell(92, 76, 96, 116, [(0, 0, "u43n"), (1, 5, "u43n"), (6, 91, "u39n")])
+    m93_s1 = check_tower_shell(93, 71, 76, 2, 118, [(0, 4, "u41n"), (5, 61, "u37n"), (62, 92, "u33n")])
+    m93_s2 = check_std_shell(93, 76, 96, 116, [(0, 0, "u43n"), (1, 5, "u43n"), (6, 92, "u39n")])
+    m96_s1 = check_tower_shell(96, 71, 76, 5, 500, [(0, 4, "u41n"), (5, 61, "u37n"), (62, 95, "u33n")])
+    m96_s2 = check_std_shell(96, 76, 96, 116, [(0, 0, "u43n"), (1, 5, "u43n"), (6, 95, "u41n")])
+
+    extended_results: dict[int, dict[str, object]] = {}
+    if verify_extended_levels:
+        for bw in (184, 289, 455):
+            extended_results[bw] = verify_double_step_clearance(bw, target_exp=71)
+
+    m90_ok = bool(dets_ok and tower_transitions_ok and c76["clearance_ok"] and c118["clearance_ok"] and m90_s1 and m90_s2 and tail_ok(90))
+    m92_ok = bool(dets_ok and c76["clearance_ok"] and m92_s1 and m92_s2 and tail_ok(92))
+    m93_ok = bool(dets_ok and tower_transitions_ok and c76["clearance_ok"] and c118["clearance_ok"] and m93_s1 and m93_s2 and tail_ok(93))
+    m96_shells_ok = bool(dets_ok and tower_transitions_ok and m96_s1 and m96_s2 and tail_ok(96))
+    extended_all_ok = all(r["clearance_ok"] for r in extended_results.values()) if extended_results else None
+
+    return {
+        "unimodular_dets_ok": dets_ok,
+        "tower_transitions_ok": tower_transitions_ok,
+        "clearance_B76_2pow68": c76,
+        "clearance_B118_2pow68": c118,
+        "barina68_m1_to_90_ok": m90_ok,
+        "barina68_max_m_excluded": 90 if m90_ok else 0,
+        "barina71_single_table_m1_to_92_ok": m92_ok,
+        "barina71_world_record_m1_to_93_ok": m93_ok,
+        "barina71_max_m_excluded_lean_kernel": 93 if m93_ok else 0,
+        "barina71_5level_m1_to_96_shells_ok": m96_shells_ok,
+        "extended_levels_verified": extended_results,
+        "extended_levels_all_ok": extended_all_ok,
+        "sqrt_log2_3_effective_rate": round(math.sqrt(math.log2(3)), 6),
+    }

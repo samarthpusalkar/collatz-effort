@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/20."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/21."""
 
 from __future__ import annotations
 
@@ -67,6 +67,8 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_double_step_clearance,
+    verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
@@ -839,6 +841,33 @@ class TestDoc20MatrixModularAndABCBarriers(unittest.TestCase):
         self.assertTrue(info["mod5_phase_sum_law_ok"])
         self.assertTrue(info["mod7_phase_sum_law_ok"])
         self.assertTrue(info["abc_squarefree_non_obstruction_ok"])
+
+
+class TestDoc21IteratedDoubleStepWorldRecord(unittest.TestCase):
+    """Verify Theorems 21.1 through 21.3 (Iterated Double-Step Tower, m<=90 at 2^68, NEW world record m<=93 at 2^71, m<=96 shells)."""
+
+    def test_theorems_21_1_to_21_3_iterated_double_step_world_record(self) -> None:
+        info = verify_iterated_double_step_world_record(verify_extended_levels=False)
+        self.assertTrue(info["unimodular_dets_ok"])
+        self.assertTrue(info["tower_transitions_ok"])
+        c76 = info["clearance_B76_2pow68"]
+        c118 = info["clearance_B118_2pow68"]
+        self.assertTrue(c76["clearance_ok"])
+        self.assertEqual(c76["total_3run_classes"], 2851)
+        self.assertEqual(c76["failures"], 0)
+        self.assertTrue(c118["clearance_ok"])
+        self.assertEqual(c118["total_3run_classes"], 6904)
+        self.assertEqual(c118["failures"], 0)
+        self.assertTrue(info["barina68_m1_to_90_ok"])
+        self.assertEqual(info["barina68_max_m_excluded"], 90)
+        self.assertTrue(info["barina71_single_table_m1_to_92_ok"])
+        self.assertTrue(info["barina71_world_record_m1_to_93_ok"])
+        self.assertEqual(info["barina71_max_m_excluded_lean_kernel"], 93)
+        self.assertTrue(info["barina71_5level_m1_to_96_shells_ok"])
+        # Spot-check direct verify_double_step_clearance API at small bit-width too
+        c20 = verify_double_step_clearance(20, target_exp=16)
+        self.assertTrue(c20["clearance_ok"])
+        self.assertEqual(c20["failures"], 0)
 
 
 if __name__ == "__main__":

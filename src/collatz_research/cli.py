@@ -29,6 +29,7 @@ from .phase_dynamics import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
@@ -341,6 +342,16 @@ def cmd_matrix_mod_abc(_args: argparse.Namespace) -> None:
         print(f"  {k:<36s}: {v}")
 
 
+def cmd_m93_record(args: argparse.Namespace) -> None:
+    info = verify_iterated_double_step_world_record(
+        verify_extended_levels=getattr(args, "extended", False)
+    )
+    print("Iterated 2-Adic Double-Step Tower & World-Record m<=93 / m<=96 (Doc 21)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<40s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -437,6 +448,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ma = sub.add_parser("matrix-abc", help="Verify cycle matrix M*x=1, SNF cokernel, mod-5/7 invariants & ABC barrier (Doc 20).")
     p_ma.set_defaults(func=cmd_matrix_mod_abc)
+
+    p_m93 = sub.add_parser("m93-record", help="Verify Iterated Double-Step Tower & NEW world record m<=93 (2^71) / m<=90 (2^68) (Doc 21).")
+    p_m93.add_argument("--extended", action="store_true", help="Also exhaustively verify extended 5-level m<=96 tables B=184,289,455 (~50s).")
+    p_m93.set_defaults(func=cmd_m93_record)
 
     return parser
 

@@ -1,10 +1,11 @@
-"""Reproducible computational studies for Monographs 06-20 (Phase Ergodicity, Tao Duality, Dual Cycles,
-2-Adic Stabilization, Global m<=6/77/82/88/91 Cycles, Hercher 186B Record, Doeblin Gap, Korec 0.793,
-omega(3^s)>=4, Ultra-Deep Repunits, Mod-24 Cycle Denominator Lock, Stern-Brocot Christoffel &
-Renormalization up to r<=4000, World-Record m<=91 s-Arc Shells, Cycle Matrix / Mod-5,7 / ABC Barriers).
+"""Reproducible computational studies for Monographs 06-21 (Phase Ergodicity, Tao Duality, Dual Cycles,
+2-Adic Stabilization, Global m<=6/77/82/88/90/91/93/96 Cycles, Hercher 186B Record, Doeblin Gap,
+Korec 0.793, omega(3^s)>=4, Ultra-Deep Repunits, Mod-24 Cycle Denominator Lock, Stern-Brocot
+Christoffel & Renormalization up to r<=4000, World-Record m<=91 s-Arc Shells, Cycle Matrix /
+Mod-5,7 / ABC Barriers, and Iterated 2-Adic Double-Step Tower World-Record m<=93).
 
 Usage:
-    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom|christoffel|renorm|m91|matrix-abc]
+    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom|christoffel|renorm|m91|matrix-abc|m93]
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
@@ -266,8 +268,23 @@ def study_matrix_modular_and_abc() -> None:
         print(f"  {k:<36s}: {v}")
 
 
+def study_world_record_m93() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 18: Iterated 2-Adic Double-Step Tower & NEW WORLD RECORD m<=93 (Doc 21)")
+    print("=" * 80)
+    info = verify_iterated_double_step_world_record(verify_extended_levels=False)
+    print(f"  Unimodular dets & tower links   : dets={info['unimodular_dets_ok']}, tower={info['tower_transitions_ok']}")
+    print(f"  B=76  clearance vs 2^68         : {info['clearance_B76_2pow68']}")
+    print(f"  B=118 clearance vs 2^68         : {info['clearance_B118_2pow68']}")
+    print(f"  Barina 2021 (2^68) + LMN        : m <= {info['barina68_max_m_excluded']} (ok={info['barina68_m1_to_90_ok']})")
+    print(f"  Barina 2025 (2^71) single-table : m <= 92 (ok={info['barina71_single_table_m1_to_92_ok']})")
+    print(f"  Barina 2025 (2^71) 2-level Lean : m <= {info['barina71_max_m_excluded_lean_kernel']} NEW WORLD RECORD (ok={info['barina71_world_record_m1_to_93_ok']})")
+    print(f"  5-level tower (B=184,289,455)   : m <= 96 shells ok={info['barina71_5level_m1_to_96_shells_ok']}")
+    print(f"  Effective amplification rate    : sqrt(log_2 3) = {info['sqrt_log2_3_effective_rate']}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-20).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-21).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -291,6 +308,7 @@ def main() -> None:
             "renorm",
             "m91",
             "matrix-abc",
+            "m93",
         ),
     )
     args = parser.parse_args()
@@ -328,6 +346,8 @@ def main() -> None:
         study_world_record_m91()
     if args.study in ("all", "matrix-abc"):
         study_matrix_modular_and_abc()
+    if args.study in ("all", "m93"):
+        study_world_record_m93()
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
-"""Reproducible computational studies for Monographs 06-16 (Phase Ergodicity, Tao Duality, Dual Cycles,
-2-Adic Stabilization, Global m<=6/77/82 Cycles, Hercher 186B Record, Doeblin Gap, Korec 0.793,
-omega(3^s)>=4, Ultra-Deep Repunits, Mod-24 Cycle Denominator Lock).
+"""Reproducible computational studies for Monographs 06-20 (Phase Ergodicity, Tao Duality, Dual Cycles,
+2-Adic Stabilization, Global m<=6/77/82/88/91 Cycles, Hercher 186B Record, Doeblin Gap, Korec 0.793,
+omega(3^s)>=4, Ultra-Deep Repunits, Mod-24 Cycle Denominator Lock, Stern-Brocot Christoffel &
+Renormalization up to r<=4000, World-Record m<=91 s-Arc Shells, Cycle Matrix / Mod-5,7 / ABC Barriers).
 
 Usage:
-    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom]
+    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom|christoffel|renorm|m91|matrix-abc]
 """
 
 from __future__ import annotations
@@ -30,9 +31,13 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_m1_to_6_global_certificate,
+    verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
     verify_record_cycle_certificates,
     verify_sharp_korec_793_certificate,
+    verify_stern_brocot_christoffel,
+    verify_stern_brocot_renormalization,
+    verify_world_record_m91_shells,
 )
 
 
@@ -220,8 +225,49 @@ def study_cycle_denom_arithmetic() -> None:
           f"(> {info['barina_denom_min_decimal_digits']:,} decimal digits)")
 
 
+def study_stern_brocot_christoffel() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 14: Stern-Brocot Determinant, Christoffel Coprimality & Extremality (Doc 17)")
+    print("=" * 80)
+    info = verify_stern_brocot_christoffel()
+    for k, v in info.items():
+        print(f"  {k:<38s}: {v}")
+
+
+def study_stern_brocot_renormalization() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 15: Stern-Brocot Renormalized 2-Block & r-Block Exclusions up to r<=4000 (Doc 18)")
+    print("=" * 80)
+    info = verify_stern_brocot_renormalization()
+    print(f"  Exact 2-block cross-identities  : {info['two_block_identity_ok']}")
+    for row in info["instantiations"]:
+        print(
+            f"  {row['pair']:<20s}  r<={row['max_r_excluded']:4d}  "
+            f"Delta={row['delta']:>10,d}  margin={row['margin_ratio']:.3f}x  ok={row['ok']}"
+        )
+
+
+def study_world_record_m91() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 16: World-Record s-Arc Shells m<=88 (2^68), m<=91 (2^71) & m=92 Ceiling (Doc 19)")
+    print("=" * 80)
+    info = verify_world_record_m91_shells()
+    print(f"  Barina 2021 (2^68) + LMN        : m <= {info['barina68_max_m_excluded']} (ok={info['barina68_m1_to_88_ok']})")
+    print(f"  Barina 2025 (2^71) + LMN        : m <= {info['barina71_max_m_excluded']} WORLD RECORD MATCH (ok={info['barina71_m1_to_91_ok']})")
+    print(f"  m=92 ceiling witness K=q43      : {info['m92_witness_K']:,} (needs > 2^{info['m92_witness_required_bits']})")
+
+
+def study_matrix_modular_and_abc() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 17: Cycle Matrix M*x=1, SNF Cokernel, Mod-5/7 Laws & ABC Barrier (Doc 20)")
+    print("=" * 80)
+    info = verify_matrix_modular_and_abc_barriers()
+    for k, v in info.items():
+        print(f"  {k:<36s}: {v}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-16).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-20).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -241,6 +287,10 @@ def main() -> None:
             "korec793",
             "deep-repunits",
             "denom",
+            "christoffel",
+            "renorm",
+            "m91",
+            "matrix-abc",
         ),
     )
     args = parser.parse_args()
@@ -270,6 +320,14 @@ def main() -> None:
         study_omega_and_deep_repunits()
     if args.study in ("all", "denom"):
         study_cycle_denom_arithmetic()
+    if args.study in ("all", "christoffel"):
+        study_stern_brocot_christoffel()
+    if args.study in ("all", "renorm"):
+        study_stern_brocot_renormalization()
+    if args.study in ("all", "m91"):
+        study_world_record_m91()
+    if args.study in ("all", "matrix-abc"):
+        study_matrix_modular_and_abc()
 
 
 if __name__ == "__main__":

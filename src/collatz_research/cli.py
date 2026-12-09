@@ -30,9 +30,13 @@ from .phase_dynamics import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_m1_to_6_global_certificate,
+    verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
     verify_record_cycle_certificates,
     verify_sharp_korec_793_certificate,
+    verify_stern_brocot_christoffel,
+    verify_stern_brocot_renormalization,
+    verify_world_record_m91_shells,
 )
 from .waves import (
     binomial_carry_trace,
@@ -300,6 +304,43 @@ def cmd_denom_lock(_args: argparse.Namespace) -> None:
         print(f"  {k:<34s}: {v}")
 
 
+def cmd_christoffel(_args: argparse.Namespace) -> None:
+    info = verify_stern_brocot_christoffel()
+    print("Stern-Brocot SL_2(Z) Determinant, Christoffel Coprimality & Extremality (Doc 17)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<38s}: {v}")
+
+
+def cmd_renorm(_args: argparse.Namespace) -> None:
+    info = verify_stern_brocot_renormalization()
+    print("Stern-Brocot Renormalized 2-Block & r-Block Exclusions up to r<=4000 (Doc 18)")
+    print("=" * 84)
+    print(f"  two_block_identity_ok             : {info['two_block_identity_ok']}")
+    print(f"  all_renormalized_exclusions_ok    : {info['all_renormalized_exclusions_ok']}")
+    for row in info["instantiations"]:
+        print(
+            f"  {row['pair']:<20s}  p={row['p']:3d}  k={row['k']:2d}  "
+            f"r<={row['max_r_excluded']:4d}  margin={row['margin_ratio']:.3f}x  ok={row['ok']}"
+        )
+
+
+def cmd_m91_record(_args: argparse.Namespace) -> None:
+    info = verify_world_record_m91_shells()
+    print("World-Record s-Arc Shell Partitions: m<=88 (2^68), m<=91 (2^71) & m=92 Ceiling (Doc 19)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<34s}: {v}")
+
+
+def cmd_matrix_mod_abc(_args: argparse.Namespace) -> None:
+    info = verify_matrix_modular_and_abc_barriers()
+    print("Cycle Matrix M*x=1, SNF Cokernel, Mod-5/7 Laws & Explicit ABC Barriers (Doc 20)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<36s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -384,6 +425,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_dl = sub.add_parser("denom-lock", help="Verify Gersonides twin, Mod-24 cycle denominator lock & 21.69B-digit bound (Doc 16).")
     p_dl.set_defaults(func=cmd_denom_lock)
+
+    p_ch = sub.add_parser("christoffel", help="Verify Stern-Brocot determinant law, Christoffel coprimality & extremality (Doc 17).")
+    p_ch.set_defaults(func=cmd_christoffel)
+
+    p_rn = sub.add_parser("renorm", help="Verify Stern-Brocot 2-block & r-block renormalized exclusions up to r<=4000 (Doc 18).")
+    p_rn.set_defaults(func=cmd_renorm)
+
+    p_m91 = sub.add_parser("m91-record", help="Verify world-record s-arc shells m<=88 (2^68), m<=91 (2^71) & m=92 ceiling (Doc 19).")
+    p_m91.set_defaults(func=cmd_m91_record)
+
+    p_ma = sub.add_parser("matrix-abc", help="Verify cycle matrix M*x=1, SNF cokernel, mod-5/7 invariants & ABC barrier (Doc 20).")
+    p_ma.set_defaults(func=cmd_matrix_mod_abc)
 
     return parser
 

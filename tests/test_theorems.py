@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/16."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/20."""
 
 from __future__ import annotations
 
@@ -68,9 +68,13 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_m1_to_6_global_certificate,
+    verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
     verify_record_cycle_certificates,
     verify_sharp_korec_793_certificate,
+    verify_stern_brocot_christoffel,
+    verify_stern_brocot_renormalization,
+    verify_world_record_m91_shells,
 )
 
 
@@ -785,6 +789,56 @@ class TestDoc16CycleArithmeticAndDivisibility(unittest.TestCase):
         self.assertTrue(info["mod24_lock_ok"])
         self.assertEqual(info["allowed_mod24_residues"], [5, 7, 13, 23])
         self.assertGreater(info["barina_denom_min_decimal_digits"], 21_690_000_000)
+
+
+class TestDoc17SternBrocotChristoffel(unittest.TestCase):
+    """Verify Theorems 17.1 through 17.3 (Stern-Brocot SL_2(Z), Christoffel coprimality & extremality)."""
+
+    def test_theorems_17_1_to_17_3_christoffel_and_extremality(self) -> None:
+        info = verify_stern_brocot_christoffel(max_s=12)
+        self.assertTrue(info["sb_determinant_23_smooth_ok"])
+        self.assertTrue(info["universal_christoffel_coprime_ok"])
+        self.assertTrue(info["christoffel_doubling_ok"])
+        self.assertTrue(info["halbeisen_hungerbuhler_extremality_ok"])
+        self.assertGreaterEqual(info["sb_pairs_checked"], 63)
+
+
+class TestDoc18SternBrocotRenormalization(unittest.TestCase):
+    """Verify Theorems 18.1 through 18.3 (Stern-Brocot 2-block & r-block exclusions up to r<=4000)."""
+
+    def test_theorems_18_1_to_18_3_renormalization(self) -> None:
+        info = verify_stern_brocot_renormalization()
+        self.assertTrue(info["two_block_identity_ok"])
+        self.assertTrue(info["all_renormalized_exclusions_ok"])
+        self.assertEqual(info["max_r_excluded_overall"], 4000)
+        r_bounds = [row["max_r_excluded"] for row in info["instantiations"]]
+        self.assertEqual(r_bounds, [187, 170, 990, 4000])
+
+
+class TestDoc19WorldRecordM91AndArcPartitions(unittest.TestCase):
+    """Verify Theorems 19.1 through 19.3 (m<=88 at 2^68, world-record m<=91 at 2^71, m=92 ceiling)."""
+
+    def test_theorems_19_1_to_19_3_world_record_m91(self) -> None:
+        info = verify_world_record_m91_shells()
+        self.assertTrue(info["unimodular_dets_ok"])
+        self.assertTrue(info["barina68_m1_to_88_ok"])
+        self.assertEqual(info["barina68_max_m_excluded"], 88)
+        self.assertTrue(info["barina71_m1_to_91_ok"])
+        self.assertEqual(info["barina71_max_m_excluded"], 91)
+        self.assertTrue(info["m92_polytope_ceiling_witness_ok"])
+        self.assertEqual(info["m92_witness_K"], 205632218873398596256)
+
+
+class TestDoc20MatrixModularAndABCBarriers(unittest.TestCase):
+    """Verify Theorems 20.1 through 20.3 (Cycle matrix balance, SNF cokernel, mod-5/7, ABC barrier)."""
+
+    def test_theorems_20_1_to_20_3_matrix_modular_abc(self) -> None:
+        info = verify_matrix_modular_and_abc_barriers()
+        self.assertTrue(info["matrix_balance_ok"])
+        self.assertTrue(info["cyclic_cokernel_snf_ok"])
+        self.assertTrue(info["mod5_phase_sum_law_ok"])
+        self.assertTrue(info["mod7_phase_sum_law_ok"])
+        self.assertTrue(info["abc_squarefree_non_obstruction_ok"])
 
 
 if __name__ == "__main__":

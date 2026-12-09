@@ -70,6 +70,8 @@ The 43rd convergent $(q_{43}, p_{43}) = (205{,}632{,}218{,}873{,}398{,}596{,}256
 2. **Height feasibility at $m = 92, B = 71$:** $q_{43} \cdot 306^{91} < 71 \cdot \mathrm{heightExp}(306, 485, 92)$ (ratio $1.489\times$), AND
 3. **Product feasibility at $t_0 = 2^{71}$:** $2^{p_{43}} \cdot 2^{71} < 3^{q_{43}} \cdot (2^{71} + 1)$ (proved in 5 lines from $2^{p_{44}} < 3^{q_{44}}$, $p_{43} q_{44} = p_{44} q_{43} + 1$, and $2^{71} \le q_{44}$!).
 
-Consequently, NO height-plus-product polytope inequality alone can exclude $m = 92$ until computational verification surpasses $D_{\min}(q_{43}, p_{43}) \approx 1.1235 \times 10^{22} \approx 2^{73.25}$ (at which point $m = 92$ and $m = 93$ immediately fall!).
+Consequently, NO **single-step** height-plus-product polytope inequality alone can exclude $m = 92$ until computational verification surpasses $D_{\min}(q_{43}, p_{43}) \approx 1.1235 \times 10^{22} \approx 2^{73.25}$ (at which point $m = 92$ and $m = 93$ immediately fall!).
+
+> **Breakthrough Update ([Monograph 21](21-iterated-double-step-tower-and-world-record-m93.md)):** We **shatter** this single-step $m = 92$ ceiling *without* waiting for $2^{74}$ verification by inventing the **Iterated 2-Adic Double-Step Tower**, cutting the height amplification rate from $\log_2 3$ in half to $\sqrt{\log_2 3} \approx 1.25895$ per phase! This advances our pure Lean 4 kernel-verified record to **$1 \le m \le 90$ under $2^{68}$** and **NEW WORLD RECORD $1 \le m \le 93$ under $2^{71}$** (beating Hercher 2023's $m \le 91$ by $+2$), plus a parameterized 5-level **$1 \le m \le 96$** theorem!
 
 Reproducible via `PYTHONPATH=src python3 -m collatz_research.cli m91-record` or `experiments/frontier_study.py m91`.

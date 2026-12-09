@@ -77,6 +77,7 @@ from collatz_research import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
 
@@ -897,6 +898,39 @@ class TestDoc22IntervalExchangeAndLocalizedChristoffel(unittest.TestCase):
         self.assertTrue(info["window_2billion_ok"])
         self.assertEqual(info["window_max_width"], 2_000_000_000)
         self.assertGreater(info["window_2b_margin_bits"], 2_400_000_000)
+
+
+class TestDoc23SymbolicComplexityAndGlobalDelocalization(unittest.TestCase):
+    """Verify Theorems 23.1 through 23.5 (Complexity <= 2.70L+200M, Macro W>(4/7)K, Global Hamming >300k, xMax>2*tMin+8M, Rotated SB Dets)."""
+
+    def test_theorems_23_1_to_23_5_symbolic_complexity_and_delocalization(self) -> None:
+        info = verify_symbolic_complexity_and_delocalization(max_k=24)
+        self.assertTrue(info["collision_identity_ok"])
+        self.assertGreaterEqual(info["collision_samples_checked"], 100)
+        self.assertGreater(info["alpha_star"], 2.7095)
+        self.assertTrue(info["cert_powers_ok"])
+        self.assertTrue(info["poly_37_2m_ok"])
+        self.assertEqual(info["e_lmn_b36"], 41_104)
+        self.assertTrue(info["lin27_10_ok"])
+        self.assertEqual(info["lin27_10_offset"], 200_000_000)
+        self.assertTrue(info["periodic_3_8_ok"])
+        self.assertTrue(info["macro_4_7_ok"])
+        self.assertEqual(info["macro_window_floor"], 41_175_675_424)
+        self.assertEqual(info["tmin_arc_max_b36"], 82_212)
+        self.assertTrue(info["tmin_arc_ratio_ok"])
+        self.assertTrue(info["hamming_300k_ok"])
+        self.assertEqual(info["hamming_min_perturbations"], 300_000)
+        self.assertGreater(info["hamming_b36_margin"], 400_000)
+        self.assertTrue(info["dyn_range_8m_ok"])
+        self.assertEqual(info["dyn_range_excess"], 8_000_000)
+        self.assertGreater(info["dyn_range_b36_margin"], 20_000)
+        self.assertTrue(info["sliver_predecessor_ok"])
+        self.assertTrue(info["rotated_one_step_ok"])
+        self.assertTrue(info["rotated_sb_det_u_ok"])
+        self.assertTrue(info["rotated_sb_det_v_ok"])
+        self.assertTrue(info["rotated_chr_coprime_ok"])
+        self.assertGreaterEqual(info["rotated_sb_pairs_checked"], 150)
+        self.assertGreaterEqual(info["rotated_sb_rotations_checked"], 2000)
 
 
 if __name__ == "__main__":

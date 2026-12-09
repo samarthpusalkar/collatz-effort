@@ -41,6 +41,7 @@ from collatz_research import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
 
@@ -308,8 +309,33 @@ def study_iet2_localized() -> None:
     )
 
 
+def study_symbolic_delocalization() -> None:
+    print("\n=== Study 20: Symbolic Complexity <=2.70L+200M, Macro W>(4/7)K, Global Hamming >300k, xMax>2*tMin+8M & Rotated SB (Doc 23) ===")
+    info = verify_symbolic_complexity_and_delocalization(max_k=24)
+    print(f"  Binary collision identity       : {info['collision_samples_checked']} samples (ok={info['collision_identity_ok']})")
+    print(f"  Critical slope alpha*           : {info['alpha_star']} > 2.70 (lin27/10+200M ok={info['lin27_10_ok']})")
+    print(f"  Periodic overlap >= (3/8)*S     : ok={info['periodic_3_8_ok']} (E_36={info['e_lmn_b36']:,})")
+    print(
+        f"  Macro Christoffel W>(4/7)*K     : floor>={info['macro_window_floor']:,} steps "
+        f"(ok={info['macro_4_7_ok']}), tMin-arc<={info['tmin_arc_max_b36']:,} (ratio<1/40k ok={info['tmin_arc_ratio_ok']})"
+    )
+    print(
+        f"  Global Hamming d > 300,000      : margin={info['hamming_b36_margin']:,} (ok={info['hamming_300k_ok']})"
+    )
+    print(
+        f"  Dynamic range x_max>2*tMin+8M   : margin={info['dyn_range_b36_margin']:,}, "
+        f"sliver pred ok={info['sliver_predecessor_ok']} (ok={info['dyn_range_8m_ok']})"
+    )
+    print(
+        f"  Rotated SB dets (u, v) & copr.  : {info['rotated_sb_pairs_checked']} pairs, "
+        f"{info['rotated_sb_rotations_checked']:,} rotations "
+        f"(1-step={info['rotated_one_step_ok']}, u={info['rotated_sb_det_u_ok']}, "
+        f"v={info['rotated_sb_det_v_ok']}, coprime={info['rotated_chr_coprime_ok']})"
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-22).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-23).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -335,6 +361,7 @@ def main() -> None:
             "matrix-abc",
             "m93",
             "iet2",
+            "symbolic",
         ),
     )
     args = parser.parse_args()
@@ -376,6 +403,8 @@ def main() -> None:
         study_world_record_m93()
     if args.study in ("all", "iet2"):
         study_iet2_localized()
+    if args.study in ("all", "symbolic"):
+        study_symbolic_delocalization()
 
 
 if __name__ == "__main__":

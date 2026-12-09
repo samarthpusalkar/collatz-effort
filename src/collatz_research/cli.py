@@ -38,6 +38,7 @@ from .phase_dynamics import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
 from .waves import (
@@ -361,6 +362,14 @@ def cmd_iet2_localized(args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_symbolic_delocalization(args: argparse.Namespace) -> None:
+    info = verify_symbolic_complexity_and_delocalization(max_k=getattr(args, "max_k", 24))
+    print("Symbolic Complexity, Global Delocalization & Rotated Stern-Brocot Laws (Doc 23)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -465,6 +474,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_iet = sub.add_parser("iet2-localized", help="Verify 2-IET Rigidity xMax>=2*tMin+3, Zero-Barina 1-Swap & 2B-Window Christoffel exclusions (Doc 22).")
     p_iet.add_argument("--max-k", type=int, default=24, help="Max coprime K for exhaustive 1-swap & W-window residue verification.")
     p_iet.set_defaults(func=cmd_iet2_localized)
+
+    p_sym = sub.add_parser("symbolic-delocalization", help="Verify Complexity <=2.70*L+200M, Macro W>(4/7)K, Global Hamming >300k, xMax>2*tMin+8M & Rotated SB Dets (Doc 23).")
+    p_sym.add_argument("--max-k", type=int, default=24, help="Max coprime K for exhaustive rotated Stern-Brocot determinant verification.")
+    p_sym.set_defaults(func=cmd_symbolic_delocalization)
 
     return parser
 

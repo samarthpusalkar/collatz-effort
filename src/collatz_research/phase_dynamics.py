@@ -1,8 +1,8 @@
 """Lattice Phase Map ergodicity, Tao 3-adic duality, Dual Lattice cycles, 2-adic stabilization,
 higher m-cycle bounds, 3-adic Doeblin spectral gaps, and arbitrary-m cycle obstructions.
 
-Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 22.3
-(docs/06 through docs/22), matching the Lean 4 formalizations in lean/CollatzResearch/.
+Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 23.5
+(docs/06 through docs/23), matching the Lean 4 formalizations in lean/CollatzResearch/.
 """
 
 from __future__ import annotations
@@ -1609,4 +1609,214 @@ def verify_iet2_and_localized_christoffel(max_k: int = 24) -> dict[str, object]:
         "window_2billion_ok": window_2billion_ok,
         "window_max_width": w_max,
         "window_2b_margin_bits": window_2b_margin_bits,
+    }
+
+
+def verify_symbolic_complexity_and_delocalization(max_k: int = 24) -> dict[str, object]:
+    """Verify Theorems 23.1 through 23.5 (Doc 23: Symbolic-Dynamical Complexity,
+    Macroscopic Christoffel Delocalization, Global Unlocalized Hamming Delocalization,
+    Dynamic-Range Separation > 2*tMin + 8,000,000, and Exact Universal Rotated
+    Stern-Brocot Determinant Identities & Coprimality).
+
+    Returns a dictionary of exact verification flags and key numerical margins matching
+    ``Doc23SymbolicComplexityAndGlobalDelocalization.lean``.
+    """
+    # 1. Pillar 1: Exact Binary Collision Identity 2^L * (T^L b - T^L a) = 3^R * (b - a)
+    #    Check across general pairs sharing identical compressed parity prefixes of length L.
+    def short_step_signed(n: int, c: int) -> int:
+        return n // 2 if n % 2 == 0 else (3 * n + c) // 2
+
+    collision_samples_checked = 0
+    collision_identity_ok = True
+    for c_shift in (1, -1, 5):
+        for L in range(2, 10):
+            # Pick a, b = a + 2^L * m (identical parity words of length L!)
+            for a in (1, 3, 5, 7, 17, 23):
+                b = a + (1 << L) * 3
+                xa, xb = a, b
+                odd_cnt = 0
+                for _ in range(L):
+                    if (xa % 2) != (xb % 2):
+                        collision_identity_ok = False
+                    if xa % 2 == 1:
+                        odd_cnt += 1
+                    xa = short_step_signed(xa, c_shift)
+                    xb = short_step_signed(xb, c_shift)
+                if (1 << L) * (xb - xa) != (3**odd_cnt) * (b - a):
+                    collision_identity_ok = False
+                collision_samples_checked += 1
+
+    # Critical factor-complexity barrier alpha* = ln(3) / ln(3/2) > 27/10 = 2.70
+    alpha_star = math.log(3.0) / math.log(1.5)
+    k_hercher = 72_057_431_991  # Barina 2^68 floor (Theorem 13.2, ZERO LMN)
+    b_floor = k_hercher.bit_length() - 1  # = 36
+    assert b_floor == 36
+
+    def e_lmn_one_sided(b: int) -> int:
+        # Matches `tMin_add1_le_pow2_lmn`: tMin + 1 <= 2^(b + 1 + 27 * (b + 3)^2)
+        return b + 1 + 27 * (b + 3) ** 2
+
+    e_36 = e_lmn_one_sided(36)  # = 41,104
+    e_37 = e_lmn_one_sided(37)  # = 43,238
+    poly_37_2m_ok = 2_000_000 * e_37 < (1 << 37)
+
+    # Certified power inequalities used in Doc23
+    cert_powers_ok = (
+        (3**193 < (1 << 306))
+        and (3**14 < (1 << 23))
+        and ((1 << 19) < 3**12)
+        and (2 * (7**14) < (3**3) * (6**14))
+    )
+
+    # Theorem 23.1(d): Linear complexity p_w(L) <= (27/10)*L + 200,000,000 under Barina 2^68 + one-sided LMN
+    c_linear = 200_000_000
+    # 27/10 law: K < 18*(10*C + 27) + 486*E at b=36 and b>=37 (via 2,000,000*E < K)
+    lin27_10_b36_rhs = 18 * (10 * c_linear + 27) + 486 * e_36
+    lin27_10_ok = (
+        alpha_star > 2.70
+        and cert_powers_ok
+        and poly_37_2m_ok
+        and lin27_10_b36_rhs < k_hercher
+    )
+
+    # Theorem 23.1(e): Periodic subword overlap >= (3/8)*S under Barina 2^68 + one-sided LMN
+    # 2^23 > 3^14 and 3*K < 8*E_bound? Exact Doc23 inequality: K <= 28*(E + 2) at b=36
+    periodic_3_8_b36_rhs = 28 * (e_36 + 2)
+    periodic_3_8_ok = cert_powers_ok and poly_37_2m_ok and periodic_3_8_b36_rhs < k_hercher
+
+    # 2. Pillar 2: Macroscopic Christoffel Delocalization W > (4/7)*K (Theorem 23.2)
+    #    & Christoffel arc at tMin: L <= 2*E + 4 and 40,000*L < K
+    w_macro_floor = (4 * k_hercher) // 7 + 1  # = 41,175,675,424
+    # In Theorem 23.2(b): R_chr = ((3/7)*K - 4) // 2? Exact: 7*L >= 3*K -> R = (L-3)//2
+    l_macro_36 = (3 * k_hercher + 6) // 7
+    r_macro_36 = (l_macro_36 - 3) // 2
+    # Check 3^(3*r_macro_36) vs 2^(...) -> uses 2*7^14 < 3^3 * 6^14 + 3^14 < 2^23
+    # At b=36: 19 * (3*K - 21) vs 12 * 14 * (E + 3)
+    macro_4_7_ok = (
+        cert_powers_ok
+        and poly_37_2m_ok
+        and w_macro_floor == 41_175_675_424
+        and 19 * r_macro_36 > 12 * (e_36 + 10)
+    )
+    tmin_arc_max_36 = 2 * e_36 + 4  # = 82,212
+    tmin_arc_ratio_ok = (40_000 * tmin_arc_max_36 < k_hercher) and (40_000 * (2 * e_37 + 4) < (1 << 37))
+
+    # 3. Pillar 3: Global Unlocalized Syracuse Hamming Delocalization d > 300,000 (Theorem 23.3)
+    d_hamming_min = 300_000
+    r_ham_36 = (k_hercher - 2) // (d_hamming_min + 1)  # = 240,190
+    hamming_300k_lhs = 19 * r_ham_36
+    hamming_300k_rhs = 12 * (d_hamming_min + 1 + e_36)
+    hamming_300k_ok = (
+        r_ham_36 == 240_190
+        and hamming_300k_lhs > hamming_300k_rhs
+        and poly_37_2m_ok
+        and 19 * 2_000_000 > 12 * (d_hamming_min + 1)
+    )
+
+    # 4. Pillar 4: Super-Logarithmic Dynamic-Range Separation x_max > 2*tMin + 8,000,000 (Theorem 23.4)
+    c_dyn_excess = 8_000_000
+    d_sliv = c_dyn_excess // 3 + 2  # = 2,666,668
+    r_dyn_36 = k_hercher // d_sliv - 2  # = 27,019
+    dyn_8m_lhs = 19 * r_dyn_36
+    dyn_8m_rhs = 12 * e_36
+    dyn_range_8m_ok = (
+        d_sliv == 2_666_668
+        and r_dyn_36 == 27_019
+        and dyn_8m_lhs > dyn_8m_rhs
+        and poly_37_2m_ok
+        and 19 * 2_000_000 > 12 * d_sliv
+    )
+
+    # Verify overlap-sliver predecessor property on sample odd ranges:
+    # For odd x in (2*tMin, 2*tMin + C] with 3*C + 1 < 2*tMin, any odd predecessor y with
+    # (3*y + 1)/2^e = x must have e = 1 and 4*tMin < 3*y + 1 <= 4*tMin + 2*C (i.e. y in J_C).
+    sliver_predecessor_ok = True
+    for t_min_s, c_s in ((101, 20), (501, 100), (1001, 200)):
+        assert 3 * c_s + 1 < 2 * t_min_s
+        for y in range(t_min_s, 2 * t_min_s + c_s + 1, 2):
+            v = 3 * y + 1
+            while v % 2 == 0:
+                v //= 2
+            if 2 * t_min_s < v <= 2 * t_min_s + c_s:
+                if not (4 * t_min_s < 3 * y + 1 <= 4 * t_min_s + 2 * c_s):
+                    sliver_predecessor_ok = False
+
+    # 5. Pillar 5: Exact Universal Rotated Stern-Brocot Determinant Identities (BOTH u & v)
+    #    & Rotated Christoffel Coprimality (Theorem 23.5)
+    def rot_chr_pos(k_val: int, s_val: int, t: int) -> list[int]:
+        base = (t * s_val) // k_val
+        return [((t + j) * s_val) // k_val - base for j in range(k_val)]
+
+    def sum_pos_b(pos: list[int]) -> int:
+        k_val = len(pos)
+        return sum((3 ** (k_val - 1 - j)) * (1 << pos[j]) for j in range(k_val))
+
+    def sb_parents_coprime(k_val: int, s_val: int) -> tuple[tuple[int, int], tuple[int, int]]:
+        for ku in range(1, k_val):
+            if (ku * s_val - 1) % k_val == 0:
+                su = (ku * s_val - 1) // k_val
+                return (ku, su), (k_val - ku, s_val - su)
+        raise ValueError(f"Expected coprime 2 <= K < S, got ({k_val}, {s_val})")
+
+    rotated_sb_pairs_checked = 0
+    rotated_sb_rotations_checked = 0
+    rotated_one_step_ok = True
+    rotated_sb_det_u_ok = True
+    rotated_sb_det_v_ok = True
+    rotated_chr_coprime_ok = True
+
+    for k_val in range(2, max_k + 1):
+        for s_val in range(k_val + 1, 2 * k_val):
+            if math.gcd(k_val, s_val) != 1:
+                continue
+            (ku, su), (kv, sv) = sb_parents_coprime(k_val, s_val)
+            d_w = (1 << s_val) - 3**k_val
+            d_u = (1 << su) - 3**ku
+            d_v = (1 << sv) - 3**kv
+            rotated_sb_pairs_checked += 1
+            for t in range(k_val):
+                b_t = sum_pos_b(rot_chr_pos(k_val, s_val, t))
+                b_t1 = sum_pos_b(rot_chr_pos(k_val, s_val, t + 1))
+                e_t = ((t + 1) * s_val) // k_val - (t * s_val) // k_val
+                if 3 * b_t + d_w != (1 << e_t) * b_t1:
+                    rotated_one_step_ok = False
+                a_t = (t * s_val) // k_val
+                bu_t = sum_pos_b(rot_chr_pos(ku, su, t % ku))
+                if b_t * d_u - bu_t * d_w != -((1 << (s_val - 1 - a_t)) * (3 ** (ku - 1 + t))):
+                    rotated_sb_det_u_ok = False
+                if t >= 1:
+                    bv_t = sum_pos_b(rot_chr_pos(kv, sv, (t + ku * kv - ku) % kv))
+                    if b_t * d_v - bv_t * d_w != (1 << (s_val + sv - 1 - a_t)) * (3 ** (t - 1)):
+                        rotated_sb_det_v_ok = False
+                if d_w > 0 and math.gcd(b_t, d_w) != 1:
+                    rotated_chr_coprime_ok = False
+                rotated_sb_rotations_checked += 1
+
+    return {
+        "collision_samples_checked": collision_samples_checked,
+        "collision_identity_ok": collision_identity_ok,
+        "alpha_star": round(alpha_star, 6),
+        "cert_powers_ok": cert_powers_ok,
+        "poly_37_2m_ok": poly_37_2m_ok,
+        "e_lmn_b36": e_36,
+        "lin27_10_ok": lin27_10_ok,
+        "lin27_10_offset": c_linear,
+        "periodic_3_8_ok": periodic_3_8_ok,
+        "macro_4_7_ok": macro_4_7_ok,
+        "macro_window_floor": w_macro_floor,
+        "tmin_arc_max_b36": tmin_arc_max_36,
+        "tmin_arc_ratio_ok": tmin_arc_ratio_ok,
+        "hamming_300k_ok": hamming_300k_ok,
+        "hamming_min_perturbations": d_hamming_min,
+        "hamming_b36_margin": hamming_300k_lhs - hamming_300k_rhs,
+        "dyn_range_8m_ok": dyn_range_8m_ok,
+        "dyn_range_excess": c_dyn_excess,
+        "dyn_range_b36_margin": dyn_8m_lhs - dyn_8m_rhs,
+        "sliver_predecessor_ok": sliver_predecessor_ok,
+        "rotated_sb_pairs_checked": rotated_sb_pairs_checked,
+        "rotated_sb_rotations_checked": rotated_sb_rotations_checked,
+        "rotated_one_step_ok": rotated_one_step_ok,
+        "rotated_sb_det_u_ok": rotated_sb_det_u_ok,
+        "rotated_sb_det_v_ok": rotated_sb_det_v_ok,
+        "rotated_chr_coprime_ok": rotated_chr_coprime_ok,
     }

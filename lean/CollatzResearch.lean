@@ -27,3 +27,4 @@ import CollatzResearch.DoubleStepCert76
 import CollatzResearch.DoubleStepCert118
 import CollatzResearch.Doc21IteratedDoubleStepWorldRecord
 import CollatzResearch.Doc22IntervalExchangeAndLocalizedChristoffel
+import CollatzResearch.Doc23SymbolicComplexityAndGlobalDelocalization

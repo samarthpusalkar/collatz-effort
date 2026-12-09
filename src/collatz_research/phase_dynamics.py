@@ -1,8 +1,8 @@
 """Lattice Phase Map ergodicity, Tao 3-adic duality, Dual Lattice cycles, 2-adic stabilization,
 higher m-cycle bounds, 3-adic Doeblin spectral gaps, and arbitrary-m cycle obstructions.
 
-Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 16.3
-(docs/06 through docs/16), matching the Lean 4 formalizations in lean/CollatzResearch/.
+Zero-dependency Python >=3.10 implementation of Theorems 6.1 through 22.3
+(docs/06 through docs/22), matching the Lean 4 formalizations in lean/CollatzResearch/.
 """
 
 from __future__ import annotations
@@ -1280,4 +1280,333 @@ def verify_iterated_double_step_world_record(verify_extended_levels: bool = Fals
         "extended_levels_verified": extended_results,
         "extended_levels_all_ok": extended_all_ok,
         "sqrt_log2_3_effective_rate": round(math.sqrt(math.log2(3)), 6),
+    }
+
+
+def _sb_parents_of_coprime(k_val: int, s_val: int) -> tuple[list[bool], list[bool]]:
+    """Return the exact Stern-Brocot parent pair ``(u, v)`` whose mediant ``u + v`` has
+    ``wordK = k_val`` and ``wordS = s_val`` (``2 <= k_val < s_val``, ``gcd(k_val, s_val) = 1``).
+    """
+    u: list[bool] = [True]
+    v: list[bool] = [False]
+    ku, su = 1, 1
+    kv, sv = 0, 1
+    a, b = k_val, s_val - k_val
+    while a != b:
+        if a > b:
+            v = u + v
+            kv, sv = ku + kv, su + sv
+            a -= b
+        else:
+            u = u + v
+            ku, su = ku + kv, su + sv
+            b -= a
+    assert a == 1 and ku + kv == k_val and su + sv == s_val
+    return u, v
+
+
+def _sum_pos_b(positions: list[int]) -> int:
+    """Compute ``sum_{j=0}^{K-1} 3^(K - 1 - j) * 2^(positions[j])``."""
+    k = len(positions)
+    total = 0
+    p3 = 1
+    for j in range(k - 1, -1, -1):
+        total += p3 * (1 << positions[j])
+        p3 *= 3
+    return total
+
+
+def verify_iet2_and_localized_christoffel(max_k: int = 24) -> dict[str, object]:
+    """Verify Theorems 22.1 through 22.3 (Monograph 22):
+
+    - Theorem 22.1: 2-Interval Exchange Rigidity & sharp dynamic range ``x_max >= 2*tMin + 3``
+      (verified against rational 2.007 sharpness witness ``[1,2,1,2,1,2,2,1,2,2]``,
+      ``3n - 1`` and ``3n + 5`` sensitivity contrast, and Christoffel 2-IET orbits).
+    - Theorem 22.2: Exact Stern-Brocot parent determinant identities, universal oddness of the
+      factored difference quotient ``Omega`` and parent residue ``M``, 1-swap collapse
+      ``(2^S - 3^K) * 2^(min S_u S_v) < 3 * 2^S``, and general W-window collapse
+      ``(2^S - 3^K) * 2^(min S_u S_v) < 3 * 12^W * 2^S``.
+    - Theorem 22.3: Zero-Barina 4-zone global 1-swap exclusion (``LMN1995_TwoSidedBound`` alone),
+      Barina ``2^68`` universal Stern-Brocot parent depth (zero LMN: ``K_u >= 12.77B``,
+      ``S_u >= 20.24B``, ``K_v >= 6.58B``, ``S_v >= 10.43B``), and 2-billion-step localized
+      Christoffel exclusion (``W <= 2,000,000,000``, ``> 2^(3.17 * 10^9)`` unstructured bit patterns).
+    """
+    # 1. Theorem 22.1: Rational sharpness witness [1,2,1,2,1,2,2,1,2,2] and 3n-1 / 3n+5 contrast
+    exps = [1, 2, 1, 2, 1, 2, 2, 1, 2, 2]
+    pos_w = [0]
+    for e in exps[:-1]:
+        pos_w.append(pos_w[-1] + e)
+    k_w, s_w = len(exps), sum(exps)
+    d_w = (1 << s_w) - 3**k_w
+    b_w = _sum_pos_b(pos_w)
+    cur = Fraction(b_w, d_w)
+    orb: list[Fraction] = []
+    for e in exps:
+        orb.append(cur)
+        cur = (3 * cur + 1) / (1 << e)
+    assert cur == orb[0]
+    rat_min, rat_max = min(orb), max(orb)
+    rat_ratio = rat_max / rat_min
+    rational_sharpness_ok = (
+        rat_min == Fraction(148813, 6487)
+        and rat_max == Fraction(298679, 6487)
+        and rat_ratio == Fraction(298679, 148813)
+        and rat_ratio > 2
+    )
+
+    # Sensitivity contrast piercing Monograph 12's barrier:
+    # 3n - 1 cycle: 5 -> 7 -> 5 (ratio 7/5 = 1.4 < 2)
+    # 3n + 5 cycle: 23 -> 37 -> 29 -> 23 (ratio 37/23 ≈ 1.6087 < 2)
+    c_3n_m1_ok = (3 * 5 - 1) // 2 == 7 and (3 * 7 - 1) // 4 == 5 and Fraction(7, 5) < 2
+    c_3n_p5_ok = (
+        (3 * 23 + 5) // 2 == 37
+        and (3 * 37 + 5) // 4 == 29
+        and (3 * 29 + 5) // 4 == 23
+        and Fraction(37, 23) < 2
+    )
+    sensitivity_contrast_ok = c_3n_m1_ok and c_3n_p5_ok
+
+    # Christoffel 2-IET check: every coprime (K, S) with 2 <= K < S < 2K and 3^K < 2^S
+    # gives a rational orbit with x_max / x_min < 2 and gcd(D, B) = 1.
+    iet2_christoffel_checked = 0
+    iet2_christoffel_ok = True
+    for k_val in range(2, min(max_k, 18) + 1):
+        for s_val in range(k_val + 1, 2 * k_val):
+            if math.gcd(k_val, s_val) != 1 or (1 << s_val) <= 3**k_val:
+                continue
+            pos = christoffel_positions(k_val, s_val)
+            b_val = _sum_pos_b(pos)
+            d_val = (1 << s_val) - 3**k_val
+            if math.gcd(d_val, b_val) != 1:
+                iet2_christoffel_ok = False
+                break
+            gaps = [pos[j + 1] - pos[j] for j in range(k_val - 1)] + [s_val - pos[-1]]
+            x_cur = Fraction(b_val, d_val)
+            xs = []
+            for g in gaps:
+                xs.append(x_cur)
+                x_cur = (3 * x_cur + 1) / (1 << g)
+            if x_cur != xs[0] or max(xs) >= 2 * min(xs):
+                iet2_christoffel_ok = False
+                break
+            iet2_christoffel_checked += 1
+
+    # 2. Theorem 22.2: Exact Stern-Brocot parent determinants up to depth 7
+    sb_det_pairs_checked = 0
+    sb_det_ok = True
+    queue: list[tuple[list[bool], list[bool], int]] = [([True], [False], 0)]
+    while queue:
+        u, v, depth = queue.pop(0)
+        ku, su = sum(u), len(u)
+        kv, sv = sum(v), len(v)
+        bu, bv = parity_word_b(u), parity_word_b(v)
+        du, dv = (1 << su) - 3**ku, (1 << sv) - 3**kv
+        if bu * dv - bv * du != (1 << (sv - 1)) * (3 ** (ku - 1)):
+            sb_det_ok = False
+            break
+        w = u + v
+        kw, sw = ku + kv, su + sv
+        bw = parity_word_b(w)
+        dw = (1 << sw) - 3**kw
+        if bw * du - bu * dw != -((1 << (sw - 1)) * (3 ** (ku - 1))):
+            sb_det_ok = False
+            break
+        if bw * dv - bv * dw != (1 << (sv - 1)) * (3 ** (kw - 1)):
+            sb_det_ok = False
+            break
+        sb_det_pairs_checked += 1
+        if depth < 6:
+            queue.append((u + v, v, depth + 1))
+            queue.append((u, u + v, depth + 1))
+
+    # 3. Theorem 22.2(b): Exhaustive 1-swap & sample W-window oddness + parent-residue collapse
+    one_swaps_checked = 0
+    one_swap_collapse_ok = True
+    window_samples_checked = 0
+    window_collapse_ok = True
+
+    for k_val in range(2, max_k + 1):
+        for s_val in range(k_val + 1, 2 * k_val):
+            if math.gcd(k_val, s_val) != 1 or (1 << s_val) <= 3**k_val:
+                continue
+            u, v = _sb_parents_of_coprime(k_val, s_val)
+            ku, su = sum(u), len(u)
+            kv, sv = sum(v), len(v)
+            du, dv = (1 << su) - 3**ku, (1 << sv) - 3**kv
+            d_val = (1 << s_val) - 3**k_val
+            chr_pos = christoffel_positions(k_val, s_val)
+            b_chr = _sum_pos_b(chr_pos)
+
+            # Check ALL valid 1-swap perturbations of chrPositions(K, S)
+            for r in range(k_val):
+                for delta in (-1, 1):
+                    cand = chr_pos[r] + delta
+                    if cand < 0 or cand >= s_val:
+                        continue
+                    if r > 0 and cand <= chr_pos[r - 1]:
+                        continue
+                    if r + 1 < k_val and cand >= chr_pos[r + 1]:
+                        continue
+                    a_prime = list(chr_pos)
+                    a_prime[r] = cand
+                    b_prime = _sum_pos_b(a_prime)
+                    e_val = min(chr_pos[r], cand)
+                    diff = b_prime - b_chr
+                    factor = (1 << e_val) * (3 ** (k_val - 1 - r))
+                    if diff % factor != 0:
+                        one_swap_collapse_ok = False
+                    omega_val = diff // factor
+                    if omega_val % 2 == 0:
+                        one_swap_collapse_ok = False
+                    if r < kv:
+                        m_res = (1 << (sv - 1 - e_val)) * (3 ** r) + omega_val * dv
+                        bound = 3 * (1 << sv)
+                    else:
+                        m_res = -((1 << (s_val - 1 - e_val)) * (3 ** (r - kv))) + omega_val * du
+                        bound = 3 * (1 << su)
+                    if m_res % 2 == 0 or m_res == 0 or abs(m_res) >= bound:
+                        one_swap_collapse_ok = False
+                    if b_prime % d_val == 0 and d_val * (1 << min(su, sv)) >= 3 * (1 << s_val):
+                        one_swap_collapse_ok = False
+                    one_swaps_checked += 1
+
+            # Check multi-step W-window perturbations (W = 2, 3) when K >= 6
+            if k_val >= 6:
+                for w_width in (2, 3):
+                    for r_min in (0, kv // 2, kv, k_val - w_width):
+                        r_max = r_min + w_width - 1
+                        if r_max >= k_val:
+                            continue
+                        a_prime = list(chr_pos)
+                        modified = False
+                        for j in range(r_min, r_max + 1):
+                            lo_lim = a_prime[j - 1] + 1 if j > 0 else 0
+                            hi_lim = (chr_pos[j + 1] - 1 if j == r_max and j + 1 < k_val else s_val - 1)
+                            if a_prime[j] + 1 <= hi_lim and (j == r_max or a_prime[j] + 1 < chr_pos[j + 1]):
+                                a_prime[j] += 1
+                                modified = True
+                            elif a_prime[j] - 1 >= lo_lim:
+                                a_prime[j] -= 1
+                                modified = True
+                        if not modified or a_prime[r_min] == chr_pos[r_min]:
+                            continue
+                        if not all(a_prime[i] < a_prime[i + 1] for i in range(k_val - 1)) or a_prime[-1] >= s_val:
+                            continue
+                        b_prime = _sum_pos_b(a_prime)
+                        e_val = min(chr_pos[r_min], a_prime[r_min])
+                        diff = b_prime - b_chr
+                        factor = (1 << e_val) * (3 ** (k_val - 1 - r_max))
+                        if diff % factor != 0:
+                            window_collapse_ok = False
+                        omega_val = diff // factor
+                        if omega_val % 2 == 0:
+                            window_collapse_ok = False
+                        if r_min < kv:
+                            m_res = (1 << (sv - 1 - e_val)) * (3 ** r_max) + omega_val * dv
+                            bound = 3 * (12**w_width) * (1 << sv)
+                        else:
+                            m_res = -((1 << (s_val - 1 - e_val)) * (3 ** (r_max - kv))) + omega_val * du
+                            bound = 3 * (12**w_width) * (1 << su)
+                        if m_res % 2 == 0 or m_res == 0 or abs(m_res) >= bound:
+                            window_collapse_ok = False
+                        window_samples_checked += 1
+
+    # 4. Theorem 22.3: Certified convergent margins, 4-zone Zero-Barina 1-swap,
+    #    Barina 2^68 parent depth, and 2-billion-step localized window inequalities
+    def lmn_bit_bound(k_num: int) -> int:
+        h = max((k_num.bit_length() - 1) + 3, 21)
+        return (107 * h * h) // 4
+
+    # Certified pairs: (q_up, p_up, d_up, q_lo, p_lo, d_lo)
+    conv_pairs = [
+        (5, 8, 20, 12, 19, 75),
+        (15601, 24727, 60000, 665, 1054, 24000),
+        (190537, 301994, 16000000, 111202, 176251, 280000),
+        (397573379, 630138897, 9600000000, 6189245291, 9809721694, 12500000000),
+        (6586818670, 10439860591, 98783722262, 6189245291, 9809721694, 12500000000),
+        (6586818670, 10439860591, 98783722262, 65470613321, 103768467013, 220000000000),
+    ]
+    convergent_dets_ok = all(p_u * q_l == q_u * p_l + 1 for q_u, p_u, _, q_l, p_l, _ in conv_pairs)
+
+    # Verify the certified 192-bit traces match the exact Lean margins
+    trace_checks_ok = True
+    for q_u, p_u, d_u, q_l, p_l, d_l in conv_pairs:
+        _, m_u, e_u = certified_pow_upper_trace(3, q_u)
+        if not (e_u <= p_u + 192 and (d_u + 1) * m_u < d_u * (1 << (p_u + 192 - e_u))):
+            trace_checks_ok = False
+        _, m_l, e_l = certified_pow_lower_trace(3, q_l)
+        if not (e_l <= p_l + 192 and (d_l + 1) * (1 << (p_l + 192 - e_l)) < d_l * m_l):
+            trace_checks_ok = False
+
+    # Zone 1–4 inequalities for Theorem 22.3(a) (Zero-Barina 1-swap)
+    zone1_ok = (
+        max(3 * 60000, 6 * 15601, 24000, 2 * 665) == 180000 < 190537 + 111202
+        and 3 * ((1 << 24) - 1) > max(3 * 16000000, 6 * 190537)
+        and 2 * (1 << 25) < 3**17
+        and max(3 * 20, 6 * 5, 75, 2 * 12) == 75 < 94
+    )
+    zone2_ok = lmn_bit_bound(48000000) + 2 == 20974 < 23 * 1054
+    k_z3 = max(3 * 98783722262, 6 * 6586818670, 220000000000, 2 * 65470613321)
+    zone3_ok = k_z3 == 296351166786 and lmn_bit_bound(k_z3) + 2 == 44968 < 176251
+    zone4_ok = 22707 * (36 + 3) ** 4 + 8000000002 < (1 << 36)
+    zero_barina_1swap_zones_ok = convergent_dets_ok and trace_checks_ok and zone1_ok and zone2_ok and zone3_ok and zone4_ok
+
+    # Theorem 22.3(b): Barina 2^68 universal Stern-Brocot parent depth (ZERO LMN!)
+    k_hercher = 72057431991
+    q19, q20, q21 = 397573379, 6189245291, 6586818670
+    p20, p21 = 9809721694, 10439860591
+    d19, d20 = 9600000000, 12500000000
+    ku_floor = q20 + q21
+    su_floor = p20 + (p21 - 1)
+    kv_floor = q21
+    sv_floor = p21
+    parent_depth_barina68_ok = (
+        ku_floor == 12776063961
+        and su_floor == 20249582284
+        and kv_floor == 6586818670
+        and sv_floor == 10439860591
+        and max(d20, 2 * q20) < k_hercher
+        and 2 * (d19 + 1) * q21 <= 3 * (1 << 68)
+        and 4 * q21 * q19 <= 3 * (1 << 68)
+        and 2 * d19 <= k_hercher
+        and 2 * q19 < k_hercher
+    )
+
+    # Theorem 22.3(c): 2-billion-step localized Christoffel exclusion under Barina 2^68 + LMN
+    w_max = 2_000_000_000
+    e_2b = 4 * w_max + 2
+    z3_window_rhs = lmn_bit_bound(k_z3) + e_2b
+    window_2b_margin_bits = sv_floor - z3_window_rhs
+    window_2billion_ok = (
+        parent_depth_barina68_ok
+        and zero_barina_1swap_zones_ok
+        and e_2b == 8_000_000_002
+        and z3_window_rhs == 8_000_044_968
+        and z3_window_rhs < sv_floor
+        and zone4_ok
+    )
+
+    return {
+        "rational_sharpness_ok": rational_sharpness_ok,
+        "rational_sharpness_ratio": f"{rat_ratio.numerator}/{rat_ratio.denominator} ({float(rat_ratio):.6f})",
+        "sensitivity_contrast_ok": sensitivity_contrast_ok,
+        "iet2_christoffel_checked": iet2_christoffel_checked,
+        "iet2_christoffel_ok": iet2_christoffel_ok,
+        "sb_det_pairs_checked": sb_det_pairs_checked,
+        "sb_det_ok": sb_det_ok,
+        "one_swaps_checked": one_swaps_checked,
+        "one_swap_collapse_ok": one_swap_collapse_ok,
+        "window_samples_checked": window_samples_checked,
+        "window_collapse_ok": window_collapse_ok,
+        "convergent_dets_ok": convergent_dets_ok,
+        "trace_checks_ok": trace_checks_ok,
+        "zero_barina_1swap_zones_ok": zero_barina_1swap_zones_ok,
+        "parent_depth_barina68_ok": parent_depth_barina68_ok,
+        "parent_ku_floor": ku_floor,
+        "parent_su_floor": su_floor,
+        "parent_kv_floor": kv_floor,
+        "parent_sv_floor": sv_floor,
+        "window_2billion_ok": window_2billion_ok,
+        "window_max_width": w_max,
+        "window_2b_margin_bits": window_2b_margin_bits,
     }

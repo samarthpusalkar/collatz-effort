@@ -1,11 +1,12 @@
-"""Reproducible computational studies for Monographs 06-21 (Phase Ergodicity, Tao Duality, Dual Cycles,
+"""Reproducible computational studies for Monographs 06-22 (Phase Ergodicity, Tao Duality, Dual Cycles,
 2-Adic Stabilization, Global m<=6/77/82/88/90/91/93/96 Cycles, Hercher 186B Record, Doeblin Gap,
 Korec 0.793, omega(3^s)>=4, Ultra-Deep Repunits, Mod-24 Cycle Denominator Lock, Stern-Brocot
 Christoffel & Renormalization up to r<=4000, World-Record m<=91 s-Arc Shells, Cycle Matrix /
-Mod-5,7 / ABC Barriers, and Iterated 2-Adic Double-Step Tower World-Record m<=93).
+Mod-5,7 / ABC Barriers, Iterated 2-Adic Double-Step Tower m<=93, and 2-IET Rigidity / Zero-Barina
+1-Swap / 2-Billion-Step Localized Christoffel Exclusions).
 
 Usage:
-    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom|christoffel|renorm|m91|matrix-abc|m93]
+    PYTHONPATH=src python3 experiments/frontier_study.py [all|tao|mgf|cycles|stabilize|omega|m6|doeblin|repunit-drop|arbitrary|records|korec793|deep-repunits|denom|christoffel|renorm|m91|matrix-abc|m93|iet2]
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
@@ -283,8 +285,31 @@ def study_world_record_m93() -> None:
     print(f"  Effective amplification rate    : sqrt(log_2 3) = {info['sqrt_log2_3_effective_rate']}")
 
 
+def study_iet2_localized() -> None:
+    print("\n" + "=" * 80)
+    print("STUDY 19: 2-IET Rigidity, Zero-Barina 1-Swap & 2B-Window Christoffel Exclusions (Doc 22)")
+    print("=" * 80)
+    info = verify_iet2_and_localized_christoffel(max_k=24)
+    print(f"  Rational 2-IET sharpness        : {info['rational_sharpness_ratio']} (ok={info['rational_sharpness_ok']})")
+    print(f"  3n-1 (7/5) & 3n+5 (37/23) < 2   : {info['sensitivity_contrast_ok']}")
+    print(f"  Christoffel 2-IET orbits (<2)   : {info['iet2_christoffel_checked']} checked (ok={info['iet2_christoffel_ok']})")
+    print(f"  Stern-Brocot exact dets (d<=6)  : {info['sb_det_pairs_checked']} pairs (ok={info['sb_det_ok']})")
+    print(f"  1-swap oddness & collapse       : {info['one_swaps_checked']} perturbations (ok={info['one_swap_collapse_ok']})")
+    print(f"  W-window oddness & collapse     : {info['window_samples_checked']} windows (ok={info['window_collapse_ok']})")
+    print(f"  Zero-Barina 1-swap 4-zone cert  : ok={info['zero_barina_1swap_zones_ok']}")
+    print(
+        f"  Barina 2^68 SB parent depth     : K_u>={info['parent_ku_floor']:,}, "
+        f"K_v>={info['parent_kv_floor']:,}, min(S_u,S_v)>={info['parent_sv_floor']:,} "
+        f"(ok={info['parent_depth_barina68_ok']})"
+    )
+    print(
+        f"  2B-step localized exclusion     : W<={info['window_max_width']:,}, "
+        f"margin={info['window_2b_margin_bits']:,} bits (ok={info['window_2billion_ok']})"
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-21).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-22).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -309,6 +334,7 @@ def main() -> None:
             "m91",
             "matrix-abc",
             "m93",
+            "iet2",
         ),
     )
     args = parser.parse_args()
@@ -348,6 +374,8 @@ def main() -> None:
         study_matrix_modular_and_abc()
     if args.study in ("all", "m93"):
         study_world_record_m93()
+    if args.study in ("all", "iet2"):
+        study_iet2_localized()
 
 
 if __name__ == "__main__":

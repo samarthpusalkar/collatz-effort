@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/21."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/22."""
 
 from __future__ import annotations
 
@@ -68,6 +68,7 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_double_step_clearance,
+    verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
@@ -868,6 +869,34 @@ class TestDoc21IteratedDoubleStepWorldRecord(unittest.TestCase):
         c20 = verify_double_step_clearance(20, target_exp=16)
         self.assertTrue(c20["clearance_ok"])
         self.assertEqual(c20["failures"], 0)
+
+
+class TestDoc22IntervalExchangeAndLocalizedChristoffel(unittest.TestCase):
+    """Verify Theorems 22.1 through 22.3 (2-IET Rigidity xMax>=2*tMin+3, Zero-Barina 1-Swap & 2B-Window Exclusions)."""
+
+    def test_theorems_22_1_to_22_3_iet2_and_localized_christoffel(self) -> None:
+        info = verify_iet2_and_localized_christoffel(max_k=20)
+        self.assertTrue(info["rational_sharpness_ok"])
+        self.assertTrue(info["sensitivity_contrast_ok"])
+        self.assertTrue(info["iet2_christoffel_ok"])
+        self.assertGreaterEqual(info["iet2_christoffel_checked"], 35)
+        self.assertTrue(info["sb_det_ok"])
+        self.assertEqual(info["sb_det_pairs_checked"], 127)
+        self.assertTrue(info["one_swap_collapse_ok"])
+        self.assertGreater(info["one_swaps_checked"], 500)
+        self.assertTrue(info["window_collapse_ok"])
+        self.assertGreater(info["window_samples_checked"], 100)
+        self.assertTrue(info["convergent_dets_ok"])
+        self.assertTrue(info["trace_checks_ok"])
+        self.assertTrue(info["zero_barina_1swap_zones_ok"])
+        self.assertTrue(info["parent_depth_barina68_ok"])
+        self.assertEqual(info["parent_ku_floor"], 12776063961)
+        self.assertEqual(info["parent_su_floor"], 20249582284)
+        self.assertEqual(info["parent_kv_floor"], 6586818670)
+        self.assertEqual(info["parent_sv_floor"], 10439860591)
+        self.assertTrue(info["window_2billion_ok"])
+        self.assertEqual(info["window_max_width"], 2_000_000_000)
+        self.assertGreater(info["window_2b_margin_bits"], 2_400_000_000)
 
 
 if __name__ == "__main__":

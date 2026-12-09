@@ -29,6 +29,7 @@ from .phase_dynamics import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
@@ -352,6 +353,14 @@ def cmd_m93_record(args: argparse.Namespace) -> None:
         print(f"  {k:<40s}: {v}")
 
 
+def cmd_iet2_localized(args: argparse.Namespace) -> None:
+    info = verify_iet2_and_localized_christoffel(max_k=getattr(args, "max_k", 24))
+    print("2-IET Rigidity xMax>=2*tMin+3, Zero-Barina 1-Swap & 2B-Window Exclusions (Doc 22)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -452,6 +461,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_m93 = sub.add_parser("m93-record", help="Verify Iterated Double-Step Tower & NEW world record m<=93 (2^71) / m<=90 (2^68) (Doc 21).")
     p_m93.add_argument("--extended", action="store_true", help="Also exhaustively verify extended 5-level m<=96 tables B=184,289,455 (~50s).")
     p_m93.set_defaults(func=cmd_m93_record)
+
+    p_iet = sub.add_parser("iet2-localized", help="Verify 2-IET Rigidity xMax>=2*tMin+3, Zero-Barina 1-Swap & 2B-Window Christoffel exclusions (Doc 22).")
+    p_iet.add_argument("--max-k", type=int, default=24, help="Max coprime K for exhaustive 1-swap & W-window residue verification.")
+    p_iet.set_defaults(func=cmd_iet2_localized)
 
     return parser
 

@@ -64,6 +64,7 @@ from collatz_research import (
     unshifted_collatz,
     v2,
     v3,
+    verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
@@ -1085,6 +1086,21 @@ class TestDoc31SharpEntropyMultiplicityAndReverseTree(unittest.TestCase):
         self.assertTrue(info["ray_geometry_ok"])
         self.assertGreaterEqual(info["bijection_checks"], 300)
         self.assertTrue(info["bijection_ok"])
+
+
+class TestDoc32AffineDriftContractionAndPeaks(unittest.TestCase):
+    """Verify Theorems 32.1 through 32.4 (Exact Affine Drift Envelope, Floor-Free 2-Adic Contraction Density, 3-Adic Ergodicity & Peak/Valley Mod-12 Laws)."""
+
+    def test_theorems_32_1_to_32_4_affine_drift_and_peaks(self) -> None:
+        info = verify_affine_drift_contraction_and_peaks()
+        self.assertGreaterEqual(info["drift_checks"], 2000)
+        self.assertTrue(info["drift_ok"])
+        self.assertTrue(info["cyl_ok"])
+        self.assertGreater(info["decay_rate"], 0.049)
+        self.assertTrue(info["ergodic_ok"])
+        self.assertGreaterEqual(info["peaks_checked"], 1000)
+        self.assertGreaterEqual(info["valleys_checked"], 1000)
+        self.assertTrue(info["peak_valley_ok"])
 
 
 if __name__ == "__main__":

@@ -29,6 +29,7 @@ from collatz_research import (
     two_adic_post_decay_v2_sequence,
     two_adic_quarter_log3,
     v2,
+    verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
@@ -451,8 +452,20 @@ def study_sharp_entropy_multiplicity_and_reverse_tree() -> None:
     print(f"  Complete preimage bijection     : {info['bijection_checks']} odd preimages (ok={info['bijection_ok']})")
 
 
+def study_affine_drift_contraction_and_peaks() -> None:
+    print("\n=== Study 29: Exact Affine Drift, Floor-Free 2-Adic Density & Peak/Valley Mod-12 Laws (Doc 32) ===")
+    info = verify_affine_drift_contraction_and_peaks()
+    print(f"  Exact affine drift envelope     : {info['drift_checks']} windows (ok={info['drift_ok']})")
+    print(f"  Floor-free 2-adic contraction   : cyl_ok={info['cyl_ok']}, decay_rate=42/845={info['decay_rate']:.6f}")
+    print(f"  3-adic full-cycle ergodicity    : ok={info['ergodic_ok']}")
+    print(
+        f"  Peak (=5) & Valley (7,11) mod12 : {info['peaks_checked']} peaks, {info['valleys_checked']} valleys "
+        f"(ok={info['peak_valley_ok']})"
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-31).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-32).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -487,6 +500,7 @@ def main() -> None:
             "entropy-debruijn",
             "entropy-tree",
             "sharp-entropy",
+            "affine-peaks",
         ),
     )
     args = parser.parse_args()
@@ -546,6 +560,8 @@ def main() -> None:
         study_fast_growth_entropy_and_reverse_tree()
     if args.study in ("all", "sharp-entropy"):
         study_sharp_entropy_multiplicity_and_reverse_tree()
+    if args.study in ("all", "affine-peaks"):
+        study_affine_drift_contraction_and_peaks()
 
 
 if __name__ == "__main__":

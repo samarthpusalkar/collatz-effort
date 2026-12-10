@@ -26,6 +26,7 @@ from .phase_dynamics import (
     two_adic_post_decay_v2_sequence,
     two_adic_quarter_log3,
     v3,
+    verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
@@ -442,6 +443,14 @@ def cmd_sharp_entropy(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_affine_peaks(_args: argparse.Namespace) -> None:
+    info = verify_affine_drift_contraction_and_peaks()
+    print("Exact Affine Drift, Floor-Free 2-Adic Density & Peak/Valley Mod-12 Laws (Doc 32)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -575,6 +584,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_se = sub.add_parser("sharp-entropy", help="Verify Homogeneous Stirling-Chernoff Multiplicity, Sharp 0.9503 ln 2 Descent Threshold & Complete Reverse-Tree Bijection (Doc 31).")
     p_se.set_defaults(func=cmd_sharp_entropy)
+
+    p_ap = sub.add_parser("affine-peaks", help="Verify Exact Affine Drift Envelope, Floor-Free 2-Adic Contraction Density, 3-Adic Ergodicity & Peak/Valley Mod-12 Laws (Doc 32).")
+    p_ap.set_defaults(func=cmd_affine_peaks)
 
     return parser
 

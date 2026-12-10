@@ -112,6 +112,7 @@ from .phase_dynamics import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_survival_curve_and_borel_cantelli,
     verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
@@ -233,6 +234,7 @@ __all__ = [
     "verify_sharp_korec_793_certificate",
     "verify_stern_brocot_christoffel",
     "verify_stern_brocot_renormalization",
+    "verify_survival_curve_and_borel_cantelli",
     "verify_symbolic_complexity_and_delocalization",
     "verify_world_record_m91_shells",
 ]

@@ -291,3 +291,7 @@ open CollatzResearch
 #print axioms theorem_36_2_kernel_mod256_and_mod1024_sieves
 #print axioms theorem_36_3_mod768_and_mod3072_cycle_tail_sieves
 #print axioms theorem_36_4_complete_base_1024_and_mod1024_reduction
+#print axioms theorem_37_1_survival_curve_monotonicity
+#print axioms theorem_37_2_exact_survival_curve_depth_1_to_10
+#print axioms theorem_37_3_borel_cantelli_nine_decay_and_summability
+#print axioms theorem_37_4_measure_zero_vs_nonempty_barrier

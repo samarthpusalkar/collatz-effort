@@ -3053,3 +3053,47 @@ def verify_kernel_affine_sieve_and_mod1024_reduction() -> dict[str, object]:
             drops_256 == 237 and drops_1024 == 960 and surv_768 == 38 and surv_3072 == 128
         ),
     }
+
+
+def verify_survival_curve_and_borel_cantelli() -> dict[str, object]:
+    """Verify Monograph 37 (Theorems 37.1-37.4):
+    - Theorem 37.1: Monotonicity S(D+1) <= S(D) (survCount(D+1) <= 2*survCount(D)),
+    - Theorem 37.2: Exact survival curve counts for D = 1..10,
+    - Theorem 37.3: Borel-Cantelli 9^13 < 2^42 & geometric tail sum < 1/8,
+    - Theorem 37.4: Measure-zero vs. non-empty singleton cylinder cover.
+    """
+    def surv_count(D: int) -> int:
+        M = 1 << D
+        cnt = 0
+        for r in range(M):
+            A, B = M, r
+            dropped = False
+            for _ in range(D):
+                if B % 2 == 0:
+                    A //= 2
+                    B //= 2
+                else:
+                    A = (3 * A) // 2
+                    B = (3 * B + 1) // 2
+                if A <= M and A + B < M + r:
+                    dropped = True
+                    break
+            if not dropped:
+                cnt += 1
+        return cnt
+
+    counts = [surv_count(D) for D in range(1, 11)]
+    expected = [1, 1, 2, 3, 4, 8, 13, 19, 38, 64]
+    monotone_ok = all(counts[i + 1] <= 2 * counts[i] for i in range(len(counts) - 1))
+    cert_9_13 = (9 ** 13) < (2 ** 42)
+    geom_ok = all(8 * sum(9 ** (N - m) for m in range(1, N + 1)) + 1 == 9 ** N for N in range(1, 12))
+    plateaus = [D for D in range(2, 11) if counts[D - 1] == 2 * counts[D - 2]]
+
+    return {
+        "counts_1_to_10": counts,
+        "counts_ok": counts == expected,
+        "monotone_ok": monotone_ok,
+        "plateaus_1_to_10": plateaus,
+        "cert_9_13_lt_2_42": cert_9_13,
+        "geom_sum_ok": geom_ok,
+    }

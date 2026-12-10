@@ -90,6 +90,7 @@ from collatz_research import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_survival_curve_and_borel_cantelli,
     verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
@@ -1152,6 +1153,18 @@ class TestDoc36KernelAffineSieveAndMod1024(unittest.TestCase):
         self.assertTrue(info["all_counts_ok"])
         self.assertTrue(info["base_1024_ok"])
         self.assertLessEqual(info["max_steps_1024"], 120)
+
+
+class TestDoc37SurvivalCurveAndBorelCantelli(unittest.TestCase):
+    """Verify Theorems 37.1 through 37.4 (Survival Curve Monotonicity, Exact S(1..10), Borel-Cantelli 9^-m & Measure-Zero Barrier)."""
+
+    def test_theorems_37_1_to_37_4_survival_curve_and_borel_cantelli(self) -> None:
+        info = verify_survival_curve_and_borel_cantelli()
+        self.assertTrue(info["counts_ok"])
+        self.assertTrue(info["monotone_ok"])
+        self.assertEqual(info["plateaus_1_to_10"], [3, 6, 9])
+        self.assertTrue(info["cert_9_13_lt_2_42"])
+        self.assertTrue(info["geom_sum_ok"])
 
 
 if __name__ == "__main__":

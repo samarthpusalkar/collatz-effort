@@ -54,6 +54,7 @@ from collatz_research import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_survival_curve_and_borel_cantelli,
     verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
@@ -502,8 +503,16 @@ def study_kernel_affine_sieve_and_mod1024() -> None:
     print(f"  Base 1 <= x < 1024 reaches 1    : ok={info['base_1024_ok']} (max {info['max_steps_1024']} steps)")
 
 
+def study_survival_curve_and_borel_cantelli() -> None:
+    print("\n=== Study 34: Exact 2-Adic Stopping-Time Survival Curve & Borel-Cantelli Summability (Doc 37) ===")
+    info = verify_survival_curve_and_borel_cantelli()
+    print(f"  Exact S(1..10) counts           : {info['counts_1_to_10']} (ok={info['counts_ok']}, monotone={info['monotone_ok']})")
+    print(f"  Exact staircase plateaus        : D in {info['plateaus_1_to_10']}")
+    print(f"  Borel-Cantelli 9^13 < 2^42      : {info['cert_9_13_lt_2_42']}, geom_sum(<1/8)={info['geom_sum_ok']}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-36).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-37).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -543,6 +552,7 @@ def main() -> None:
             "cross-bridges",
             "kraft-tree",
             "mod1024-sieve",
+            "survival-curve",
         ),
     )
     args = parser.parse_args()
@@ -612,6 +622,8 @@ def main() -> None:
         study_constructive_closure_and_kraft_tree()
     if args.study in ("all", "mod1024-sieve"):
         study_kernel_affine_sieve_and_mod1024()
+    if args.study in ("all", "survival-curve"):
+        study_survival_curve_and_borel_cantelli()
 
 
 if __name__ == "__main__":

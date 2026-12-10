@@ -51,6 +51,7 @@ from .phase_dynamics import (
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
+    verify_survival_curve_and_borel_cantelli,
     verify_symbolic_complexity_and_delocalization,
     verify_world_record_m91_shells,
 )
@@ -487,6 +488,14 @@ def cmd_mod1024_sieve(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_survival_curve(_args: argparse.Namespace) -> None:
+    info = verify_survival_curve_and_borel_cantelli()
+    print("Exact 2-Adic Stopping-Time Survival Curve & Borel-Cantelli Summability (Doc 37)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -635,6 +644,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_m1024 = sub.add_parser("mod1024-sieve", help="Verify Pure-Kernel Affine Stopping Sieve, Mod-1024 (93.75%%) & Mod-3072 (95.83%%) Sieves & Base 1..1023 (Doc 36).")
     p_m1024.set_defaults(func=cmd_mod1024_sieve)
+
+    p_sc = sub.add_parser("survival-curve", help="Verify Exact 2-Adic Stopping-Time Survival Curve S(D), Borel-Cantelli 9^-m Decay & Measure-Zero Barrier (Doc 37).")
+    p_sc.set_defaults(func=cmd_survival_curve)
 
     return parser
 

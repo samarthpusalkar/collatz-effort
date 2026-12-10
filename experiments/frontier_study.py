@@ -34,6 +34,7 @@ from collatz_research import (
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_global_bivariate_diophantine,
+    verify_growth_complexity_and_mod12,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
@@ -393,8 +394,17 @@ def study_divergent_complexity_and_moments() -> None:
     print(f"  Cycle moment hierarchy & 2-tier : moments={info['moment_hierarchy_ok']}, two-tier={info['two_tier_ok']}")
 
 
+def study_growth_complexity_and_mod12() -> None:
+    print("\n=== Study 24: Growth-Complexity Uncertainty, (p,q)-Adic Injectivity & Mod-12 Cycle Laws (Doc 27) ===")
+    info = verify_growth_complexity_and_mod12()
+    print(f"  Growth-Complexity Uncertainty   : {info['uncertainty_checks']} scales (ok={info['uncertainty_ok']})")
+    print(f"  Universal (p,q)-adic injectivity: {info['pq_injective_checks']:,} inputs (ok={info['pq_injective_ok']})")
+    print(f"  Mod-3/Mod-4/Mod-12 cycle laws   : {info['mod12_checks']:,} transitions (ok={info['mod12_ok']})")
+    print(f"  High-altitude pair compression  : {info['compression_checks']} pairs (ok={info['compression_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-26).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-27).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -424,6 +434,7 @@ def main() -> None:
             "height-slice",
             "global-diophantine",
             "divergent-moments",
+            "growth-mod12",
         ),
     )
     args = parser.parse_args()
@@ -473,6 +484,8 @@ def main() -> None:
         study_global_bivariate_diophantine()
     if args.study in ("all", "divergent-moments"):
         study_divergent_complexity_and_moments()
+    if args.study in ("all", "growth-mod12"):
+        study_growth_complexity_and_mod12()
 
 
 if __name__ == "__main__":

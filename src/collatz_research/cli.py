@@ -31,6 +31,7 @@ from .phase_dynamics import (
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_global_bivariate_diophantine,
+    verify_growth_complexity_and_mod12,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
@@ -397,6 +398,14 @@ def cmd_divergent_moments(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_growth_mod12(_args: argparse.Namespace) -> None:
+    info = verify_growth_complexity_and_mod12()
+    print("Growth-Complexity Uncertainty, (p,q)-Adic Injectivity & Mod-12 Cycle Laws (Doc 27)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -515,6 +524,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_dm = sub.add_parser("divergent-moments", help="Verify Divergent-Orbit Complexity >=1.70*L, 2-Adic Return-Defect & Cycle Moment/Mass-Concentration Laws (Doc 26).")
     p_dm.set_defaults(func=cmd_divergent_moments)
+
+    p_gm = sub.add_parser("growth-mod12", help="Verify Divergent Growth-Complexity Uncertainty, (p,q)-Adic Injectivity, Mod-12 Transitions & High-Altitude Compression (Doc 27).")
+    p_gm.set_defaults(func=cmd_growth_mod12)
 
     return parser
 

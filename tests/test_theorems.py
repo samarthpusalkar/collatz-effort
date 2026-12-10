@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/26."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/27."""
 
 from __future__ import annotations
 
@@ -70,6 +70,7 @@ from collatz_research import (
     verify_divergent_complexity_and_cycle_moments,
     verify_double_step_clearance,
     verify_global_bivariate_diophantine,
+    verify_growth_complexity_and_mod12,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
@@ -1004,6 +1005,21 @@ class TestDoc26DivergentComplexityAndCycleMoments(unittest.TestCase):
         self.assertTrue(info["return_defect_ok"])
         self.assertTrue(info["moment_hierarchy_ok"])
         self.assertTrue(info["two_tier_ok"])
+
+
+class TestDoc27GrowthComplexityUncertaintyAndMod12Cycles(unittest.TestCase):
+    """Verify Theorems 27.1 through 27.4 (Growth-Complexity Uncertainty, (p,q)-Adic Injectivity, Mod-12 Transitions & High-Altitude Compression)."""
+
+    def test_theorems_27_1_to_27_4_growth_complexity_and_mod12(self) -> None:
+        info = verify_growth_complexity_and_mod12()
+        self.assertGreaterEqual(info["uncertainty_checks"], 5)
+        self.assertTrue(info["uncertainty_ok"])
+        self.assertGreaterEqual(info["pq_injective_checks"], 400)
+        self.assertTrue(info["pq_injective_ok"])
+        self.assertEqual(info["mod12_checks"], 1000)
+        self.assertTrue(info["mod12_ok"])
+        self.assertGreaterEqual(info["compression_checks"], 150)
+        self.assertTrue(info["compression_ok"])
 
 
 if __name__ == "__main__":

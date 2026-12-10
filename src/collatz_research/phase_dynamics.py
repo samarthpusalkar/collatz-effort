@@ -2262,3 +2262,94 @@ def verify_divergent_complexity_and_cycle_moments() -> dict[str, object]:
         "moment_hierarchy_ok": moment_hierarchy_ok,
         "two_tier_ok": two_tier_ok,
     }
+
+
+def verify_growth_complexity_and_mod12() -> dict[str, object]:
+    """Verify Monograph 27's 4 unconditional theorem families (Theorems 27.1-27.4):
+    - 27.1: Divergent-orbit Growth-Complexity Uncertainty Principle (p_w(L) < N => max_{s<N} x_s >= p^L).
+    - 27.2: Universal (p, q)-adic itinerary injectivity on {0, ..., p^N - 1}.
+    - 27.3: Exact Mod-3 parity bijection, Mod-4 exponent dichotomy & Mod-12 forbidden transitions.
+    - 27.4: Exact High-Altitude Cycle Compression Law ((3M+1)^2 * tMin <= 3*(3*tMin+1)*M^2 for M >= 3*tMin).
+    """
+    # Theorem 27.1: Check Growth-Complexity Uncertainty on aperiodic prefix of x0 = 27
+    def cshort(x: int) -> int:
+        return (3 * x + 1) // 2 if x % 2 == 1 else x // 2
+
+    traj = [27]
+    for _ in range(69):
+        traj.append(cshort(traj[-1]))
+    # First 70 elements are pairwise distinct
+    assert len(set(traj)) == 70
+    bits = [v % 2 for v in traj]
+    uncertainty_ok = True
+    uncertainty_checks = 0
+    for L in range(2, 14):
+        p_pow = 2 ** L
+        seen: dict[tuple[int, ...], int] = {}
+        for idx in range(70 - L):
+            fac = tuple(bits[idx : idx + L])
+            if fac in seen:
+                uncertainty_checks += 1
+                if max(traj[: idx + 1]) < p_pow:
+                    uncertainty_ok = False
+                break
+            seen[fac] = idx
+
+    # Theorem 27.2: Universal (p, q)-adic itinerary injectivity on {0, ..., p^N - 1}
+    pq_injective_ok = True
+    pq_injective_checks = 0
+    for p, q, N in [(2, 3, 6), (2, 5, 6), (3, 4, 4), (3, 5, 4), (4, 5, 3), (5, 7, 3)]:
+        def step_pq(x: int, p_: int = p, q_: int = q) -> tuple[int, bool, int]:
+            if x % p_ == 0:
+                return x // p_, False, 0
+            r = (-q_ * x) % p_
+            return (q_ * x + r) // p_, True, r
+
+        itineraries: set[tuple[tuple[bool, int], ...]] = set()
+        for a in range(p ** N):
+            x = a
+            itin = []
+            for _ in range(N):
+                x, g, s = step_pq(x)
+                itin.append((g, s))
+            itineraries.add(tuple(itin))
+            pq_injective_checks += 1
+        if len(itineraries) != p ** N:
+            pq_injective_ok = False
+
+    # Theorem 27.3: Exact Mod-3, Mod-4, Mod-12 laws across all odd x in [1, 2000]
+    mod12_ok = True
+    mod12_checks = 0
+    for x in range(1, 2000, 2):
+        y = 3 * x + 1
+        e = 0
+        while y % 2 == 0:
+            y //= 2
+            e += 1
+        mod12_checks += 1
+        if (e % 2 == 1) != (y % 3 == 2) or (e % 2 == 0) != (y % 3 == 1):
+            mod12_ok = False
+        if (e == 1) != (x % 4 == 3) or (e >= 2) != (x % 4 == 1):
+            mod12_ok = False
+        if x % 12 in (7, 11) and y % 12 not in (5, 11):
+            mod12_ok = False
+
+    # Theorem 27.4: Exact High-Altitude Pair Compression (3M+1)^2 * t <= 3 * (3t+1) * M^2 for M >= 3t
+    compression_ok = True
+    compression_checks = 0
+    for t_min in range(1, 50):
+        for M in (3 * t_min, 3 * t_min + 1, 5 * t_min, 10 * t_min):
+            compression_checks += 1
+            if ((3 * M + 1) ** 2) * t_min > 3 * (3 * t_min + 1) * (M ** 2):
+                compression_ok = False
+
+    return {
+        "uncertainty_checks": uncertainty_checks,
+        "uncertainty_ok": uncertainty_ok,
+        "pq_injective_checks": pq_injective_checks,
+        "pq_injective_ok": pq_injective_ok,
+        "mod12_checks": mod12_checks,
+        "mod12_ok": mod12_ok,
+        "compression_checks": compression_checks,
+        "compression_ok": compression_ok,
+    }

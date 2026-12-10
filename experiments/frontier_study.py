@@ -44,6 +44,7 @@ from collatz_research import (
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
+    verify_kernel_affine_sieve_and_mod1024_reduction,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
@@ -492,8 +493,17 @@ def study_constructive_closure_and_kraft_tree() -> None:
     print(f"  Constructive Kraft partition    : ok={info['kraft_ok']}")
 
 
+def study_kernel_affine_sieve_and_mod1024() -> None:
+    print("\n=== Study 33: Pure-Kernel Mod-1024 (93.75%) & Mod-3072 (95.83%) Constructive Sieves (Doc 36) ===")
+    info = verify_kernel_affine_sieve_and_mod1024_reduction()
+    print(f"  Mod-256 constructive sieve      : {info['drops_256']}/256 drop ({info['surv_256']} survivors, 92.58%)")
+    print(f"  Mod-1024 constructive sieve     : {info['drops_1024']}/1024 drop ({info['surv_1024']} survivors, 93.75%)")
+    print(f"  Mod-768 & Mod-3072 dead-leaf    : {info['surv_768']}/768 (4.95%), {info['surv_3072']}/3072 (4.17%)")
+    print(f"  Base 1 <= x < 1024 reaches 1    : ok={info['base_1024_ok']} (max {info['max_steps_1024']} steps)")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-35).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-36).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -532,6 +542,7 @@ def main() -> None:
             "peak-sieve",
             "cross-bridges",
             "kraft-tree",
+            "mod1024-sieve",
         ),
     )
     args = parser.parse_args()
@@ -599,6 +610,8 @@ def main() -> None:
         study_cross_field_bridges_and_2adic_isometry()
     if args.study in ("all", "kraft-tree"):
         study_constructive_closure_and_kraft_tree()
+    if args.study in ("all", "mod1024-sieve"):
+        study_kernel_affine_sieve_and_mod1024()
 
 
 if __name__ == "__main__":

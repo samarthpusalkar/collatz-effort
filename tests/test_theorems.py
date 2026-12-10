@@ -80,6 +80,7 @@ from collatz_research import (
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
+    verify_kernel_affine_sieve_and_mod1024_reduction,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
@@ -1141,6 +1142,16 @@ class TestDoc35ConstructiveClosureAndKraftTree(unittest.TestCase):
         self.assertEqual(info["stopped_classes_mod32"], 28)
         self.assertTrue(info["mod32_table_ok"])
         self.assertTrue(info["kraft_ok"])
+
+
+class TestDoc36KernelAffineSieveAndMod1024(unittest.TestCase):
+    """Verify Theorems 36.1 through 36.4 (Pure-Kernel Affine Stopping Sieve, Mod-1024 & Mod-3072 Sieves & Base 1..1023)."""
+
+    def test_theorems_36_1_to_36_4_kernel_mod1024_sieve(self) -> None:
+        info = verify_kernel_affine_sieve_and_mod1024_reduction()
+        self.assertTrue(info["all_counts_ok"])
+        self.assertTrue(info["base_1024_ok"])
+        self.assertLessEqual(info["max_steps_1024"], 120)
 
 
 if __name__ == "__main__":

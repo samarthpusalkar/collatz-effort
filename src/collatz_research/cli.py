@@ -41,6 +41,7 @@ from .phase_dynamics import (
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
+    verify_kernel_affine_sieve_and_mod1024_reduction,
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
@@ -478,6 +479,14 @@ def cmd_kraft_tree(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_mod1024_sieve(_args: argparse.Namespace) -> None:
+    info = verify_kernel_affine_sieve_and_mod1024_reduction()
+    print("Pure-Kernel Mod-1024 (93.75%) & Mod-3072 (95.83%) Constructive Sieves (Doc 36)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -623,6 +632,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_kt = sub.add_parser("kraft-tree", help="Verify Constructive ReachesOne Closure Algebra, Closed-Form Families, Mod-32 Reduction & Kraft Stopping Tree (Doc 35).")
     p_kt.set_defaults(func=cmd_kraft_tree)
+
+    p_m1024 = sub.add_parser("mod1024-sieve", help="Verify Pure-Kernel Affine Stopping Sieve, Mod-1024 (93.75%%) & Mod-3072 (95.83%%) Sieves & Base 1..1023 (Doc 36).")
+    p_m1024.set_defaults(func=cmd_mod1024_sieve)
 
     return parser
 

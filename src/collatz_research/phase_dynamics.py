@@ -2998,3 +2998,58 @@ def verify_constructive_closure_and_kraft_tree() -> dict[str, object]:
         "mod32_table_ok": mod32_table_ok,
         "kraft_ok": kraft_ok,
     }
+
+
+def verify_kernel_affine_sieve_and_mod1024_reduction() -> dict[str, object]:
+    """Verify Monograph 36 (Theorems 36.1-36.4):
+    - Theorem 36.1-36.2: Pure-kernel affine stopping sieve at depth 8 (237/256 = 92.58%)
+      and depth 10 (960/1024 = 93.75%),
+    - Theorem 36.3: Combined mod-768 (38/768 = 4.95% survivors) and mod-3072 (128/3072 = 4.17% survivors)
+      cycle & tail-minimum sieves,
+    - Theorem 36.4: Constructive base 1 <= x < 1024 reaching 1 within <= 120 steps.
+    """
+    def affine_drops(D: int, r: int) -> bool:
+        M = 1 << D
+        A, B = M, r
+        for _ in range(D):
+            if B % 2 == 0:
+                A //= 2
+                B //= 2
+            else:
+                A = (3 * A) // 2
+                B = (3 * B + 1) // 2
+            if A <= M and A + B < M + r:
+                return True
+        return False
+
+    drops_256 = sum(1 for r in range(256) if affine_drops(8, r))
+    drops_1024 = sum(1 for r in range(1024) if affine_drops(10, r))
+    surv_768 = sum(1 for r in range(768) if (not affine_drops(8, r % 256)) and (r % 3 != 0))
+    surv_3072 = sum(1 for r in range(3072) if (not affine_drops(10, r % 1024)) and (r % 3 != 0))
+
+    base_1024_ok = True
+    max_steps_1024 = 0
+    for x in range(1, 1024):
+        y = x
+        s = 0
+        while y > 1 and s < 120:
+            y = y // 2 if y % 2 == 0 else (3 * y + 1) // 2
+            s += 1
+        if y != 1:
+            base_1024_ok = False
+        if s > max_steps_1024:
+            max_steps_1024 = s
+
+    return {
+        "drops_256": drops_256,
+        "surv_256": 256 - drops_256,
+        "drops_1024": drops_1024,
+        "surv_1024": 1024 - drops_1024,
+        "surv_768": surv_768,
+        "surv_3072": surv_3072,
+        "max_steps_1024": max_steps_1024,
+        "base_1024_ok": base_1024_ok,
+        "all_counts_ok": (
+            drops_256 == 237 and drops_1024 == 960 and surv_768 == 38 and surv_3072 == 128
+        ),
+    }

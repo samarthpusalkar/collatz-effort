@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/29."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/30."""
 
 from __future__ import annotations
 
@@ -70,6 +70,7 @@ from collatz_research import (
     verify_divergent_complexity_and_cycle_moments,
     verify_double_step_clearance,
     verify_entropy_contraction_and_debruijn,
+    verify_fast_growth_entropy_and_reverse_tree,
     verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
@@ -1051,6 +1052,22 @@ class TestDoc29EntropyContractionAndDeBruijnRigidity(unittest.TestCase):
         self.assertTrue(info["right_special_ok"])
         self.assertGreaterEqual(info["birkhoff_checks"], 25)
         self.assertTrue(info["birkhoff_ok"])
+
+
+class TestDoc30FastGrowthEntropyCeilingAndReverseTree(unittest.TestCase):
+    """Verify Theorems 30.1 through 30.4 (Fast-Growth Entropy Ceilings, Telescoping Branching & Syracuse Reverse-Tree 4x+1 Coalescence)."""
+
+    def test_theorems_30_1_to_30_4_fast_growth_entropy_and_reverse_tree(self) -> None:
+        info = verify_fast_growth_entropy_and_reverse_tree()
+        self.assertTrue(info["cert_gamma_3_10"])
+        self.assertTrue(info["cert_gamma_9_20"])
+        self.assertLess(info["entropy_cap_3_10"], 0.725)
+        self.assertLess(info["entropy_cap_9_20"], 0.470)
+        self.assertTrue(info["telescoping_ok"])
+        self.assertGreaterEqual(info["reverse_tree_checks"], 100)
+        self.assertTrue(info["reverse_tree_ok"])
+        self.assertGreaterEqual(info["coalescence_checks"], 300)
+        self.assertTrue(info["coalescence_ok"])
 
 
 if __name__ == "__main__":

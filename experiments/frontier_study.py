@@ -34,6 +34,7 @@ from collatz_research import (
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_entropy_contraction_and_debruijn,
+    verify_fast_growth_entropy_and_reverse_tree,
     verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
@@ -425,8 +426,20 @@ def study_entropy_contraction_and_debruijn() -> None:
     print(f"  Sliding-window Birkhoff sum=L*K : {info['birkhoff_checks']} windows (ok={info['birkhoff_ok']})")
 
 
+def study_fast_growth_entropy_and_reverse_tree() -> None:
+    print("\n=== Study 27: Fast-Growth Entropy Ceiling & Syracuse Reverse-Tree Coalescence (Doc 30) ===")
+    info = verify_fast_growth_entropy_and_reverse_tree()
+    print(
+        f"  Fast-growth entropy ceilings    : gamma=0.30 -> h<={info['entropy_cap_3_10']} ln2 ({info['cert_gamma_3_10']}), "
+        f"gamma=0.45 -> h<={info['entropy_cap_9_20']} ln2 ({info['cert_gamma_9_20']})"
+    )
+    print(f"  Telescoping branching law       : ok={info['telescoping_ok']}")
+    print(f"  Syracuse reverse-tree classes   : {info['reverse_tree_checks']} odd targets (ok={info['reverse_tree_ok']})")
+    print(f"  Exact 4x+1 chain coalescence    : {info['coalescence_checks']} pairs (ok={info['coalescence_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-29).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-30).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -459,6 +472,7 @@ def main() -> None:
             "growth-mod12",
             "fast-divergent",
             "entropy-debruijn",
+            "entropy-tree",
         ),
     )
     args = parser.parse_args()
@@ -514,6 +528,8 @@ def main() -> None:
         study_fast_growing_divergent_barriers()
     if args.study in ("all", "entropy-debruijn"):
         study_entropy_contraction_and_debruijn()
+    if args.study in ("all", "entropy-tree"):
+        study_fast_growth_entropy_and_reverse_tree()
 
 
 if __name__ == "__main__":

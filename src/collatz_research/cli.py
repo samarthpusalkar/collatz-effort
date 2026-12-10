@@ -31,6 +31,7 @@ from .phase_dynamics import (
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_entropy_contraction_and_debruijn,
+    verify_fast_growth_entropy_and_reverse_tree,
     verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
@@ -424,6 +425,14 @@ def cmd_entropy_debruijn(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_entropy_tree(_args: argparse.Namespace) -> None:
+    info = verify_fast_growth_entropy_and_reverse_tree()
+    print("Fast-Growth Entropy Ceiling & Syracuse Reverse-Tree Coalescence (Doc 30)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -551,6 +560,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ed = sub.add_parser("entropy-debruijn", help="Verify Entropy-Contraction Duality, De Bruijn Right-Special v2=L/3^K Rigidity & Sliding-Window Birkhoff Conservation (Doc 29).")
     p_ed.set_defaults(func=cmd_entropy_debruijn)
+
+    p_et = sub.add_parser("entropy-tree", help="Verify Fast-Growth Entropy Ceilings, Telescoping Branching & Syracuse Reverse-Tree 4x+1 Coalescence (Doc 30).")
+    p_et.set_defaults(func=cmd_entropy_tree)
 
     return parser
 

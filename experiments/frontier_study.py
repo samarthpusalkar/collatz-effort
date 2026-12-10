@@ -33,6 +33,7 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
+    verify_entropy_contraction_and_debruijn,
     verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
@@ -416,8 +417,16 @@ def study_fast_growing_divergent_barriers() -> None:
     print(f"  >=2 even steps per window (28.4): {info['two_even_window_ok']}")
 
 
+def study_entropy_contraction_and_debruijn() -> None:
+    print("\n=== Study 26: Entropy-Contraction Duality & De Bruijn Right-Special Rigidity (Doc 29) ===")
+    info = verify_entropy_contraction_and_debruijn()
+    print(f"  Entropy-Contraction Duality     : cert_301_10={info['cert_301_10_ok']}, duality={info['entropy_duality_ok']}")
+    print(f"  De Bruijn right-special v2=L/3^K: {info['right_special_checks']} pairs (ok={info['right_special_ok']})")
+    print(f"  Sliding-window Birkhoff sum=L*K : {info['birkhoff_checks']} windows (ok={info['birkhoff_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-28).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-29).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -449,6 +458,7 @@ def main() -> None:
             "divergent-moments",
             "growth-mod12",
             "fast-divergent",
+            "entropy-debruijn",
         ),
     )
     args = parser.parse_args()
@@ -502,6 +512,8 @@ def main() -> None:
         study_growth_complexity_and_mod12()
     if args.study in ("all", "fast-divergent"):
         study_fast_growing_divergent_barriers()
+    if args.study in ("all", "entropy-debruijn"):
+        study_entropy_contraction_and_debruijn()
 
 
 if __name__ == "__main__":

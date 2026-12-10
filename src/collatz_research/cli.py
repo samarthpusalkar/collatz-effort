@@ -30,6 +30,7 @@ from .phase_dynamics import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
+    verify_entropy_contraction_and_debruijn,
     verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
@@ -415,6 +416,14 @@ def cmd_fast_divergent(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_entropy_debruijn(_args: argparse.Namespace) -> None:
+    info = verify_entropy_contraction_and_debruijn()
+    print("Entropy-Contraction Duality & De Bruijn Right-Special Rigidity (Doc 29)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -539,6 +548,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_fd = sub.add_parser("fast-divergent", help="Verify Odd-Run Ceiling, Floor-Bounded Fast-Growth Density, 2-Adic Chernoff Extinction & <=1-Even-Step Exclusion (Doc 28).")
     p_fd.set_defaults(func=cmd_fast_divergent)
+
+    p_ed = sub.add_parser("entropy-debruijn", help="Verify Entropy-Contraction Duality, De Bruijn Right-Special v2=L/3^K Rigidity & Sliding-Window Birkhoff Conservation (Doc 29).")
+    p_ed.set_defaults(func=cmd_entropy_debruijn)
 
     return parser
 

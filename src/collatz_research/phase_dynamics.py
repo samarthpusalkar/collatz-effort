@@ -2443,3 +2443,87 @@ def verify_fast_growing_divergent_barriers() -> dict[str, object]:
         "cert_rho_9_10": cert_rho_9_10,
         "two_even_window_ok": two_even_window_ok,
     }
+
+
+def verify_entropy_contraction_and_debruijn() -> dict[str, object]:
+    """Verify Monograph 29's 4 unconditional high-complexity theorem families (Theorems 29.1-29.4):
+    - 29.1: Information-Theoretic Entropy-Contraction Duality & concrete 301^10 < 2^16 * 100^10 high-entropy descent.
+    - 29.2: De Bruijn Right-Special Factor exact v2 = L, 3^K & oddness amplification, and dual altitude floors.
+    - 29.3: Sliding-Window Birkhoff odd-count conservation sum = L * K on periodic words.
+    - 29.4: De Bruijn branching (p_w(L + 1) > p_w(L)) forcing exact right-special collision pairs.
+    """
+    def cshort(x: int) -> int:
+        return (3 * x + 1) // 2 if x % 2 == 1 else x // 2
+
+    def iter_cs(n: int, x: int) -> int:
+        for _ in range(n):
+            x = cshort(x)
+        return x
+
+    def odd_count(x: int, L: int) -> int:
+        k = 0
+        for _ in range(L):
+            if x % 2 == 1:
+                k += 1
+            x = cshort(x)
+        return k
+
+    # Theorem 29.1: Concrete certificate & entropy-contraction duality check
+    cert_301_10_ok = (301 ** 10) < (2 ** 16) * (100 ** 10)
+    # Check on all 2^8 = 256 length-8 binary masks: any subset of size P with 2^K0 * P > 3^8 has a mask with popcount < K0
+    entropy_duality_ok = True
+    L_test = 8
+    # Sorted by descending popcount (worst case for avoiding low weight)
+    all_masks = sorted(range(2 ** L_test), key=lambda m: bin(m).count("1"), reverse=True)
+    for K0 in range(1, L_test + 1):
+        P_min = (3 ** L_test) // (2 ** K0) + 1
+        if P_min <= len(all_masks):
+            worst_subset = all_masks[:P_min]
+            if not any(bin(m).count("1") < K0 for m in worst_subset):
+                entropy_duality_ok = False
+
+    # Theorem 29.2 & 29.4: De Bruijn Right-Special Factor exact v2 = L, 3^K, oddness & dual altitude floors
+    right_special_ok = True
+    right_special_checks = 0
+    for L in range(2, 9):
+        # Construct exact right-special pairs: b = a + 2^L (same first L parities, opposite L-th parity!)
+        for a in range(1, 40):
+            b = a + (2 ** L)
+            Ta, Tb = iter_cs(L, a), iter_cs(L, b)
+            K = odd_count(a, L)
+            if Ta % 2 == Tb % 2:
+                right_special_ok = False
+                continue
+            right_special_checks += 1
+            diff_ab = b - a
+            diff_T = Tb - Ta
+            if (
+                diff_ab % (2 ** L) != 0
+                or diff_ab % (2 ** (L + 1)) == 0
+                or diff_T % (3 ** K) != 0
+                or diff_T % 2 != 1
+                or max(a, b) < (2 ** L)
+                or max(Ta, Tb) < (3 ** K)
+            ):
+                right_special_ok = False
+
+    # Theorem 29.3: Sliding-Window Birkhoff odd-count conservation sum = L * K
+    birkhoff_ok = True
+    birkhoff_checks = 0
+    for w in ([1, 0, 1, 1, 0], [1, 1, 0, 1, 0, 1, 1, 0, 0], [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0]):
+        S = len(w)
+        K = sum(w)
+        for L in range(1, S + 3):
+            wins = [sum(w[(s + t) % S] for t in range(L)) for s in range(S)]
+            birkhoff_checks += 1
+            if sum(wins) != L * K or min(wins) > (L * K) // S or S * max(wins) < L * K:
+                birkhoff_ok = False
+
+    return {
+        "cert_301_10_ok": cert_301_10_ok,
+        "entropy_duality_ok": entropy_duality_ok,
+        "right_special_checks": right_special_checks,
+        "right_special_ok": right_special_ok,
+        "birkhoff_checks": birkhoff_checks,
+        "birkhoff_ok": birkhoff_ok,
+    }

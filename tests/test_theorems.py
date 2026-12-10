@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/28."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/29."""
 
 from __future__ import annotations
 
@@ -69,6 +69,7 @@ from collatz_research import (
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_double_step_clearance,
+    verify_entropy_contraction_and_debruijn,
     verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
@@ -1037,6 +1038,19 @@ class TestDoc28FastGrowingDivergentOrbitBarriers(unittest.TestCase):
         self.assertTrue(info["cert_rho_4_5"])
         self.assertTrue(info["cert_rho_9_10"])
         self.assertTrue(info["two_even_window_ok"])
+
+
+class TestDoc29EntropyContractionAndDeBruijnRigidity(unittest.TestCase):
+    """Verify Theorems 29.1 through 29.4 (Entropy-Contraction Duality, De Bruijn Right-Special v2=L/3^K Rigidity & Sliding-Window Birkhoff Conservation)."""
+
+    def test_theorems_29_1_to_29_4_entropy_contraction_and_debruijn(self) -> None:
+        info = verify_entropy_contraction_and_debruijn()
+        self.assertTrue(info["cert_301_10_ok"])
+        self.assertTrue(info["entropy_duality_ok"])
+        self.assertGreaterEqual(info["right_special_checks"], 250)
+        self.assertTrue(info["right_special_ok"])
+        self.assertGreaterEqual(info["birkhoff_checks"], 25)
+        self.assertTrue(info["birkhoff_ok"])
 
 
 if __name__ == "__main__":

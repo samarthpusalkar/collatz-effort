@@ -45,6 +45,7 @@ from collatz_research import (
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
     verify_record_cycle_certificates,
+    verify_sharp_entropy_multiplicity_and_reverse_tree,
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
@@ -438,8 +439,20 @@ def study_fast_growth_entropy_and_reverse_tree() -> None:
     print(f"  Exact 4x+1 chain coalescence    : {info['coalescence_checks']} pairs (ok={info['coalescence_ok']})")
 
 
+def study_sharp_entropy_multiplicity_and_reverse_tree() -> None:
+    print("\n=== Study 28: Sharp H_2(log_3 2) Multiplicity & Complete Syracuse Reverse-Tree Geometry (Doc 31) ===")
+    info = verify_sharp_entropy_multiplicity_and_reverse_tree()
+    print(f"  Stirling-Chernoff multiplicity  : ok={info['stirling_ok']}")
+    print(
+        f"  Sharp (65,41) H_2 threshold     : 3^41<2^65={info['cert_3_41_lt_2_65']}, floor2000={info['cert_floor_2000']}, "
+        f"803/845={info['sharp_entropy_threshold']:.6f} ln2 (H_2(log_3 2)={info['h2_log3_2']:.6f} ln2, cert={info['cert_h2_sharp']})"
+    )
+    print(f"  2-adic & mod-3 ray geometry     : {info['ray_checks']} steps (ok={info['ray_geometry_ok']})")
+    print(f"  Complete preimage bijection     : {info['bijection_checks']} odd preimages (ok={info['bijection_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-30).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-31).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -473,6 +486,7 @@ def main() -> None:
             "fast-divergent",
             "entropy-debruijn",
             "entropy-tree",
+            "sharp-entropy",
         ),
     )
     args = parser.parse_args()
@@ -530,6 +544,8 @@ def main() -> None:
         study_entropy_contraction_and_debruijn()
     if args.study in ("all", "entropy-tree"):
         study_fast_growth_entropy_and_reverse_tree()
+    if args.study in ("all", "sharp-entropy"):
+        study_sharp_entropy_multiplicity_and_reverse_tree()
 
 
 if __name__ == "__main__":

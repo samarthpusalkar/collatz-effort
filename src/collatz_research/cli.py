@@ -42,6 +42,7 @@ from .phase_dynamics import (
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
     verify_record_cycle_certificates,
+    verify_sharp_entropy_multiplicity_and_reverse_tree,
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
@@ -433,6 +434,14 @@ def cmd_entropy_tree(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_sharp_entropy(_args: argparse.Namespace) -> None:
+    info = verify_sharp_entropy_multiplicity_and_reverse_tree()
+    print("Sharp H_2(log_3 2) Multiplicity & Complete Syracuse Reverse-Tree Geometry (Doc 31)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -563,6 +572,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_et = sub.add_parser("entropy-tree", help="Verify Fast-Growth Entropy Ceilings, Telescoping Branching & Syracuse Reverse-Tree 4x+1 Coalescence (Doc 30).")
     p_et.set_defaults(func=cmd_entropy_tree)
+
+    p_se = sub.add_parser("sharp-entropy", help="Verify Homogeneous Stirling-Chernoff Multiplicity, Sharp 0.9503 ln 2 Descent Threshold & Complete Reverse-Tree Bijection (Doc 31).")
+    p_se.set_defaults(func=cmd_sharp_entropy)
 
     return parser
 

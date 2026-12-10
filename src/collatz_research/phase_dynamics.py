@@ -2597,3 +2597,91 @@ def verify_fast_growth_entropy_and_reverse_tree() -> dict[str, object]:
         "coalescence_checks": coalescence_checks,
         "coalescence_ok": coalescence_ok,
     }
+
+
+def verify_sharp_entropy_multiplicity_and_reverse_tree() -> dict[str, object]:
+    """Verify Monograph 31 (Theorems 31.1-31.4):
+    - Theorem 31.1: Homogeneous Stirling-Chernoff binary entropy law & contracting-window multiplicity,
+    - Theorem 31.2: Sharp H_2(log_3 2) descent-forcing certificate at (65, 41) -> 0.950296 ln 2,
+    - Theorem 31.3: Exact 2-adic step staircase & mod-3 periodicity along 4x+1 rays,
+    - Theorem 31.4: Complete Syracuse preimage bijection & cycle dead-leaf exclusion.
+    """
+    # Theorem 31.1: Exact homogeneous Stirling-Chernoff bound on L=10, K0=7
+    stirling_ok = True
+    for L, K0 in [(8, 5), (10, 7), (12, 8)]:
+        non_con = sum(1 for m in range(1 << L) if m.bit_count() >= K0)
+        if non_con * (K0 ** K0) * ((L - K0) ** (L - K0)) > L ** L:
+            stirling_ok = False
+
+    # Theorem 31.2: Sharp (65, 41) certificates
+    cert_3_41_lt_2_65 = (3 ** 41) < (2 ** 65)
+    cert_floor_2000 = (6001 ** 41) < (2 ** 65) * (2000 ** 41)
+    cert_h2_sharp = ((65 ** 65) ** 13) < (2 ** 803) * ((41 ** 41) * (24 ** 24)) ** 13
+    sharp_entropy_threshold = 803.0 / (65.0 * 13.0)
+    h2_41_65 = math.log2((65 ** 65) / ((41 ** 41) * (24 ** 24))) / 65.0
+    p_log3_2 = math.log(2.0) / math.log(3.0)
+    h2_log3_2 = -p_log3_2 * math.log2(p_log3_2) - (1.0 - p_log3_2) * math.log2(1.0 - p_log3_2)
+
+    # Theorem 31.3: 2-adic step staircase, multi-step difference, mod-4, mod-3 periodicity
+    ray_geometry_ok = True
+    ray_checks = 0
+    for x0 in range(1, 60, 2):
+        ray = [x0]
+        for _ in range(8):
+            ray.append(4 * ray[-1] + 1)
+        for k in range(7):
+            ray_checks += 1
+            if ray[k + 1] - ray[k] != (4 ** k) * (3 * x0 + 1):
+                ray_geometry_ok = False
+            if k >= 1 and ray[k] % 4 != 1:
+                ray_geometry_ok = False
+            if ray[k] % 3 != (x0 + k) % 3:
+                ray_geometry_ok = False
+            for d in range(1, 8 - k):
+                if 3 * (ray[k + d] - ray[k]) != (4 ** d - 1) * (4 ** k) * (3 * x0 + 1):
+                    ray_geometry_ok = False
+
+    # Theorem 31.4: Complete Syracuse preimage bijection for odd y
+    bijection_ok = True
+    bijection_checks = 0
+    for y in range(1, 150, 2):
+        for e in range(1, 14):
+            val = (2 ** e) * y
+            if (val - 1) % 3 == 0:
+                x = (val - 1) // 3
+                if x % 2 == 1:
+                    bijection_checks += 1
+                    if y % 3 == 0:
+                        bijection_ok = False
+                    elif y % 3 == 1:
+                        if e % 2 != 0 or e < 2:
+                            bijection_ok = False
+                        else:
+                            z = (4 * y - 1) // 3
+                            for _ in range(e // 2 - 1):
+                                z = 4 * z + 1
+                            if x != z:
+                                bijection_ok = False
+                    else:
+                        if e % 2 != 1:
+                            bijection_ok = False
+                        else:
+                            z = (2 * y - 1) // 3
+                            for _ in range(e // 2):
+                                z = 4 * z + 1
+                            if x != z:
+                                bijection_ok = False
+
+    return {
+        "stirling_ok": stirling_ok,
+        "cert_3_41_lt_2_65": cert_3_41_lt_2_65,
+        "cert_floor_2000": cert_floor_2000,
+        "cert_h2_sharp": cert_h2_sharp,
+        "sharp_entropy_threshold": sharp_entropy_threshold,
+        "h2_41_65": h2_41_65,
+        "h2_log3_2": h2_log3_2,
+        "ray_checks": ray_checks,
+        "ray_geometry_ok": ray_geometry_ok,
+        "bijection_checks": bijection_checks,
+        "bijection_ok": bijection_ok,
+    }

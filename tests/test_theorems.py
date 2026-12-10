@@ -81,6 +81,7 @@ from collatz_research import (
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
     verify_record_cycle_certificates,
+    verify_sharp_entropy_multiplicity_and_reverse_tree,
     verify_sharp_korec_793_certificate,
     verify_stern_brocot_christoffel,
     verify_stern_brocot_renormalization,
@@ -1068,6 +1069,22 @@ class TestDoc30FastGrowthEntropyCeilingAndReverseTree(unittest.TestCase):
         self.assertTrue(info["reverse_tree_ok"])
         self.assertGreaterEqual(info["coalescence_checks"], 300)
         self.assertTrue(info["coalescence_ok"])
+
+
+class TestDoc31SharpEntropyMultiplicityAndReverseTree(unittest.TestCase):
+    """Verify Theorems 31.1 through 31.4 (Homogeneous Stirling-Chernoff Multiplicity, Sharp 0.9503 ln 2 Threshold & Complete Reverse-Tree Bijection)."""
+
+    def test_theorems_31_1_to_31_4_sharp_entropy_and_reverse_tree(self) -> None:
+        info = verify_sharp_entropy_multiplicity_and_reverse_tree()
+        self.assertTrue(info["stirling_ok"])
+        self.assertTrue(info["cert_3_41_lt_2_65"])
+        self.assertTrue(info["cert_floor_2000"])
+        self.assertTrue(info["cert_h2_sharp"])
+        self.assertLess(info["sharp_entropy_threshold"], 0.9503)
+        self.assertGreaterEqual(info["ray_checks"], 200)
+        self.assertTrue(info["ray_geometry_ok"])
+        self.assertGreaterEqual(info["bijection_checks"], 300)
+        self.assertTrue(info["bijection_ok"])
 
 
 if __name__ == "__main__":

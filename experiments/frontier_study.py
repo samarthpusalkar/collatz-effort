@@ -32,6 +32,7 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_divergent_complexity_and_cycle_moments,
     verify_global_bivariate_diophantine,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
@@ -382,8 +383,18 @@ def study_global_bivariate_diophantine() -> None:
     print(f"  Critical complexity alpha_*(p,q): {info['critical_slopes']}")
 
 
+def study_divergent_complexity_and_moments() -> None:
+    print("\n=== Study 23: Divergent-Orbit Symbolic Complexity, 2-Adic Return-Defect & Cycle Moments (Doc 26) ===")
+    info = verify_divergent_complexity_and_cycle_moments()
+    print(f"  Certificate 3^17 < 2^27 (1.70)  : {info['cert_3_17_lt_2_27']} (duality alpha_cyc-alpha_div=1 ok={info['duality_ok']})")
+    print(f"  Divergent slopes alpha_div(p,q) : {info['div_slopes']}")
+    print(f"  Aperiodic distinct factors (27) : {info['aperiodic_checks']} scales (ok={info['aperiodic_distinct_ok']})")
+    print(f"  Exact 2-adic return-defect      : {info['return_defect_checks']:,} checks (ok={info['return_defect_ok']})")
+    print(f"  Cycle moment hierarchy & 2-tier : moments={info['moment_hierarchy_ok']}, two-tier={info['two_tier_ok']}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-25).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-26).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -412,6 +423,7 @@ def main() -> None:
             "symbolic",
             "height-slice",
             "global-diophantine",
+            "divergent-moments",
         ),
     )
     args = parser.parse_args()
@@ -459,6 +471,8 @@ def main() -> None:
         study_height_slice_uncertainty()
     if args.study in ("all", "global-diophantine"):
         study_global_bivariate_diophantine()
+    if args.study in ("all", "divergent-moments"):
+        study_divergent_complexity_and_moments()
 
 
 if __name__ == "__main__":

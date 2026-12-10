@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/25."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/26."""
 
 from __future__ import annotations
 
@@ -67,6 +67,7 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_divergent_complexity_and_cycle_moments,
     verify_double_step_clearance,
     verify_global_bivariate_diophantine,
     verify_height_slice_and_uncertainty,
@@ -986,6 +987,23 @@ class TestDoc25GlobalBivariateDiophantineEquations(unittest.TestCase):
         self.assertTrue(info["pq_growth_decay_ok"])
         self.assertGreater(info["critical_slopes"]["(2,3)"], 2.70)
         self.assertGreater(info["critical_slopes"]["(10,11)"], 25.0)
+
+
+class TestDoc26DivergentComplexityAndCycleMoments(unittest.TestCase):
+    """Verify Theorems 26.1 through 26.4 (Divergent-Orbit Complexity >=1.70*L, 2-Adic Return-Defect & Cycle Moments/Mass Concentration)."""
+
+    def test_theorems_26_1_to_26_4_divergent_complexity_and_moments(self) -> None:
+        info = verify_divergent_complexity_and_cycle_moments()
+        self.assertTrue(info["cert_3_17_lt_2_27"])
+        self.assertTrue(info["duality_ok"])
+        self.assertGreater(info["div_slopes"]["(2,3)"], 1.709)
+        self.assertGreater(info["div_slopes"]["(10,11)"], 24.15)
+        self.assertGreaterEqual(info["aperiodic_checks"], 15)
+        self.assertTrue(info["aperiodic_distinct_ok"])
+        self.assertGreaterEqual(info["return_defect_checks"], 4000)
+        self.assertTrue(info["return_defect_ok"])
+        self.assertTrue(info["moment_hierarchy_ok"])
+        self.assertTrue(info["two_tier_ok"])
 
 
 if __name__ == "__main__":

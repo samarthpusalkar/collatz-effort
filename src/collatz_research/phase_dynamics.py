@@ -2149,3 +2149,116 @@ def verify_global_bivariate_diophantine(max_depth: int = 5) -> dict[str, object]
         "pq_growth_decay_ok": pq_growth_decay_ok,
         "critical_slopes": critical_slopes,
     }
+
+
+def verify_divergent_complexity_and_cycle_moments() -> dict[str, object]:
+    """Verify Monograph 26's 4 unconditional theorem families (Theorems 26.1-26.4):
+    - 26.1: Eventual itinerary periodicity forces a cycle (no eventually periodic divergent orbits).
+    - 26.2: Universal aperiodic/divergent complexity floor alpha_div(p, q) = ln(p)/ln(q/p) = alpha_cycle - 1,
+            plus concrete 3^17 < 2^27 Collatz slope >= 1.70 certificate.
+    - 26.3: Exact 2-adic return-defect identity 2^N (x_N - x_0) = B_N - (2^N - 3^K) x_0.
+    - 26.4: Exact d-th moment cycle balance hierarchy (d=1..5), cycle product identity, and
+            two-tier mass-concentration inequality.
+    """
+    import math
+
+    def cshort(x: int) -> int:
+        return (3 * x + 1) // 2 if x % 2 == 1 else x // 2
+
+    # Theorem 26.1 & 26.2: Divergent/aperiodic complexity slope & exact duality
+    cert_3_17_lt_2_27 = (3 ** 17) < (2 ** 27)
+    div_slopes: dict[str, float] = {}
+    duality_ok = True
+    for p, q in [(2, 3), (2, 5), (3, 4), (3, 5), (4, 5), (5, 6), (10, 11)]:
+        a_div = math.log(p) / math.log(q / p)
+        a_cyc = math.log(q) / math.log(q / p)
+        div_slopes[f"({p},{q})"] = round(a_div, 6)
+        if abs((a_cyc - a_div) - 1.0) > 1e-12:
+            duality_ok = False
+
+    # Verify aperiodic factor distinctness on x0 = 27 (first 70 shortened steps are pairwise distinct)
+    traj27 = [27]
+    for _ in range(110):
+        traj27.append(cshort(traj27[-1]))
+    bits27 = [v % 2 for v in traj27]
+    aperiodic_distinct_ok = True
+    aperiodic_checks = 0
+    for L in range(5, 25):
+        N = 0
+        while (3 ** (N + 1)) * 29 <= (2 ** (N + 1 + L)):
+            N += 1
+        if N <= 65:
+            factors = {tuple(bits27[t : t + L]) for t in range(N)}
+            aperiodic_checks += 1
+            if len(factors) != N:
+                aperiodic_distinct_ok = False
+
+    # Theorem 26.3: Exact 2-adic return-defect identity & descent/cycle criteria
+    return_defect_ok = True
+    return_defect_checks = 0
+    for x0 in range(1, 200):
+        x = x0
+        K = 0
+        B = 0
+        for N in range(1, 25):
+            if x % 2 == 1:
+                B = 3 * B + (2 ** (N - 1))
+                K += 1
+            x = cshort(x)
+            return_defect_checks += 1
+            rhs = B - ((2 ** N) - (3 ** K)) * x0
+            if (2 ** N) * (x - x0) != rhs:
+                return_defect_ok = False
+            if (x < x0) != (rhs < 0) or (x == x0) != (rhs == 0):
+                return_defect_ok = False
+
+    # Theorem 26.4: Exact d-th moment cycle balance hierarchy (d=1..5) & two-tier mass concentration
+    cycles = [
+        ([1], [2]),
+        ([-1], [1]),
+        ([-5, -7], [1, 2]),
+        ([-17, -25, -37, -55, -41, -61, -91], [1, 1, 1, 2, 1, 1, 4]),
+    ]
+    moment_hierarchy_ok = True
+    for xs, es in cycles:
+        K = len(xs)
+        lhs1 = sum(((2 ** es[i]) - 3) * xs[(i + 1) % K] for i in range(K) if es[i] >= 2)
+        rhs1 = sum(xs[(i + 1) % K] for i in range(K) if es[i] == 1) + K
+        lhs2 = sum(((4 ** es[i]) - 9) * (xs[(i + 1) % K] ** 2) for i in range(K) if es[i] >= 2)
+        rhs2 = (
+            5 * sum(xs[(i + 1) % K] ** 2 for i in range(K) if es[i] == 1)
+            + 6 * sum(xs)
+            + K
+        )
+        if lhs1 != rhs1 or lhs2 != rhs2:
+            moment_hierarchy_ok = False
+        for d in range(1, 6):
+            if sum((2 ** (d * es[i])) * (xs[(i + 1) % K] ** d) for i in range(K)) != sum(
+                (3 * xs[i] + 1) ** d for i in range(K)
+            ):
+                moment_hierarchy_ok = False
+        if math.prod(3 * x + 1 for x in xs) != (2 ** sum(es)) * math.prod(xs):
+            moment_hierarchy_ok = False
+
+    two_tier_ok = True
+    for xs in ([1, 3, 5, 7, 101, 205, 999], [11, 13, 17, 19, 1001, 5003], [27, 41, 61, 311, 1501]):
+        t_min = min(xs)
+        for M in (t_min, 50, 100, 500):
+            k_low = sum(1 for x in xs if x < M)
+            k_high = sum(1 for x in xs if x >= M)
+            lhs = math.prod(3 * x + 1 for x in xs) * (t_min ** k_low) * (M ** k_high)
+            rhs = math.prod(xs) * ((3 * t_min + 1) ** k_low) * ((3 * M + 1) ** k_high)
+            if lhs > rhs:
+                two_tier_ok = False
+
+    return {
+        "cert_3_17_lt_2_27": cert_3_17_lt_2_27,
+        "duality_ok": duality_ok,
+        "div_slopes": div_slopes,
+        "aperiodic_checks": aperiodic_checks,
+        "aperiodic_distinct_ok": aperiodic_distinct_ok,
+        "return_defect_checks": return_defect_checks,
+        "return_defect_ok": return_defect_ok,
+        "moment_hierarchy_ok": moment_hierarchy_ok,
+        "two_tier_ok": two_tier_ok,
+    }

@@ -29,6 +29,7 @@ from .phase_dynamics import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_divergent_complexity_and_cycle_moments,
     verify_global_bivariate_diophantine,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
@@ -388,6 +389,14 @@ def cmd_global_diophantine(args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_divergent_moments(_args: argparse.Namespace) -> None:
+    info = verify_divergent_complexity_and_cycle_moments()
+    print("Divergent-Orbit Symbolic Complexity, 2-Adic Return-Defect & Cycle Moments (Doc 26)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -503,6 +512,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_gd = sub.add_parser("global-diophantine", help="Verify Global Bivariate SB Determinants, (p,q)-Christoffel GCDs, Even Catalan-Pillai & (p,q)-Affine Laws (Doc 25).")
     p_gd.add_argument("--max-depth", type=int, default=5, help="Max Stern-Brocot tree depth for bivariate determinant verification.")
     p_gd.set_defaults(func=cmd_global_diophantine)
+
+    p_dm = sub.add_parser("divergent-moments", help="Verify Divergent-Orbit Complexity >=1.70*L, 2-Adic Return-Defect & Cycle Moment/Mass-Concentration Laws (Doc 26).")
+    p_dm.set_defaults(func=cmd_divergent_moments)
 
     return parser
 

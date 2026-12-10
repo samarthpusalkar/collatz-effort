@@ -65,6 +65,7 @@ from collatz_research import (
     v2,
     v3,
     verify_affine_drift_contraction_and_peaks,
+    verify_archimedean_slice_and_mod65536_sieve,
     verify_arbitrary_m_cycle_bounds,
     verify_constructive_closure_and_kraft_tree,
     verify_convergent_1cycle_certificate,
@@ -1165,6 +1166,29 @@ class TestDoc37SurvivalCurveAndBorelCantelli(unittest.TestCase):
         self.assertEqual(info["plateaus_1_to_10"], [3, 6, 9])
         self.assertTrue(info["cert_9_13_lt_2_42"])
         self.assertTrue(info["geom_sum_ok"])
+
+
+class TestDoc38ArchimedeanSliceAndMod65536(unittest.TestCase):
+    """Verify Theorems 38.1 through 38.4 (Cylinder Propagation, Pruned Mod-65536 & Mod-196608 Sieves, Sharp Horizons D_*(10)=81 & D_*(16)=135)."""
+
+    def test_theorems_38_1_to_38_4_archimedean_slice_and_mod65536(self) -> None:
+        info = verify_archimedean_slice_and_mod65536_sieve()
+        self.assertGreaterEqual(info["cylinder_checks"], 1000)
+        self.assertTrue(info["cylinder_prop_ok"])
+        self.assertTrue(info["pruned_equiv_ok"])
+        self.assertTrue(info["counts_11_to_16_ok"])
+        self.assertEqual(info["plateaus_1_to_16"], [3, 6, 9, 11, 14])
+        self.assertEqual(info["surv_mod_65536"], 2114)
+        self.assertGreater(info["elim_pct_65536"], 96.77)
+        self.assertTrue(info["crt_dead_leaf_ok"])
+        self.assertEqual(info["surv_mod_196608"], 4228)
+        self.assertGreater(info["elim_pct_196608"], 97.84)
+        self.assertEqual(info["horizon_B10"], 81)
+        self.assertEqual(info["witness_B10"], 703)
+        self.assertTrue(info["sharp_B10_ok"])
+        self.assertEqual(info["horizon_B16"], 135)
+        self.assertEqual(info["witness_B16"], 35655)
+        self.assertTrue(info["sharp_B16_ok"])
 
 
 if __name__ == "__main__":

@@ -30,6 +30,7 @@ from collatz_research import (
     two_adic_quarter_log3,
     v2,
     verify_affine_drift_contraction_and_peaks,
+    verify_archimedean_slice_and_mod65536_sieve,
     verify_arbitrary_m_cycle_bounds,
     verify_constructive_closure_and_kraft_tree,
     verify_convergent_1cycle_certificate,
@@ -511,8 +512,18 @@ def study_survival_curve_and_borel_cantelli() -> None:
     print(f"  Borel-Cantelli 9^13 < 2^42      : {info['cert_9_13_lt_2_42']}, geom_sum(<1/8)={info['geom_sum_ok']}")
 
 
+def study_archimedean_slice_and_mod65536() -> None:
+    print("\n=== Study 35: Archimedean Slice Propagation, Mod-65536 Pruned Sieve & Sharp Horizons (Doc 38) ===")
+    info = verify_archimedean_slice_and_mod65536_sieve()
+    print(f"  2-Adic cylinder propagation     : {info['cylinder_checks']} checks (ok={info['cylinder_prop_ok']})")
+    print(f"  Pruned staircase S(11..16)      : {info['counts_11_to_16']} (ok={info['counts_11_to_16_ok']}, equiv={info['pruned_equiv_ok']})")
+    print(f"  Exact plateaus D in 1..16       : {info['plateaus_1_to_16']}")
+    print(f"  Mod-65536 & Mod-196608 sieves   : {info['surv_mod_65536']}/65536 ({info['elim_pct_65536']}% elim), {info['surv_mod_196608']}/196608 ({info['elim_pct_196608']}% elim)")
+    print(f"  Sharp Archimedean horizons      : D_*(10)={info['horizon_B10']} (x={info['witness_B10']}, ok={info['sharp_B10_ok']}), D_*(16)={info['horizon_B16']} (x={info['witness_B16']}, ok={info['sharp_B16_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-37).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-38).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -553,6 +564,7 @@ def main() -> None:
             "kraft-tree",
             "mod1024-sieve",
             "survival-curve",
+            "slice-mod65536",
         ),
     )
     args = parser.parse_args()
@@ -624,6 +636,8 @@ def main() -> None:
         study_kernel_affine_sieve_and_mod1024()
     if args.study in ("all", "survival-curve"):
         study_survival_curve_and_borel_cantelli()
+    if args.study in ("all", "slice-mod65536"):
+        study_archimedean_slice_and_mod65536()
 
 
 if __name__ == "__main__":

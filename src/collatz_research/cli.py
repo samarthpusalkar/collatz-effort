@@ -27,6 +27,7 @@ from .phase_dynamics import (
     two_adic_quarter_log3,
     v3,
     verify_affine_drift_contraction_and_peaks,
+    verify_archimedean_slice_and_mod65536_sieve,
     verify_arbitrary_m_cycle_bounds,
     verify_constructive_closure_and_kraft_tree,
     verify_convergent_1cycle_certificate,
@@ -496,6 +497,14 @@ def cmd_survival_curve(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_slice_mod65536(_args: argparse.Namespace) -> None:
+    info = verify_archimedean_slice_and_mod65536_sieve()
+    print("Archimedean Slice Propagation, Mod-65536 (96.77%) Pruned Sieve & Sharp Horizons (Doc 38)")
+    print("=" * 88)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -647,6 +656,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_sc = sub.add_parser("survival-curve", help="Verify Exact 2-Adic Stopping-Time Survival Curve S(D), Borel-Cantelli 9^-m Decay & Measure-Zero Barrier (Doc 37).")
     p_sc.set_defaults(func=cmd_survival_curve)
+
+    p_sm = sub.add_parser("slice-mod65536", help="Verify Archimedean Cylinder Propagation, Pruned Mod-65536 (96.77%%) / Mod-196608 (97.85%%) Sieves & Sharp Horizons D_*(10)=81, D_*(16)=135 (Doc 38).")
+    p_sm.set_defaults(func=cmd_slice_mod65536)
 
     return parser
 

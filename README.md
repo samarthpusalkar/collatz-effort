@@ -6,13 +6,13 @@
 
 This repository unifies six years of independent mathematical notes, handwritten lattice constructions, algebraic proofs, a **pure Lean 4 formal verification library (zero `sorry`, zero custom axioms)**, zero-dependency Python verification scripts, and interactive visualizations studying the structural dynamics of the Collatz ($3n + 1$) map.
 
-> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–24.4**, **212 kernel-audited theorems** across **38,986 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, localized Christoffel, and symbolic-dynamical/delocalization exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), 22.3(c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b–c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), while [Monographs 22–24](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) attack **arbitrary unbounded $m \ge 1$** via 100% unconditional 2-IET Rigidity ($x_{\max} \ge 2 t_{\min} + 3$), Universal Rotated Stern–Brocot Determinants & Coprimality, Linear-Complexity Exclusions up to $p_w(L) \le 2.70 L + 200\text{M}$ and microscopic local scales $L \ge 164{,}416$ ($2 L$) / $L \ge 14.01\text{M}$ ($2.70 L$), Multi-Valley Amplification ruling out ALL 4-, 5-, and 6-IETs with $\ge 2$ deep valleys, the Complexity–Discrepancy Uncertainty Principle across ALL $k$-IETs & quadratic-complexity words ($\Delta > 296\text{k}$, $M_{\mathrm{all}} > 10^{101{,}732}$), Unbounded-Alphabet Syracuse Complexity, Macroscopic Christoffel Delocalization ($W > \frac{4}{7} K > 41.17\text{B}$), Global Unlocalized Hamming Delocalization ($d_{\mathrm{Ham}} > 300{,}000$, $\Omega(\sqrt{K})$), and Super-Logarithmic Dynamic-Range Separation ($x_{\max} > 2 t_{\min} + 8{,}000{,}000$) — needing NO $\gcd(K, S) = 1$ and ONLY one-sided LMN!
+> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–25.5**, **228 kernel-audited theorems** across **40,354 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, localized Christoffel, and symbolic-dynamical/delocalization exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), 22.3(c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b–c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), [Monographs 22–24](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) attack **arbitrary unbounded $m \ge 1$** via 2-IET Rigidity, Universal Rotated Stern–Brocot Determinants, Microscopic Local-Scale Complexity, Multi-Valley Amplification, the Complexity–Discrepancy Uncertainty Principle, and Unbounded-Alphabet Syracuse Complexity, and [Monograph 25](docs/25-global-bivariate-diophantine-equations.md) lifts the entire algebraic machinery **100% unconditionally** (ZERO LMN, ZERO Barina!) to arbitrary bivariate integers $(X, Y) \in \mathbb{Z}^2$ and arbitrary coprime bases $(p, q)$, completely solving global $(2, q)$-Christoffel equations for all $q \equiv 1 \pmod 4$ and all even-exponent Catalan–Pillai & negative even-step Christoffel equations!
 
 ---
 
 ## Research Narrative
 
-The work progresses through **twenty-four** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, geometric (IET), symbolic-dynamical, and Diophantine Collatz theory:
+The work progresses through **twenty-five** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, geometric (IET), symbolic-dynamical, and global bivariate / $(p, q)$-adic Diophantine theory:
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
@@ -38,12 +38,13 @@ The work progresses through **twenty-four** tightly connected monographs that br
 22. **[2-Interval Exchange Rigidity, Exact Stern–Brocot Parent Determinants & Global Unbounded-$m$ Exclusion of 1-Swap and 2-Billion-Step Localized Christoffel Cycles](docs/22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md):** Attacks **arbitrary unbounded $m \ge 1$** exact divisibility $(2^S - 3^K) \mid B_S(w)$ from interval-exchange geometry and Stern–Brocot $SL_2(\mathbb{Z})$ algebra: proves **100% unconditionally (ZERO LMN, ZERO Barina!)** that every non-trivial cycle has dynamic range **$x_{\max} \ge 2 t_{\min} + 3$** (sharp against the $298{,}679/148{,}813 \approx 2.00708$ rational cycle and piercing Monograph 12's `3n - 1` / `3n + 5` sensitivity barrier), proves the **Exact Stern–Brocot Parent Determinant Laws** ($B(u)D(v) - B(v)D(u) = 2^{S_v - 1} 3^{K_u - 1}$) and universal oddness + collapse of ANY contiguous $W$-window perturbation around `chrPositions K S`, proves **ZERO-Barina global non-existence of ALL 1-swap Almost-Christoffel cycles** (under two-sided LMN 1995 alone, arbitrary unbounded $m$), proves **Universal Stern–Brocot Parent Depth** ($K_u \ge 12.77\text{B}, K_v \ge 6.58\text{B}, \min(S_u, S_v) \ge 10.43\text{B}$ under $2^{68}$ alone — zero LMN!), and proves **2-Billion-Step Localized Christoffel Exclusion** ruling out all contiguous perturbations of width $W \le 2{,}000{,}000{,}000$ ($> 2^{3.17 \times 10^9}$ unstructured bit patterns per coprime $(K, S)$)!
 23. **[Symbolic-Dynamical Complexity, Global Delocalization, Dynamic-Range Separation & Universal Rotated Stern–Brocot Determinants](docs/23-symbolic-complexity-and-global-delocalization.md):** Smashes Monograph 22's locality, coprimality, two-sided-LMN, and $+3$ barriers simultaneously across **arbitrary unbounded $m \ge 1$** using combinatorics on words, 2-adic/3-adic binary & Syracuse collision rigidity, and central-word rotation algebra: proves the **Universal Binary Collision Law** ($2^L(T^L b - T^L a) = 3^R(b - a)$) and **Critical Factor-Complexity Barrier $\alpha_* = \frac{\ln 3}{\ln(3/2)} \approx 2.709511$**, ruling out under Barina $2^{68}$ + **one-sided LMN ONLY (NO $\gcd(K,S)=1$!)** ALL binary words with $p_w(L) \le \frac{27}{10} L + 200{,}000{,}000$ (**ALL 2-IETs, 3-IETs, Sturmian, Arnoux–Rauzy, Rote, Period-Doubling, Chacon & 1-circuits $u^a v^b$**) and ALL periodic subwords $u^a$ with overlap $\ge \frac{3}{8} S$; proves **Macroscopic Christoffel Delocalization** ($W > \frac{4}{7} K > 41.17\text{B}$ steps, plus $t_{\min}$-arc $L = O(\log^2 K)$ and $40{,}000 L < K$); breaks locality completely via **Global Unlocalized Syracuse Hamming Delocalization** ($d_{\mathrm{Ham}} > 300{,}000$, asymptotically $\Omega(\sqrt{K})$); smashes Theorem 22.1's $+3$ barrier by $> 10^6\times$ to prove **$x_{\max} > 2 t_{\min} + 8{,}000{,}000$** ($\Omega(K/\log^2 K)$ excess); and proves **100% unconditionally** the **Exact Universal Rotated Stern–Brocot Determinant Identities** for **BOTH** parents $u$ and $v$ across ALL $0 \le t < K$ plus **Universal Rotated Christoffel Coprimality**!
 24. **[Height-Slice Local-Scale Complexity, Multi-Valley Amplification, the Complexity–Discrepancy Uncertainty Principle & Unbounded-Alphabet Syracuse Complexity](docs/24-height-slice-local-complexity-and-uncertainty-principle.md):** Extends Monograph 23's unbounded-$m$ collision engine to **every microscopic length scale**, **multi-valley cycles**, **ALL $k$-IETs & polynomial-complexity words $p_w(L) \le C L^d$**, and **unbounded-alphabet Syracuse exponent words**: proves **100% unconditionally** the **Height-Slice Local Complexity Law** ($113 \cdot p_w(L) > 306 H$), ruling out $p_w(L) \le 2 L$ at EVERY microscopic scale $L \ge 164{,}416$ ($0.00014\%$ of $S$!) and $p_w(L) \le 2.70 L$ at EVERY scale $L \ge 14{,}016{,}464$ ($0.0123\%$ of $S$!); proves **Multi-Valley Amplification** ($113 \cdot p_w(L) > 306 V (H - H_0)$), shattering the single-valley $\alpha_* \approx 2.7095$ wall by a factor of $V$ and ruling out **ALL 4-IETs, 5-IETs, and 6-IETs with $\ge 2$ deep valleys**; proves the **Universal Complexity–Discrepancy Uncertainty Principle** ($p_w(L) < S \implies 2^L < 2^{\Delta + 2}(t_{\min} + K)$), forcing $\Delta > 38.06\text{B}$ ($> 90.3\%$ of $S - K$) for ANY 4-IET, $\Delta > 1.15\text{B}$ for ANY 100-IET, and $\Delta > 296\text{k}$ ($\Omega(\sqrt{K})$) plus $M_{\mathrm{all}} > 2^{337{,}947} > 10^{101{,}732}$ (zero LMN!) for ANY quadratic-complexity cycle $p_w(L) \le L^2$; and proves the **Unbounded-Alphabet Syracuse Local Complexity Law** (slope $3667/1356 \approx 2.70428 > 2.70$, ruling out $p_{\mathrm{Syr}}(R) \le 2.70 R$ at every scale $R \ge 16.44\text{M}$ and $2.70 R + 100\text{M}$ globally)!
+25. **[Global Bivariate & $(p, q)$-adic Diophantine Equations Beyond Collatz](docs/25-global-bivariate-diophantine-equations.md):** Lifts the entire algebraic machinery **100% unconditionally** (ZERO LMN, ZERO Barina!) to arbitrary bivariate integers $(X, Y) \in \mathbb{Z}^2$ and arbitrary coprime bases $(p, q)$: proves the **Exact Bivariate Stern–Brocot Determinant** ($B_u D_v - B_v D_u = (X - 1) X^{S_v - 1} Y^{K_u - 1}$) and universal rotated determinants for BOTH parents $u, v$; proves **Universal $(p, q)$-Christoffel GCD $\mid (p - 1)$**, **Universal $(2, q)$ Coprimality** across all odd $q \ge 3$ ($3n+1, 5n+1, 7n+1, \dots$), and **COMPLETE GLOBAL NON-EXISTENCE** of positive $(2, q)$-Christoffel solutions for ALL $q \equiv 1 \pmod 4$; proves **COMPLETE GLOBAL SOLUTIONS** of even-exponent Catalan–Pillai equations ($2^S + 1 = q^{2m} \iff (3, 1, 3)$; $2^S - 1 = q^{2m}$ has 0 solutions) and **UNIQUE** negative even-step $(2, q)$-Christoffel solution $(q, m, S) = (3, 1, 3)$; proves **Universal $(p, q)$-adic $W$-Window Non-Vanishing** ($p \nmid \Omega_{p,q}$); and proves the **Universal $(p, q)$-Affine Collision Identity, Growth/Decay Bounds & Critical Slope $\alpha_*(p, q) = \frac{\ln q}{\ln(q/p)} \sim p \ln p \to \infty$**!
 
 ---
 
 ## Theorem Index
 
-Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**212 audited theorems**).
+Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**228 audited theorems**).
 
 | ID | Theorem | Monograph | Lean 4 Verification |
 |---|---|---|---|
@@ -99,6 +100,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 | **22.1–22.3** | **2-IET Rigidity & Sharp $x_{\max} \ge 2 t_{\min} + 3$ (Unconditional!)**, **Exact Stern–Brocot Parent Dets & $W$-Window Collapse**, **Zero-Barina 1-Swap Exclusion**, **Universal 10.44B-Bit Parent Depth (Zero LMN!)** & **2-Billion-Step Localized Christoffel Exclusion (Unbounded $m$)** | [`22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md`](docs/22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md) | [`Doc22IntervalExchangeAndLocalizedChristoffel.lean`](lean/CollatzResearch/Doc22IntervalExchangeAndLocalizedChristoffel.lean) |
 | **23.1–23.5** | **Universal Collision Law & Complexity Exclusion $p_w(L) \le 2.70 L + 200\text{M}$ (ALL 2/3-IETs, Sturmian, Rote, Arnoux–Rauzy, Chacon; Periodic $\ge \frac{3}{8} S$)**, **Macroscopic Christoffel $W > \frac{4}{7} K$ ($> 41.17\text{B}$)**, **Global Hamming $d_{\mathrm{Ham}} > 300\text{k}$ ($\Omega(\sqrt{K})$)**, **$x_{\max} > 2 t_{\min} + 8\text{M}$** & **Exact Rotated Stern–Brocot Dets ($u, v$) + Rotated Coprimality (Unconditional!)** | [`23-symbolic-complexity-and-global-delocalization.md`](docs/23-symbolic-complexity-and-global-delocalization.md) | [`Doc23SymbolicComplexityAndGlobalDelocalization.lean`](lean/CollatzResearch/Doc23SymbolicComplexityAndGlobalDelocalization.lean) |
 | **24.1–24.4** | **Height-Slice Local-Scale Complexity ($p_w(L) > 2L$ from $L = 164\text{k}$, $> 2.70L$ from $14\text{M}$)**, **Multi-Valley Amplification (NO 4-, 5-, 6-IET with $\ge 2$ deep valleys!)**, **Complexity–Discrepancy Uncertainty Principle (ALL $k$-IETs & $p_w(L) \le L^2 \implies \Delta > 296\text{k}, M > 10^{101{,}732}$)** & **Unbounded-Alphabet Syracuse Local Complexity** | [`24-height-slice-local-complexity-and-uncertainty-principle.md`](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) | [`Doc24HeightSliceComplexityAndUncertainty.lean`](lean/CollatzResearch/Doc24HeightSliceComplexityAndUncertainty.lean) |
+| **25.1–25.5** | **100% Unconditional Global Bivariate & $(p, q)$-adic Diophantine Solutions:** **Exact Bivariate SB Det $(X-1)X^{S_v-1}Y^{K_u-1}$ & Rotated Dets**, **Universal $(p,q)$-Christoffel GCD $\mid (p-1)$ & ZERO Positive Solutions for ALL $q \equiv 1 \pmod 4$**, **Complete Even Catalan–Pillai ($2^S \pm 1 = q^{2m}$) & Unique Negative $(3,1,3)$**, **Universal $(p,q)$-adic $W$-Window Non-Vanishing** & **Universal $(p,q)$-Affine Collision / Critical Slope $\alpha_*(p,q) = \frac{\ln q}{\ln(q/p)}$** | [`25-global-bivariate-diophantine-equations.md`](docs/25-global-bivariate-diophantine-equations.md) | [`Doc25GlobalBivariateDiophantineEquations.lean`](lean/CollatzResearch/Doc25GlobalBivariateDiophantineEquations.lean) |
 
 ---
 
@@ -131,8 +133,9 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   ├── 22-interval-exchange-rigidity-and-localized-christoffel-exclusions.md # 2-IET xMax>=2*tMin+3, Zero-Barina 1-Swap & 2B-Window
 │   ├── 23-symbolic-complexity-and-global-delocalization.md            # Complexity <=2.70L+200M, W>(4/7)K, Hamming >300k, xMax>2*tMin+8M & Rotated SB
 │   ├── 24-height-slice-local-complexity-and-uncertainty-principle.md  # Microscopic local scale, Multi-Valley 4/5/6-IET, Uncertainty & Syracuse complexity
+│   ├── 25-global-bivariate-diophantine-equations.md                   # Global bivariate SB dets, (p,q)-Christoffel GCDs, Catalan-Pillai & (p,q)-affine laws
 │   └── scans/                                                         # Original 2020 handwritten PDF scans (archival)
-├── lean/                                                              # Pure Lean 4 (38,986 lines, 0 sorry, 0 custom axioms)
+├── lean/                                                              # Pure Lean 4 (40,354 lines, 0 sorry, 0 custom axioms)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
 │   ├── CollatzResearch.lean
@@ -168,7 +171,8 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │       ├── Doc22IntervalExchangeAndLocalizedChristoffel.lean          # Theorems 22.1–22.3 (2-IET, Zero-Barina 1-Swap, 2B-Window)
 │       ├── Doc23SymbolicComplexityAndGlobalDelocalization.lean        # Theorems 23.1–23.5 (Complexity, Macro/Hamming Deloc, +8M, Rotated SB)
 │       ├── Doc24HeightSliceComplexityAndUncertainty.lean              # Theorems 24.1–24.4 (Height-Slice, Multi-Valley, Uncertainty, Syracuse)
-│       └── AxiomAudit.lean                                            # #print axioms audit across all 212 major theorems
+│       ├── Doc25GlobalBivariateDiophantineEquations.lean              # Theorems 25.1–25.5 (100% Unconditional Bivariate & (p,q)-adic Diophantine Laws)
+│       └── AxiomAudit.lean                                            # #print axioms audit across all 228 major theorems
 ├── src/collatz_research/                                              # Zero-dependency Python >=3.10 research library & CLI
 │   ├── core.py
 │   ├── lattice.py
@@ -179,10 +183,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   └── cli.py
 ├── experiments/
 │   ├── structural_study.py                                            # Empirical studies for Monographs 1–5
-│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–24 (21 studies)
+│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–25 (22 studies)
 │   └── visualize_binomial.py                                          # Terminal visualizer for (2 + 1)^S Pascal expansion
 ├── tests/
-│   └── test_theorems.py                                               # Automated verification suite (56 tests, Docs 01–24)
+│   └── test_theorems.py                                               # Automated verification suite (57 tests, Docs 01–25)
 ├── visualizer/
 │   └── index.html                                                     # Interactive dual-grid HTML5 visualizer (no server needed)
 ├── CITATION.cff
@@ -195,7 +199,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 
 ## Quick Start
 
-### 1. Verify ALL Theorems (1.1–24.4) in Lean 4
+### 1. Verify ALL Theorems (1.1–25.5) in Lean 4
 
 Requires only **Lean 4** (managed automatically via `elan` and `lean/lean-toolchain`; zero Mathlib download required):
 
@@ -205,7 +209,7 @@ lake build
 lake env lean CollatzResearch/AxiomAudit.lean
 ```
 
-Every one of the **212 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
+Every one of the **228 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
 
 ### 2. Run the Python Theorem Verification Suite
 
@@ -246,7 +250,7 @@ PYTHONPATH=src python3 -m collatz_research.cli korec-793
 PYTHONPATH=src python3 -m collatz_research.cli deep-repunits
 PYTHONPATH=src python3 -m collatz_research.cli denom-lock
 
-# Monographs 17–24
+# Monographs 17–25
 PYTHONPATH=src python3 -m collatz_research.cli christoffel
 PYTHONPATH=src python3 -m collatz_research.cli renorm
 PYTHONPATH=src python3 -m collatz_research.cli m91-record
@@ -255,6 +259,7 @@ PYTHONPATH=src python3 -m collatz_research.cli m93-record
 PYTHONPATH=src python3 -m collatz_research.cli iet2-localized
 PYTHONPATH=src python3 -m collatz_research.cli symbolic-delocalization
 PYTHONPATH=src python3 -m collatz_research.cli height-slice
+PYTHONPATH=src python3 -m collatz_research.cli global-diophantine
 ```
 
 ### 4. Run Reproducible Empirical Studies & Binomial Visualizer

@@ -29,6 +29,7 @@ from .phase_dynamics import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_global_bivariate_diophantine,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
@@ -379,6 +380,14 @@ def cmd_height_slice(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_global_diophantine(args: argparse.Namespace) -> None:
+    info = verify_global_bivariate_diophantine(max_depth=args.max_depth)
+    print("Global Bivariate & (p, q)-adic Diophantine Equations (Doc 25)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -490,6 +499,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hs = sub.add_parser("height-slice", help="Verify Height-Slice Local Complexity, Multi-Valley 4/5/6-IET, Uncertainty Principle & Syracuse Complexity (Doc 24).")
     p_hs.set_defaults(func=cmd_height_slice)
+
+    p_gd = sub.add_parser("global-diophantine", help="Verify Global Bivariate SB Determinants, (p,q)-Christoffel GCDs, Even Catalan-Pillai & (p,q)-Affine Laws (Doc 25).")
+    p_gd.add_argument("--max-depth", type=int, default=5, help="Max Stern-Brocot tree depth for bivariate determinant verification.")
+    p_gd.set_defaults(func=cmd_global_diophantine)
 
     return parser
 

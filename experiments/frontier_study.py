@@ -32,6 +32,7 @@ from collatz_research import (
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
+    verify_global_bivariate_diophantine,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
@@ -353,8 +354,36 @@ def study_height_slice_uncertainty() -> None:
     )
 
 
+def study_global_bivariate_diophantine() -> None:
+    print("\n=== Study 22: Global Bivariate & (p, q)-adic Diophantine Equations (Doc 25) ===")
+    info = verify_global_bivariate_diophantine(max_depth=5)
+    print(
+        f"  Bivariate SB dets over Z^2      : {info['sb_pairs_checked']} pairs, "
+        f"{info['bivariate_rot_checks']:,} rotated checks "
+        f"(det={info['bivariate_det_ok']}, rot={info['bivariate_rot_det_ok']})"
+    )
+    print(
+        f"  Universal (p, q)-Christoffel    : {info['pq_gcd_checks']:,} checks "
+        f"(gcd|(p-1)={info['pq_gcd_divides_pm1_ok']}, (2,q) coprime={info['two_q_coprime_ok']}, "
+        f"q=1 mod 4 no pos={info['q_mod4_eq1_no_pos_sol_ok']})"
+    )
+    print(
+        f"  Even Catalan-Pillai 2^S+-1=q^2m : plus={info['catalan_plus_solutions']}, "
+        f"minus={info['catalan_minus_solutions']} (ok={info['catalan_even_ok']})"
+    )
+    print(
+        f"  Universal (p, q)-adic W-window  : {info['window_checks']} checks "
+        f"(Omega != 0 mod p ok={info['window_nonvanishing_ok']})"
+    )
+    print(
+        f"  Universal (p, q)-affine laws    : {info['pq_collision_checks']} checks "
+        f"(collision={info['pq_collision_ok']}, growth/decay={info['pq_growth_decay_ok']})"
+    )
+    print(f"  Critical complexity alpha_*(p,q): {info['critical_slopes']}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-24).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-25).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -382,6 +411,7 @@ def main() -> None:
             "iet2",
             "symbolic",
             "height-slice",
+            "global-diophantine",
         ),
     )
     args = parser.parse_args()
@@ -427,6 +457,8 @@ def main() -> None:
         study_symbolic_delocalization()
     if args.study in ("all", "height-slice"):
         study_height_slice_uncertainty()
+    if args.study in ("all", "global-diophantine"):
+        study_global_bivariate_diophantine()
 
 
 if __name__ == "__main__":

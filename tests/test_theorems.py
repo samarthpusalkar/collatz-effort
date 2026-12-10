@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/22."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/25."""
 
 from __future__ import annotations
 
@@ -68,6 +68,7 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_double_step_clearance,
+    verify_global_bivariate_diophantine,
     verify_height_slice_and_uncertainty,
     verify_iet2_and_localized_christoffel,
     verify_iterated_double_step_world_record,
@@ -960,6 +961,31 @@ class TestDoc24HeightSliceComplexityAndUncertainty(unittest.TestCase):
         self.assertEqual(info["min_r_syr_270_b36"], 16_442_000)
         self.assertTrue(info["syr_local_ok"])
         self.assertTrue(info["syr_macro_100m_ok"])
+
+
+class TestDoc25GlobalBivariateDiophantineEquations(unittest.TestCase):
+    """Verify Theorems 25.1 through 25.5 (Global Bivariate SB Determinants, (p,q)-Christoffel GCDs, Even Catalan-Pillai, (p,q)-adic W-Window & (p,q)-Affine Laws)."""
+
+    def test_theorems_25_1_to_25_5_global_bivariate_diophantine(self) -> None:
+        info = verify_global_bivariate_diophantine(max_depth=5)
+        self.assertGreaterEqual(info["sb_pairs_checked"], 60)
+        self.assertGreaterEqual(info["bivariate_rot_checks"], 2000)
+        self.assertTrue(info["bivariate_det_ok"])
+        self.assertTrue(info["bivariate_rot_det_ok"])
+        self.assertGreaterEqual(info["pq_gcd_checks"], 1000)
+        self.assertTrue(info["pq_gcd_divides_pm1_ok"])
+        self.assertTrue(info["two_q_coprime_ok"])
+        self.assertTrue(info["q_mod4_eq1_no_pos_sol_ok"])
+        self.assertEqual(info["catalan_plus_solutions"], [(3, 1, 3)])
+        self.assertEqual(info["catalan_minus_solutions"], [])
+        self.assertTrue(info["catalan_even_ok"])
+        self.assertGreaterEqual(info["window_checks"], 100)
+        self.assertTrue(info["window_nonvanishing_ok"])
+        self.assertGreaterEqual(info["pq_collision_checks"], 100)
+        self.assertTrue(info["pq_collision_ok"])
+        self.assertTrue(info["pq_growth_decay_ok"])
+        self.assertGreater(info["critical_slopes"]["(2,3)"], 2.70)
+        self.assertGreater(info["critical_slopes"]["(10,11)"], 25.0)
 
 
 if __name__ == "__main__":

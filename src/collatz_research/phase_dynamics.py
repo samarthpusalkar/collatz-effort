@@ -1937,3 +1937,215 @@ def verify_height_slice_and_uncertainty() -> dict[str, object]:
         "syr_local_ok": syr_local_ok,
         "syr_macro_100m_ok": syr_macro_100m_ok,
     }
+
+
+def verify_global_bivariate_diophantine(max_depth: int = 5) -> dict[str, object]:
+    """Verify Monograph 25's 5 global bivariate & (p, q)-adic Diophantine theorem families (Theorems 25.1-25.5).
+
+    All 5 families are 100% unconditional in Lean 4 (Doc25GlobalBivariateDiophantineEquations.lean):
+    - 25.1: Exact bivariate Stern-Brocot determinant & rotated determinants over arbitrary (X, Y) in Z^2.
+    - 25.2: Universal (p, q)-Christoffel GCD | (p - 1), universal (2, q) coprimality, and
+            complete global non-existence of positive (2, q)-Christoffel solutions for all q == 1 (mod 4).
+    - 25.3: Complete global solutions of even-exponent Catalan-Pillai equations 2^S +/- 1 = q^(2m)
+            and unique negative even-step (2, q)-Christoffel solution (q, m, S) = (3, 1, 3).
+    - 25.4: Universal (p, q)-adic W-window perturbation non-vanishing Omega_{p,q} != 0 (mod p).
+    - 25.5: Universal (p, q)-affine collision identity, growth/decay laws, and critical complexity slope
+            alpha_*(p, q) = ln(q) / ln(q / p).
+    """
+    import math
+
+    def word_k(w: tuple[bool, ...]) -> int:
+        return sum(1 for b in w if b)
+
+    def word_bxy(X: int, Y: int, w: tuple[bool, ...]) -> int:
+        pos = [idx for idx, bit in enumerate(w) if bit]
+        k = len(pos)
+        return sum((Y ** (k - 1 - i)) * (X ** pos[i]) for i in range(k))
+
+    def word_dxy(X: int, Y: int, w: tuple[bool, ...]) -> int:
+        return X ** len(w) - Y ** word_k(w)
+
+    def rot_chr_bxy(X: int, Y: int, K: int, S: int, t: int) -> int:
+        base = (t * S) // K
+        total = 0
+        for i in range(K):
+            a_i = ((t + i) * S) // K - base
+            total += (Y ** (K - 1 - i)) * (X ** a_i)
+        return total
+
+    def sum_pos_bxy(X: int, Y: int, pos: list[int]) -> int:
+        k = len(pos)
+        return sum((Y ** (k - 1 - i)) * (X ** pos[i]) for i in range(k))
+
+    # Build Stern-Brocot pairs up to max_depth
+    sb_pairs: list[tuple[tuple[bool, ...], tuple[bool, ...]]] = []
+
+    def gen_sb(u: tuple[bool, ...], v: tuple[bool, ...], depth: int) -> None:
+        sb_pairs.append((u, v))
+        if depth > 0:
+            gen_sb(u, u + v, depth - 1)
+            gen_sb(u + v, v, depth - 1)
+
+    gen_sb((True,), (True, False), max_depth)
+
+    # Theorem 25.1: Bivariate Stern-Brocot & rotated determinant identities over arbitrary (X, Y) in Z^2
+    xy_samples = [
+        (2, 3),
+        (2, 5),
+        (2, 7),
+        (3, 5),
+        (4, 7),
+        (5, 8),
+        (-2, 3),
+        (-3, -5),
+        (7, -4),
+    ]
+    bivariate_det_ok = True
+    bivariate_rot_det_ok = True
+    bivariate_rot_checks = 0
+    for X, Y in xy_samples:
+        for u, v in sb_pairs:
+            Ku, Su = word_k(u), len(u)
+            Kv, Sv = word_k(v), len(v)
+            K, S = Ku + Kv, Su + Sv
+            det = word_bxy(X, Y, u) * word_dxy(X, Y, v) - word_bxy(X, Y, v) * word_dxy(X, Y, u)
+            if det != (X - 1) * (X ** (Sv - 1)) * (Y ** (Ku - 1)):
+                bivariate_det_ok = False
+            Dw = X ** S - Y ** K
+            Du = X ** Su - Y ** Ku
+            Dv = X ** Sv - Y ** Kv
+            for t in range(K):
+                bivariate_rot_checks += 1
+                Bt = rot_chr_bxy(X, Y, K, S, t)
+                Bu = rot_chr_bxy(X, Y, Ku, Su, t % Ku)
+                e_t = ((t + 1) * S) // K - (t * S) // K
+                if Y * Bt + Dw != (X ** e_t) * rot_chr_bxy(X, Y, K, S, t + 1):
+                    bivariate_rot_det_ok = False
+                if Bt * Du - Bu * Dw != -(X - 1) * (X ** (S - 1 - (t * S) // K)) * (Y ** (Ku - 1 + t)):
+                    bivariate_rot_det_ok = False
+                if t >= 1:
+                    Bv = rot_chr_bxy(X, Y, Kv, Sv, (t + Ku * Kv - Ku) % Kv)
+                    if Bt * Dv - Bv * Dw != (X - 1) * (X ** (S + Sv - 1 - (t * S) // K)) * (Y ** (t - 1)):
+                        bivariate_rot_det_ok = False
+
+    # Theorem 25.2: Universal (p, q)-Christoffel GCD | (p - 1), (2, q) coprimality, q == 1 (mod 4) non-existence
+    pq_pairs = [(2, 3), (2, 5), (2, 7), (2, 9), (2, 13), (3, 4), (3, 5), (4, 7), (5, 7), (6, 11)]
+    pq_gcd_divides_pm1_ok = True
+    two_q_coprime_ok = True
+    q_mod4_eq1_no_pos_sol_ok = True
+    pq_gcd_checks = 0
+    for p, q in pq_pairs:
+        for K in range(2, 10):
+            for S in range(K + 1, 15):
+                if math.gcd(K, S) != 1:
+                    continue
+                D = p ** S - q ** K
+                for t in range(K):
+                    pq_gcd_checks += 1
+                    Bt = rot_chr_bxy(p, q, K, S, t)
+                    g = math.gcd(abs(Bt), abs(D))
+                    if (p - 1) % g != 0:
+                        pq_gcd_divides_pm1_ok = False
+                    if p == 2 and g != 1:
+                        two_q_coprime_ok = False
+                    if p == 2 and q % 4 == 1 and D > 0 and Bt % D == 0:
+                        q_mod4_eq1_no_pos_sol_ok = False
+
+    # Theorem 25.3: Even-exponent Catalan-Pillai complete global solutions & unique negative Christoffel (3, 1, 3)
+    catalan_plus_solutions: list[tuple[int, int, int]] = []
+    catalan_minus_solutions: list[tuple[int, int, int]] = []
+    for q in range(2, 200):
+        for m in range(1, 8):
+            val = q ** (2 * m)
+            if val > (1 << 60):
+                break
+            if val > 1 and ((val - 1) & (val - 2)) == 0:
+                catalan_plus_solutions.append((q, m, (val - 1).bit_length() - 1))
+            if ((val + 1) & val) == 0:
+                catalan_minus_solutions.append((q, m, (val + 1).bit_length() - 1))
+    catalan_even_ok = (
+        catalan_plus_solutions == [(3, 1, 3)]
+        and catalan_minus_solutions == []
+        and rot_chr_bxy(2, 3, 2, 3, 0) % (3 ** 2 - 2 ** 3) == 0
+    )
+
+    # Theorem 25.4: Universal (p, q)-adic W-window perturbation non-vanishing Omega_{p,q} != 0 (mod p)
+    window_nonvanishing_ok = True
+    window_checks = 0
+    for p, q in [(2, 3), (2, 5), (3, 5), (4, 7), (5, 8)]:
+        for K, S in [(5, 8), (7, 11), (8, 13)]:
+            c = [(j * S) // K for j in range(K)]
+            Bc = sum_pos_bxy(p, q, c)
+            for r_min in range(1, K - 1):
+                for r_max in range(r_min, K - 1):
+                    for delta in (-1, 1):
+                        a_pert = list(c)
+                        a_pert[r_min] += delta
+                        if not all(a_pert[i] < a_pert[i + 1] for i in range(K - 1)):
+                            continue
+                        window_checks += 1
+                        e = min(c[r_min], a_pert[r_min])
+                        diff = sum_pos_bxy(p, q, a_pert) - Bc
+                        scale = (p ** e) * (q ** (K - 1 - r_max))
+                        if diff % scale != 0:
+                            window_nonvanishing_ok = False
+                            continue
+                        omega_val = diff // scale
+                        if omega_val == 0 or omega_val % p == 0:
+                            window_nonvanishing_ok = False
+
+    # Theorem 25.5: Universal (p, q)-affine collision identity, growth/decay bounds, and critical slopes
+    pq_collision_ok = True
+    pq_growth_decay_ok = True
+    pq_collision_checks = 0
+    critical_slopes: dict[str, float] = {}
+    for p, q in [(2, 3), (2, 5), (3, 4), (3, 5), (4, 5), (5, 6), (10, 11)]:
+        critical_slopes[f"({p},{q})"] = round(math.log(q) / math.log(q / p), 6)
+
+    for p, q in [(2, 3), (2, 5), (3, 4), (3, 5), (4, 5)]:
+        def step_pq(x: int, p_: int = p, q_: int = q) -> tuple[int, bool, int]:
+            if x % p_ == 0:
+                return x // p_, False, 0
+            r = (-q_ * x) % p_
+            return (q_ * x + r) // p_, True, r
+
+        for a in range(1, 25):
+            # Pick b = a + p^L to guarantee identical length-L step-type and shift itinerary
+            L = 4
+            b = a + (p ** L)
+            xa, xb = a, b
+            growth_count = 0
+            for _ in range(L):
+                xa, ga, sa = step_pq(xa)
+                xb, gb, sb = step_pq(xb)
+                if ga != gb or sa != sb:
+                    pq_collision_ok = False
+                if ga:
+                    growth_count += 1
+            pq_collision_checks += 1
+            if (p ** L) * (xb - xa) != (q ** growth_count) * (b - a):
+                pq_collision_ok = False
+            if (p ** L) * (xa + (q - 1)) > (q ** L) * (a + (q - 1)):
+                pq_growth_decay_ok = False
+            if a > (p ** L) * xa:
+                pq_growth_decay_ok = False
+
+    return {
+        "sb_pairs_checked": len(sb_pairs),
+        "bivariate_rot_checks": bivariate_rot_checks,
+        "bivariate_det_ok": bivariate_det_ok,
+        "bivariate_rot_det_ok": bivariate_rot_det_ok,
+        "pq_gcd_checks": pq_gcd_checks,
+        "pq_gcd_divides_pm1_ok": pq_gcd_divides_pm1_ok,
+        "two_q_coprime_ok": two_q_coprime_ok,
+        "q_mod4_eq1_no_pos_sol_ok": q_mod4_eq1_no_pos_sol_ok,
+        "catalan_plus_solutions": catalan_plus_solutions,
+        "catalan_minus_solutions": catalan_minus_solutions,
+        "catalan_even_ok": catalan_even_ok,
+        "window_checks": window_checks,
+        "window_nonvanishing_ok": window_nonvanishing_ok,
+        "pq_collision_checks": pq_collision_checks,
+        "pq_collision_ok": pq_collision_ok,
+        "pq_growth_decay_ok": pq_growth_decay_ok,
+        "critical_slopes": critical_slopes,
+    }

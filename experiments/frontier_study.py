@@ -45,6 +45,7 @@ from collatz_research import (
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
+    verify_peak_valley_rigidity_and_tail_sieve,
     verify_record_cycle_certificates,
     verify_sharp_entropy_multiplicity_and_reverse_tree,
     verify_sharp_korec_793_certificate,
@@ -464,8 +465,16 @@ def study_affine_drift_contraction_and_peaks() -> None:
     )
 
 
+def study_peak_valley_rigidity_and_tail_sieve() -> None:
+    print("\n=== Study 30: Peak-Valley Ascent Rigidity, Cycle Extrema & Mod-32/Mod-96 Tail-Min Sieve (Doc 33) ===")
+    info = verify_peak_valley_rigidity_and_tail_sieve()
+    print(f"  Peak-valley ascent rigidity     : {info['ascent_checks']} chains (ok={info['ascent_ok']})")
+    print(f"  Cyclic peak=valley conservation : {info['cyclic_checks']} binary words (ok={info['cyclic_pv_ok']})")
+    print(f"  Mod-32 (4/32) & Mod-96 (8/96)   : surv32={info['surv32']}, surv96={info['surv96']} (ok={info['sieve_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-32).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-33).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -501,6 +510,7 @@ def main() -> None:
             "entropy-tree",
             "sharp-entropy",
             "affine-peaks",
+            "peak-sieve",
         ),
     )
     args = parser.parse_args()
@@ -562,6 +572,8 @@ def main() -> None:
         study_sharp_entropy_multiplicity_and_reverse_tree()
     if args.study in ("all", "affine-peaks"):
         study_affine_drift_contraction_and_peaks()
+    if args.study in ("all", "peak-sieve"):
+        study_peak_valley_rigidity_and_tail_sieve()
 
 
 if __name__ == "__main__":

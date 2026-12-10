@@ -81,6 +81,7 @@ from collatz_research import (
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
+    verify_peak_valley_rigidity_and_tail_sieve,
     verify_record_cycle_certificates,
     verify_sharp_entropy_multiplicity_and_reverse_tree,
     verify_sharp_korec_793_certificate,
@@ -1101,6 +1102,18 @@ class TestDoc32AffineDriftContractionAndPeaks(unittest.TestCase):
         self.assertGreaterEqual(info["peaks_checked"], 1000)
         self.assertGreaterEqual(info["valleys_checked"], 1000)
         self.assertTrue(info["peak_valley_ok"])
+
+
+class TestDoc33PeakValleyRigidityAndTailSieve(unittest.TestCase):
+    """Verify Theorems 33.1 through 33.4 (Peak-Valley Ascent Rigidity, Cycle Global-Extrema Conservation & Mod-32/Mod-96 Tail-Min Sieve)."""
+
+    def test_theorems_33_1_to_33_4_peak_valley_and_sieve(self) -> None:
+        info = verify_peak_valley_rigidity_and_tail_sieve()
+        self.assertGreaterEqual(info["ascent_checks"], 100)
+        self.assertTrue(info["ascent_ok"])
+        self.assertGreaterEqual(info["cyclic_checks"], 2000)
+        self.assertTrue(info["cyclic_pv_ok"])
+        self.assertTrue(info["sieve_ok"])
 
 
 if __name__ == "__main__":

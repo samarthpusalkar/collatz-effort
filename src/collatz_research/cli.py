@@ -42,6 +42,7 @@ from .phase_dynamics import (
     verify_m1_to_6_global_certificate,
     verify_matrix_modular_and_abc_barriers,
     verify_omega_and_deep_repunits,
+    verify_peak_valley_rigidity_and_tail_sieve,
     verify_record_cycle_certificates,
     verify_sharp_entropy_multiplicity_and_reverse_tree,
     verify_sharp_korec_793_certificate,
@@ -451,6 +452,14 @@ def cmd_affine_peaks(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_peak_sieve(_args: argparse.Namespace) -> None:
+    info = verify_peak_valley_rigidity_and_tail_sieve()
+    print("Peak-Valley Ascent Rigidity, Cycle Extrema & Mod-32/Mod-96 Tail-Min Sieve (Doc 33)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -587,6 +596,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ap = sub.add_parser("affine-peaks", help="Verify Exact Affine Drift Envelope, Floor-Free 2-Adic Contraction Density, 3-Adic Ergodicity & Peak/Valley Mod-12 Laws (Doc 32).")
     p_ap.set_defaults(func=cmd_affine_peaks)
+
+    p_ps = sub.add_parser("peak-sieve", help="Verify Peak-Valley Ascent Rigidity, Cycle Global-Extrema Conservation & Mod-32/Mod-96 Tail-Min Sieve (Doc 33).")
+    p_ps.set_defaults(func=cmd_peak_sieve)
 
     return parser
 

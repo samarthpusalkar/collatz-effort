@@ -66,6 +66,7 @@ from collatz_research import (
     v3,
     verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
+    verify_constructive_closure_and_kraft_tree,
     verify_convergent_1cycle_certificate,
     verify_cross_field_bridges_and_2adic_isometry,
     verify_cycle_denominator_arithmetic,
@@ -1129,6 +1130,17 @@ class TestDoc34CrossFieldBridgesAnd2AdicIsometry(unittest.TestCase):
         self.assertTrue(info["ceiling_ok"])
         self.assertGreaterEqual(info["squeeze_checks"], 200)
         self.assertTrue(info["squeeze_ok"])
+
+
+class TestDoc35ConstructiveClosureAndKraftTree(unittest.TestCase):
+    """Verify Theorems 35.1 through 35.4 (Constructive ReachesOne Closure, Closed-Form Infinite Families, Mod-32 Reduction & Kraft Tree)."""
+
+    def test_theorems_35_1_to_35_4_constructive_closure_and_kraft(self) -> None:
+        info = verify_constructive_closure_and_kraft_tree()
+        self.assertTrue(info["closed_form_ok"])
+        self.assertEqual(info["stopped_classes_mod32"], 28)
+        self.assertTrue(info["mod32_table_ok"])
+        self.assertTrue(info["kraft_ok"])
 
 
 if __name__ == "__main__":

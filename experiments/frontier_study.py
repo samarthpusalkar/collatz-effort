@@ -31,6 +31,7 @@ from collatz_research import (
     v2,
     verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
+    verify_constructive_closure_and_kraft_tree,
     verify_convergent_1cycle_certificate,
     verify_cross_field_bridges_and_2adic_isometry,
     verify_cycle_denominator_arithmetic,
@@ -483,8 +484,16 @@ def study_cross_field_bridges_and_2adic_isometry() -> None:
     print(f"  Diophantine approximation sqz   : {info['squeeze_checks']} windows (ok={info['squeeze_ok']})")
 
 
+def study_constructive_closure_and_kraft_tree() -> None:
+    print("\n=== Study 32: Constructive ReachesOne Closure, Mod-32 Reduction & Kraft Stopping Tree (Doc 35) ===")
+    info = verify_constructive_closure_and_kraft_tree()
+    print(f"  Closed-form infinite families   : ok={info['closed_form_ok']}")
+    print(f"  Mod-32 5-step table (87.5%)     : {info['stopped_classes_mod32']}/32 classes (ok={info['mod32_table_ok']})")
+    print(f"  Constructive Kraft partition    : ok={info['kraft_ok']}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-34).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-35).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -522,6 +531,7 @@ def main() -> None:
             "affine-peaks",
             "peak-sieve",
             "cross-bridges",
+            "kraft-tree",
         ),
     )
     args = parser.parse_args()
@@ -587,6 +597,8 @@ def main() -> None:
         study_peak_valley_rigidity_and_tail_sieve()
     if args.study in ("all", "cross-bridges"):
         study_cross_field_bridges_and_2adic_isometry()
+    if args.study in ("all", "kraft-tree"):
+        study_constructive_closure_and_kraft_tree()
 
 
 if __name__ == "__main__":

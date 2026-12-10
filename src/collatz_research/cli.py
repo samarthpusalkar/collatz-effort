@@ -28,6 +28,7 @@ from .phase_dynamics import (
     v3,
     verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
+    verify_constructive_closure_and_kraft_tree,
     verify_convergent_1cycle_certificate,
     verify_cross_field_bridges_and_2adic_isometry,
     verify_cycle_denominator_arithmetic,
@@ -469,6 +470,14 @@ def cmd_cross_bridges(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_kraft_tree(_args: argparse.Namespace) -> None:
+    info = verify_constructive_closure_and_kraft_tree()
+    print("Constructive ReachesOne Closure, Mod-32 Reduction & Kraft Stopping Tree (Doc 35)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -611,6 +620,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_cb = sub.add_parser("cross-bridges", help="Verify Exact 2-Adic Isometry, Cyclic-Shift Prime Ideal, Refined Altitude Ceilings & Diophantine Squeeze (Doc 34).")
     p_cb.set_defaults(func=cmd_cross_bridges)
+
+    p_kt = sub.add_parser("kraft-tree", help="Verify Constructive ReachesOne Closure Algebra, Closed-Form Families, Mod-32 Reduction & Kraft Stopping Tree (Doc 35).")
+    p_kt.set_defaults(func=cmd_kraft_tree)
 
     return parser
 

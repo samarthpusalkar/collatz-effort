@@ -30,6 +30,7 @@ from .phase_dynamics import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
+    verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
     verify_height_slice_and_uncertainty,
@@ -406,6 +407,14 @@ def cmd_growth_mod12(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_fast_divergent(_args: argparse.Namespace) -> None:
+    info = verify_fast_growing_divergent_barriers()
+    print("Unconditional Barriers Against Fast-Growing Divergent Orbits (Doc 28)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -527,6 +536,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_gm = sub.add_parser("growth-mod12", help="Verify Divergent Growth-Complexity Uncertainty, (p,q)-Adic Injectivity, Mod-12 Transitions & High-Altitude Compression (Doc 27).")
     p_gm.set_defaults(func=cmd_growth_mod12)
+
+    p_fd = sub.add_parser("fast-divergent", help="Verify Odd-Run Ceiling, Floor-Bounded Fast-Growth Density, 2-Adic Chernoff Extinction & <=1-Even-Step Exclusion (Doc 28).")
+    p_fd.set_defaults(func=cmd_fast_divergent)
 
     return parser
 

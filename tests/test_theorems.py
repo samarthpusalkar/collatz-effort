@@ -1,4 +1,4 @@
-"""Comprehensive verification suite for every theorem in docs/01 through docs/27."""
+"""Comprehensive verification suite for every theorem in docs/01 through docs/28."""
 
 from __future__ import annotations
 
@@ -69,6 +69,7 @@ from collatz_research import (
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_double_step_clearance,
+    verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
     verify_height_slice_and_uncertainty,
@@ -1020,6 +1021,22 @@ class TestDoc27GrowthComplexityUncertaintyAndMod12Cycles(unittest.TestCase):
         self.assertTrue(info["mod12_ok"])
         self.assertGreaterEqual(info["compression_checks"], 150)
         self.assertTrue(info["compression_ok"])
+
+
+class TestDoc28FastGrowingDivergentOrbitBarriers(unittest.TestCase):
+    """Verify Theorems 28.1 through 28.4 (Odd-Run Ceiling, Floor-Bounded Fast-Growth Density, 2-Adic Chernoff Extinction & <=1-Even-Step Exclusion)."""
+
+    def test_theorems_28_1_to_28_4_fast_growing_divergent_barriers(self) -> None:
+        info = verify_fast_growing_divergent_barriers()
+        self.assertGreaterEqual(info["odd_run_checks"], 2000)
+        self.assertTrue(info["odd_run_ok"])
+        self.assertGreaterEqual(info["floor_mult_checks"], 1000)
+        self.assertTrue(info["floor_mult_ok"])
+        self.assertGreaterEqual(info["chernoff_checks"], 30)
+        self.assertTrue(info["chernoff_ok"])
+        self.assertTrue(info["cert_rho_4_5"])
+        self.assertTrue(info["cert_rho_9_10"])
+        self.assertTrue(info["two_even_window_ok"])
 
 
 if __name__ == "__main__":

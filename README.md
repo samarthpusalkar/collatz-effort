@@ -6,13 +6,13 @@
 
 This repository unifies six years of independent mathematical notes, handwritten lattice constructions, algebraic proofs, a **pure Lean 4 formal verification library (zero `sorry`, zero custom axioms)**, zero-dependency Python verification scripts, and interactive visualizations studying the structural dynamics of the Collatz ($3n + 1$) map.
 
-> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–27.4**, **244 kernel-audited theorems** across **41,463 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, localized Christoffel, and symbolic-dynamical/delocalization exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), 22.3(c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b–c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), [Monographs 22–24](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) attack **arbitrary unbounded $m \ge 1$** via 2-IET Rigidity, Universal Rotated Stern–Brocot Determinants, Microscopic Local-Scale Complexity, Multi-Valley Amplification, the Complexity–Discrepancy Uncertainty Principle, and Unbounded-Alphabet Syracuse Complexity, and [Monographs 25–27](docs/27-growth-complexity-uncertainty-and-mod12-cycles.md) prove **100% unconditionally** (ZERO LMN, ZERO Barina!) Global Bivariate & $(p, q)$-adic Diophantine Solutions, Divergent-Orbit Symbolic Complexity ($\alpha_{\mathrm{div}}(p,q) = \alpha_{\mathrm{cycle}}(p,q) - 1$; $\ge 1.70 L$ for Collatz), the Divergent-Orbit Growth–Complexity Uncertainty Principle, Universal $(p, q)$-Adic Injectivity, Exact Mod-12 Forbidden Cycle Transitions, and the Exact Cycle Moment Hierarchy + High-Altitude Compression!
+> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–28.4**, **248 kernel-audited theorems** across **42,050 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, localized Christoffel, and symbolic-dynamical/delocalization exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), 22.3(c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b–c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), [Monographs 22–24](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) attack **arbitrary unbounded $m \ge 1$** via 2-IET Rigidity, Universal Rotated Stern–Brocot Determinants, Microscopic Local-Scale Complexity, Multi-Valley Amplification, the Complexity–Discrepancy Uncertainty Principle, and Unbounded-Alphabet Syracuse Complexity, and [Monographs 25–28](docs/28-fast-growing-divergent-orbit-barriers.md) prove **100% unconditionally** (ZERO LMN, ZERO Barina!) Global Bivariate & $(p, q)$-adic Diophantine Solutions, Divergent-Orbit Symbolic Complexity ($\alpha_{\mathrm{div}}(p,q) = \alpha_{\mathrm{cycle}}(p,q) - 1$; $\ge 1.70 L$ for Collatz), the Divergent-Orbit Growth–Complexity Uncertainty Principle, Universal $(p, q)$-Adic Injectivity, Exact Mod-12 Forbidden Cycle Transitions, Exact Cycle Moments + High-Altitude Compression, and Fast-Growing Divergent-Orbit Barriers (Odd-Run Ceiling, Floor-Bounded Fast-Growth Density, Universal $2$-Adic Chernoff Extinction, and Exclusion of Uniformly $\le 1$-Even-Step Divergent Orbits)!
 
 ---
 
 ## Research Narrative
 
-The work progresses through **twenty-seven** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, geometric (IET), symbolic-dynamical, and global bivariate / $(p, q)$-adic Diophantine theory:
+The work progresses through **twenty-eight** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, geometric (IET), symbolic-dynamical, and global bivariate / $(p, q)$-adic Diophantine theory:
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
@@ -41,12 +41,13 @@ The work progresses through **twenty-seven** tightly connected monographs that b
 25. **[Global Bivariate & $(p, q)$-adic Diophantine Equations Beyond Collatz](docs/25-global-bivariate-diophantine-equations.md):** Lifts the entire algebraic machinery **100% unconditionally** (ZERO LMN, ZERO Barina!) to arbitrary bivariate integers $(X, Y) \in \mathbb{Z}^2$ and arbitrary coprime bases $(p, q)$: proves the **Exact Bivariate Stern–Brocot Determinant** ($B_u D_v - B_v D_u = (X - 1) X^{S_v - 1} Y^{K_u - 1}$) and universal rotated determinants for BOTH parents $u, v$; proves **Universal $(p, q)$-Christoffel GCD $\mid (p - 1)$**, **Universal $(2, q)$ Coprimality** across all odd $q \ge 3$ ($3n+1, 5n+1, 7n+1, \dots$), and **COMPLETE GLOBAL NON-EXISTENCE** of positive $(2, q)$-Christoffel solutions for ALL $q \equiv 1 \pmod 4$; proves **COMPLETE GLOBAL SOLUTIONS** of even-exponent Catalan–Pillai equations ($2^S + 1 = q^{2m} \iff (3, 1, 3)$; $2^S - 1 = q^{2m}$ has 0 solutions) and **UNIQUE** negative even-step $(2, q)$-Christoffel solution $(q, m, S) = (3, 1, 3)$; proves **Universal $(p, q)$-adic $W$-Window Non-Vanishing** ($p \nmid \Omega_{p,q}$); and proves the **Universal $(p, q)$-Affine Collision Identity, Growth/Decay Bounds & Critical Slope $\alpha_*(p, q) = \frac{\ln q}{\ln(q/p)} \sim p \ln p \to \infty$**!
 26. **[Divergent-Orbit Symbolic Complexity, Exact 2-Adic Return-Defect & Cycle Moment / Mass-Concentration Laws](docs/26-divergent-complexity-and-cycle-moments.md):** Attacks **both** halves of the open Collatz Conjecture **100% unconditionally** (ZERO LMN, ZERO Barina!): proves **Eventual Itinerary Periodicity Forces a Cycle** (no divergent orbit can have an eventually periodic parity sequence); proves the **Universal Divergent-Orbit Complexity Floor** $\alpha_{\mathrm{div}}(p, q) = \frac{\ln p}{\ln(q/p)} = \alpha_{\mathrm{cycle}}(p, q) - 1$ and concrete Collatz $3^{17} < 2^{27}$ bound $p_w(10m + L_0) \ge 17m$ (slope $\ge 1.70$, unconditionally ruling out ALL Sturmian, 2-IET, Fibonacci & Period-Doubling divergent orbits!); proves the **Exact $2$-Adic Return-Defect Identity** $2^N (x_N - x_0) = B_N - (2^N - 3^{K_N}) x_0$ with exact descent/cycle criteria; and proves the **Exact $d$-th Moment Cycle Balance Hierarchy** (explicit $d = 1, 2$ balance laws) and the **Two-Tier Mass-Concentration Inequality** $2^S t_{\min}^{K_{\mathrm{low}}} M^{K_{\mathrm{high}}} \le (3 t_{\min} + 1)^{K_{\mathrm{low}}} (3 M + 1)^{K_{\mathrm{high}}}$!
 27. **[Divergent-Orbit Growth–Complexity Uncertainty, Universal $(p, q)$-Adic Injectivity, Mod-12 Cycle Transition Laws & High-Altitude Compression](docs/27-growth-complexity-uncertainty-and-mod12-cycles.md):** Proves **100% unconditionally** (ZERO LMN, ZERO Barina!) the **Divergent-Orbit Growth–Complexity Uncertainty Principle** ($p_w(L) < N \implies \exists s < N,\, T^s(x_0) \ge p^L$, proving **no sub-exponential divergent orbit can have linear complexity** and **no polynomial-growth divergent orbit can have polynomial complexity**); proves **Universal $(p, q)$-Adic Itinerary Injectivity** on $\{0, \dots, p^N - 1\}$; proves the **Exact Mod-3 Parity Bijection**, **Mod-4 Exponent Dichotomy**, and **Mod-12 Forbidden Transitions** ($\{7, 11\} \not\to \{1, 7\} \pmod{12}$) on every odd Syracuse cycle; and proves the **Exact High-Altitude Cycle Compression Law** compressing every pair of elements $\ge 3 t_{\min}$ strictly below a single $t_{\min}$ factor times $3$!
+28. **[Unconditional Barriers Against Fast-Growing Divergent Orbits](docs/28-fast-growing-divergent-orbit-barriers.md):** Directly targets the **fast-growing divergent orbit** frontier **100% unconditionally** (ZERO LMN, ZERO Barina!): proves the **Universal Odd-Run Ceiling** ($2^{r+t} \le 3^t(x_0 + 1)$, forcing an even step whenever $3^t(x_0 + 1) < 2^{r+t}$ and $\Omega(\log N)$ even steps in every orbit); proves the **Floor-Bounded Multiplicative Fast-Growth Inequality** ($2^N M^{K(N)} x_N \le (3M + 1)^{K(N)} x_0$, forcing odd-step density $K(N)/N \ge \frac{1 + \gamma}{\log_2 3}$); proves the **Universal Exact $2$-Adic Chernoff Exponential Extinction Law** ($c^{K_0} \cdot |\{x < 2^N : K(x, N) \ge K_0\}| \le (1 + c)^N$, crushing $\rho = 9/10$ orbits by $> 39\times$ per 10 steps); and proves **unconditional exclusion of ALL uniformly fast-growing ($\le 1$ even step per length-$L$ window) divergent orbits** (forcing $\ge 2$ even steps inside some length-$L$ window of $[0, 17m)$)!
 
 ---
 
 ## Theorem Index
 
-Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**244 audited theorems**).
+Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**248 audited theorems**).
 
 | ID | Theorem | Monograph | Lean 4 Verification |
 |---|---|---|---|
@@ -105,6 +106,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 | **25.1–25.5** | **100% Unconditional Global Bivariate & $(p, q)$-adic Diophantine Solutions:** **Exact Bivariate SB Det $(X-1)X^{S_v-1}Y^{K_u-1}$ & Rotated Dets**, **Universal $(p,q)$-Christoffel GCD $\mid (p-1)$ & ZERO Positive Solutions for ALL $q \equiv 1 \pmod 4$**, **Complete Even Catalan–Pillai ($2^S \pm 1 = q^{2m}$) & Unique Negative $(3,1,3)$**, **Universal $(p,q)$-adic $W$-Window Non-Vanishing** & **Universal $(p,q)$-Affine Collision / Critical Slope $\alpha_*(p,q) = \frac{\ln q}{\ln(q/p)}$** | [`25-global-bivariate-diophantine-equations.md`](docs/25-global-bivariate-diophantine-equations.md) | [`Doc25GlobalBivariateDiophantineEquations.lean`](lean/CollatzResearch/Doc25GlobalBivariateDiophantineEquations.lean) |
 | **26.1–26.4** | **100% Unconditional Divergent Complexity & Cycle Moments:** **No Eventually Periodic Divergent Orbits**, **Divergent Complexity Floor $\alpha_{\mathrm{div}}(p,q) = \frac{\ln p}{\ln(q/p)} = \alpha_{\mathrm{cycle}} - 1$ ($\ge 1.70 L$ for Collatz, ruling out ALL Sturmian / 2-IET / Period-Doubling)**, **Exact $2$-Adic Return-Defect** & **Exact Cycle Moment Hierarchy + Two-Tier Mass-Concentration Inequality** | [`26-divergent-complexity-and-cycle-moments.md`](docs/26-divergent-complexity-and-cycle-moments.md) | [`Doc26DivergentComplexityAndCycleMoments.lean`](lean/CollatzResearch/Doc26DivergentComplexityAndCycleMoments.lean) |
 | **27.1–27.4** | **100% Unconditional Growth–Complexity Uncertainty & Mod-12 Cycle Laws:** **Divergent Growth–Complexity Uncertainty ($p_w(L) < N \implies \max_{s < N} x_s \ge p^L$)**, **Universal $(p, q)$-Adic Itinerary Injectivity**, **Mod-3 / Mod-4 / Mod-12 Forbidden Transitions ($\{7, 11\} \not\to \{1, 7\} \pmod{12}$)** & **Exact High-Altitude Cycle Compression** | [`27-growth-complexity-uncertainty-and-mod12-cycles.md`](docs/27-growth-complexity-uncertainty-and-mod12-cycles.md) | [`Doc27GrowthComplexityUncertaintyAndMod12Cycles.lean`](lean/CollatzResearch/Doc27GrowthComplexityUncertaintyAndMod12Cycles.lean) |
+| **28.1–28.4** | **100% Unconditional Fast-Growing Divergent-Orbit Barriers:** **Odd-Run Ceiling $2^{r+t} \le 3^t(x_0+1)$**, **Floor-Bounded Fast-Growth Odd-Density Law**, **Universal $2$-Adic Chernoff Extinction ($c^{K_0} \cdot \mathrm{count} \le (1+c)^N$)** & **Exclusion of Uniformly $\le 1$-Even-Step Divergent Orbits** | [`28-fast-growing-divergent-orbit-barriers.md`](docs/28-fast-growing-divergent-orbit-barriers.md) | [`Doc28FastGrowingDivergentOrbitBarriers.lean`](lean/CollatzResearch/Doc28FastGrowingDivergentOrbitBarriers.lean) |
 
 ---
 
@@ -140,8 +142,9 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   ├── 25-global-bivariate-diophantine-equations.md                   # Global bivariate SB dets, (p,q)-Christoffel GCDs, Catalan-Pillai & (p,q)-affine laws
 │   ├── 26-divergent-complexity-and-cycle-moments.md                   # Divergent-orbit complexity >=1.70*L, 2-adic return-defect & cycle moments/mass concentration
 │   ├── 27-growth-complexity-uncertainty-and-mod12-cycles.md           # Divergent growth-complexity uncertainty, (p,q)-adic injectivity & mod-12 forbidden transitions
+│   ├── 28-fast-growing-divergent-orbit-barriers.md                    # Odd-run ceiling, fast-growth density, 2-adic Chernoff extinction & <=1-even-step exclusion
 │   └── scans/                                                         # Original 2020 handwritten PDF scans (archival)
-├── lean/                                                              # Pure Lean 4 (41,463 lines, 0 sorry, 0 custom axioms)
+├── lean/                                                              # Pure Lean 4 (42,050 lines, 0 sorry, 0 custom axioms)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
 │   ├── CollatzResearch.lean
@@ -180,7 +183,8 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │       ├── Doc25GlobalBivariateDiophantineEquations.lean              # Theorems 25.1–25.5 (100% Unconditional Bivariate & (p,q)-adic Diophantine Laws)
 │       ├── Doc26DivergentComplexityAndCycleMoments.lean               # Theorems 26.1–26.4 (100% Unconditional Divergent Complexity, 2-Adic Defect & Cycle Moments)
 │       ├── Doc27GrowthComplexityUncertaintyAndMod12Cycles.lean        # Theorems 27.1–27.4 (100% Unconditional Growth-Complexity Uncertainty, (p,q) Injectivity & Mod-12)
-│       └── AxiomAudit.lean                                            # #print axioms audit across all 244 major theorems
+│       ├── Doc28FastGrowingDivergentOrbitBarriers.lean                # Theorems 28.1–28.4 (100% Unconditional Fast-Growing Divergent-Orbit Barriers)
+│       └── AxiomAudit.lean                                            # #print axioms audit across all 248 major theorems
 ├── src/collatz_research/                                              # Zero-dependency Python >=3.10 research library & CLI
 │   ├── core.py
 │   ├── lattice.py
@@ -191,10 +195,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   └── cli.py
 ├── experiments/
 │   ├── structural_study.py                                            # Empirical studies for Monographs 1–5
-│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–27 (24 studies)
+│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–28 (25 studies)
 │   └── visualize_binomial.py                                          # Terminal visualizer for (2 + 1)^S Pascal expansion
 ├── tests/
-│   └── test_theorems.py                                               # Automated verification suite (59 tests, Docs 01–27)
+│   └── test_theorems.py                                               # Automated verification suite (60 tests, Docs 01–28)
 ├── visualizer/
 │   └── index.html                                                     # Interactive dual-grid HTML5 visualizer (no server needed)
 ├── CITATION.cff
@@ -207,7 +211,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 
 ## Quick Start
 
-### 1. Verify ALL Theorems (1.1–27.4) in Lean 4
+### 1. Verify ALL Theorems (1.1–28.4) in Lean 4
 
 Requires only **Lean 4** (managed automatically via `elan` and `lean/lean-toolchain`; zero Mathlib download required):
 
@@ -217,7 +221,7 @@ lake build
 lake env lean CollatzResearch/AxiomAudit.lean
 ```
 
-Every one of the **244 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
+Every one of the **248 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
 
 ### 2. Run the Python Theorem Verification Suite
 
@@ -258,7 +262,7 @@ PYTHONPATH=src python3 -m collatz_research.cli korec-793
 PYTHONPATH=src python3 -m collatz_research.cli deep-repunits
 PYTHONPATH=src python3 -m collatz_research.cli denom-lock
 
-# Monographs 17–27
+# Monographs 17–28
 PYTHONPATH=src python3 -m collatz_research.cli christoffel
 PYTHONPATH=src python3 -m collatz_research.cli renorm
 PYTHONPATH=src python3 -m collatz_research.cli m91-record
@@ -270,6 +274,7 @@ PYTHONPATH=src python3 -m collatz_research.cli height-slice
 PYTHONPATH=src python3 -m collatz_research.cli global-diophantine
 PYTHONPATH=src python3 -m collatz_research.cli divergent-moments
 PYTHONPATH=src python3 -m collatz_research.cli growth-mod12
+PYTHONPATH=src python3 -m collatz_research.cli fast-divergent
 ```
 
 ### 4. Run Reproducible Empirical Studies & Binomial Visualizer

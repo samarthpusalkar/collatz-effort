@@ -33,6 +33,7 @@ from collatz_research import (
     verify_convergent_1cycle_certificate,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
+    verify_fast_growing_divergent_barriers,
     verify_global_bivariate_diophantine,
     verify_growth_complexity_and_mod12,
     verify_height_slice_and_uncertainty,
@@ -403,8 +404,20 @@ def study_growth_complexity_and_mod12() -> None:
     print(f"  High-altitude pair compression  : {info['compression_checks']} pairs (ok={info['compression_ok']})")
 
 
+def study_fast_growing_divergent_barriers() -> None:
+    print("\n=== Study 25: Unconditional Barriers Against Fast-Growing Divergent Orbits (Doc 28) ===")
+    info = verify_fast_growing_divergent_barriers()
+    print(f"  Odd-run ceiling 2^(r+t)<=3^t(x+1): {info['odd_run_checks']:,} checks (ok={info['odd_run_ok']})")
+    print(f"  Floor-bounded fast-growth law   : {info['floor_mult_checks']:,} checks (ok={info['floor_mult_ok']})")
+    print(
+        f"  2-adic Chernoff extinction      : {info['chernoff_checks']} checks (ok={info['chernoff_ok']}), "
+        f"rho=4/5 (<1/6)={info['cert_rho_4_5']}, rho=9/10 (<1/39)={info['cert_rho_9_10']}"
+    )
+    print(f"  >=2 even steps per window (28.4): {info['two_even_window_ok']}")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-27).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-28).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -435,6 +448,7 @@ def main() -> None:
             "global-diophantine",
             "divergent-moments",
             "growth-mod12",
+            "fast-divergent",
         ),
     )
     args = parser.parse_args()
@@ -486,6 +500,8 @@ def main() -> None:
         study_divergent_complexity_and_moments()
     if args.study in ("all", "growth-mod12"):
         study_growth_complexity_and_mod12()
+    if args.study in ("all", "fast-divergent"):
+        study_fast_growing_divergent_barriers()
 
 
 if __name__ == "__main__":

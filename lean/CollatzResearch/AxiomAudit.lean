@@ -253,3 +253,7 @@ open CollatzResearch
 #print axioms theorem_27_3_cycle_mod4_exp_dichotomy
 #print axioms theorem_27_3_cycle_mod12_forbidden_transitions
 #print axioms theorem_27_4_high_altitude_compression
+#print axioms theorem_28_1_odd_run_ceiling_and_forced_even_step
+#print axioms theorem_28_2_floor_bounded_orbit_and_fast_growth_density
+#print axioms theorem_28_3_universal_chernoff_odd_density_count
+#print axioms theorem_28_4_no_uniform_one_even_step_divergent_orbit

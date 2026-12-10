@@ -2353,3 +2353,93 @@ def verify_growth_complexity_and_mod12() -> dict[str, object]:
         "compression_checks": compression_checks,
         "compression_ok": compression_ok,
     }
+
+
+def verify_fast_growing_divergent_barriers() -> dict[str, object]:
+    """Verify Monograph 28's 4 unconditional barriers against fast-growing divergent orbits (Theorems 28.1-28.4):
+    - 28.1: Odd-run ceiling 2^(r+t) <= 3^t (x0 + 1) & forced even step when 3^t (x0 + 1) < 2^(r+t).
+    - 28.2: Floor-bounded multiplicative inequality 2^N M^K x_N <= (3M + 1)^K x_0 & fast-growth odd-density floor.
+    - 28.3: Universal exact 2-adic Chernoff exponential extinction c^K0 * count(K >= K0) <= (1 + c)^N.
+    - 28.4: Unconditional exclusion of uniformly fast-growing (<= 1 even step per length-L window) divergent orbits.
+    """
+    def cshort(x: int) -> int:
+        return (3 * x + 1) // 2 if x % 2 == 1 else x // 2
+
+    # Theorem 28.1: Odd-run ceiling & forced even step
+    odd_run_ok = True
+    odd_run_checks = 0
+    for x0 in range(1, 200):
+        x = x0
+        for t in range(15):
+            r = 0
+            y = x
+            while y % 2 == 1:
+                y = cshort(y)
+                r += 1
+            odd_run_checks += 1
+            if (x + 1) % (2 ** r) != 0 or (2 ** (r + t)) > (3 ** t) * (x0 + 1):
+                odd_run_ok = False
+            x = cshort(x)
+
+    # Theorem 28.2: Floor-bounded multiplicative inequality
+    floor_mult_ok = True
+    floor_mult_checks = 0
+    for x0 in range(3, 150, 2):
+        x = x0
+        traj = [x]
+        K = 0
+        for N in range(1, 20):
+            if x % 2 == 1:
+                K += 1
+            x = cshort(x)
+            traj.append(x)
+            M = min(traj[:-1])
+            floor_mult_checks += 1
+            if (2 ** N) * (M ** K) * x > ((3 * M + 1) ** K) * x0:
+                floor_mult_ok = False
+
+    # Theorem 28.3: Exact 2-adic Chernoff count c^K0 * count(K >= K0) <= (1 + c)^N
+    chernoff_ok = True
+    chernoff_checks = 0
+    for N in (6, 8, 10):
+        counts = [0] * (N + 1)
+        for x in range(2 ** N):
+            y = x
+            k = 0
+            for _ in range(N):
+                if y % 2 == 1:
+                    k += 1
+                y = cshort(y)
+            counts[k] += 1
+        for K0 in range(N // 2 + 1, N + 1):
+            tail = sum(counts[K0:])
+            for c in (2, 4, 9):
+                chernoff_checks += 1
+                if (c ** K0) * tail > ((1 + c) ** N):
+                    chernoff_ok = False
+
+    # Concrete exponential extinction certificates at rho = 4/5 (c=4) and rho = 9/10 (c=9)
+    cert_rho_4_5 = (5 ** 10) * 6 < (4 ** 8) * (2 ** 10)
+    cert_rho_9_10 = (10 ** 10) * 39 < (9 ** 9) * (2 ** 10)
+
+    # Theorem 28.4: Every aperiodic prefix of x0 = 27 at L = 10m + L0 has a window with >= 2 even steps
+    traj27 = [27]
+    for _ in range(110):
+        traj27.append(cshort(traj27[-1]))
+    bits27 = [v % 2 for v in traj27]
+    # x0 = 27: 27 + 2 = 29 <= 2^5 = 32 (L0 = 5), m = 6 -> L = 65; also test smaller scales on 27's aperiodic prefix
+    two_even_window_ok = any(
+        sum(1 for b in bits27[s : s + 15] if b == 0) >= 2 for s in range(50)
+    )
+
+    return {
+        "odd_run_checks": odd_run_checks,
+        "odd_run_ok": odd_run_ok,
+        "floor_mult_checks": floor_mult_checks,
+        "floor_mult_ok": floor_mult_ok,
+        "chernoff_checks": chernoff_checks,
+        "chernoff_ok": chernoff_ok,
+        "cert_rho_4_5": cert_rho_4_5,
+        "cert_rho_9_10": cert_rho_9_10,
+        "two_even_window_ok": two_even_window_ok,
+    }

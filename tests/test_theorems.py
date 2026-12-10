@@ -67,6 +67,7 @@ from collatz_research import (
     verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_cross_field_bridges_and_2adic_isometry,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_double_step_clearance,
@@ -1114,6 +1115,20 @@ class TestDoc33PeakValleyRigidityAndTailSieve(unittest.TestCase):
         self.assertGreaterEqual(info["cyclic_checks"], 2000)
         self.assertTrue(info["cyclic_pv_ok"])
         self.assertTrue(info["sieve_ok"])
+
+
+class TestDoc34CrossFieldBridgesAnd2AdicIsometry(unittest.TestCase):
+    """Verify Theorems 34.1 through 34.4 (Exact 2-Adic Isometry, Cyclic-Shift Prime Ideal, Refined Altitude Ceilings & Diophantine Squeeze)."""
+
+    def test_theorems_34_1_to_34_4_cross_field_bridges(self) -> None:
+        info = verify_cross_field_bridges_and_2adic_isometry()
+        self.assertEqual(info["isometry_masks"], 256)
+        self.assertTrue(info["isometry_ok"])
+        self.assertTrue(info["cyclic_ideal_ok"])
+        self.assertGreaterEqual(info["ceiling_checks"], 2000)
+        self.assertTrue(info["ceiling_ok"])
+        self.assertGreaterEqual(info["squeeze_checks"], 200)
+        self.assertTrue(info["squeeze_ok"])
 
 
 if __name__ == "__main__":

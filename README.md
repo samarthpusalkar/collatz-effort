@@ -6,13 +6,13 @@
 
 This repository unifies six years of independent mathematical notes, handwritten lattice constructions, algebraic proofs, a **pure Lean 4 formal verification library (zero `sorry`, zero custom axioms)**, zero-dependency Python verification scripts, and interactive visualizations studying the structural dynamics of the Collatz ($3n + 1$) map.
 
-> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–33.4**, **270 kernel-audited theorems** across **45,187 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, localized Christoffel, and symbolic-dynamical/delocalization exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), 22.3(c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b–c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), [Monographs 22–24](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) attack **arbitrary unbounded $m \ge 1$** via 2-IET Rigidity, Universal Rotated Stern–Brocot Determinants, Microscopic Local-Scale Complexity, Multi-Valley Amplification, the Complexity–Discrepancy Uncertainty Principle, and Unbounded-Alphabet Syracuse Complexity, and [Monographs 25–33](docs/33-peak-valley-rigidity-and-tail-minimum-sieve.md) prove **100% unconditionally** (ZERO LMN, ZERO Barina!) Global Bivariate & $(p, q)$-adic Diophantine Solutions, Divergent-Orbit Symbolic Complexity ($\alpha_{\mathrm{div}}(p,q) = \alpha_{\mathrm{cycle}}(p,q) - 1$; $\ge 1.70 L$ for Collatz), the Divergent-Orbit Growth–Complexity Uncertainty Principle, Universal $(p, q)$-Adic Injectivity, Exact Mod-12 Forbidden Cycle Transitions, Exact Cycle Moments + High-Altitude Compression, Fast-Growing Divergent-Orbit Barriers, Information-Theoretic Entropy–Contraction Duality + De Bruijn Right-Special Rigidity, Fast-Growth Entropy Ceilings ($h_{\mathrm{top}} \le 0.722 \ln 2$ at $\gamma = 0.30$; $\le 0.469 \ln 2$ at $\gamma = 0.45$), Exact Homogeneous Stirling–Chernoff Contracting-Window Multiplicity, the Sharp **$0.9503 \ln 2$** Descent-Forcing Wall, Complete Syracuse Reverse-Tree ($4x + 1$) Preimage Bijection & $3$-Adic Full-Cycle Ergodicity, Exact Affine Drift Envelopes + Floor-Free $2$-Adic Contraction Density ($< 2^{-(42/845) L}$), Exact Peak ($y \equiv 5 \pmod{12}$) & Valley ($y \equiv 7, 11 \pmod{12}$) Ascent-Chain Rigidity, Topological Cycle Peak=Valley Conservation, Multi-Scale Divergent Tail-Minimum $2$-Adic Traps, and the Exact Mod-32 (4/32) / Mod-96 (8/96 = 8.33%) Tail-Minimum & Cycle-Minimum Sieve!
+> **Scientific Integrity Note:** The full Collatz Conjecture remains an **open problem in mathematics**. Every theorem listed in the index below (Theorems **1.1–34.4**, **274 kernel-audited theorems** across **45,634 lines of pure Lean 4**) is formally proved and verified in Lean 4 with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** (with global fixed-$m$, Stern–Brocot, localized Christoffel, and symbolic-dynamical/delocalization exclusions in Theorems 7.4, 9.2(4), 9.4, 13.3, 18.1(c), 18.3, 19.2, 21.2, 21.3(a), 22.3(a), 22.3(c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by the published Laurent–Mignotte–Nesterenko 1995 bound, Theorems 12.1(3), 13.2(2), 13.3, 16.3, 18.3, 19.2, 21.2, 21.3(a), 22.3(b–c), 23.1(d–e), 23.2(b–c), 23.3(b), 23.4(b), 24.1(b), 24.2(b), 24.3(b), and 24.4(b) explicitly parameterized by published computational floors $2^{68}, 2^{71}$, Theorem 20.2(b) explicitly parameterized by `ExplicitABC_10`, and Theorem 21.3(a)'s 5-level $1 \le m \le 96$ theorem explicitly parameterized by `DoubleStepClearance 184/289/455 (2^71)` which are exhaustively verified in zero-dependency Python). [Monograph 21](docs/21-iterated-double-step-tower-and-world-record-m93.md) surpasses Hercher's (2023) peer-reviewed published record $1 \le m \le 91$ to prove **$1 \le m \le 93$** 100% inside Lean 4's pure zero-Mathlib kernel (and $m \le 96$ parameterized; noting also the recent 2026 preprint frontier up to $m \le 100$ in `arXiv:2612.00599`), [Monographs 22–24](docs/24-height-slice-local-complexity-and-uncertainty-principle.md) attack **arbitrary unbounded $m \ge 1$** via 2-IET Rigidity, Universal Rotated Stern–Brocot Determinants, Microscopic Local-Scale Complexity, Multi-Valley Amplification, the Complexity–Discrepancy Uncertainty Principle, and Unbounded-Alphabet Syracuse Complexity, and [Monographs 25–34](docs/34-cross-field-bridges-and-2adic-isometry.md) prove **100% unconditionally** (ZERO LMN, ZERO Barina!) Global Bivariate & $(p, q)$-adic Diophantine Solutions, Divergent-Orbit Symbolic Complexity ($\alpha_{\mathrm{div}}(p,q) = \alpha_{\mathrm{cycle}}(p,q) - 1$; $\ge 1.70 L$ for Collatz), the Divergent-Orbit Growth–Complexity Uncertainty Principle, Universal $(p, q)$-Adic Injectivity, Exact Mod-12 Forbidden Cycle Transitions, Exact Cycle Moments + High-Altitude Compression, Fast-Growing Divergent-Orbit Barriers, Information-Theoretic Entropy–Contraction Duality + De Bruijn Right-Special Rigidity, Fast-Growth Entropy Ceilings ($h_{\mathrm{top}} \le 0.722 \ln 2$ at $\gamma = 0.30$; $\le 0.469 \ln 2$ at $\gamma = 0.45$), Exact Homogeneous Stirling–Chernoff Contracting-Window Multiplicity, the Sharp **$0.9503 \ln 2$** Descent-Forcing Wall, Complete Syracuse Reverse-Tree ($4x + 1$) Preimage Bijection & $3$-Adic Full-Cycle Ergodicity, Exact Affine Drift Envelopes + Floor-Free $2$-Adic Contraction Density ($< 2^{-(42/845) L}$), Exact Peak ($y \equiv 5 \pmod{12}$) & Valley ($y \equiv 7, 11 \pmod{12}$) Ascent-Chain Rigidity, Topological Cycle Peak=Valley Conservation, Multi-Scale Divergent Tail-Minimum $2$-Adic Traps, the Exact Mod-32 ($4/32$) / Mod-96 ($8/96 = 8.33\%$) Sieve, Exact $2$-Adic Isometry, Cyclic-Shift Prime-Ideal Obstructions, Refined Even-Step-Decayed Altitude Ceilings, and Cross-Field Diophantine Approximation Squeezes!
 
 ---
 
 ## Research Narrative
 
-The work progresses through **thirty-three** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, information-theoretic, graph-theoretic (De Bruijn & reverse-tree), geometric (IET), symbolic-dynamical, and global bivariate / $(p, q)$-adic Diophantine theory:
+The work progresses through **thirty-four** tightly connected monographs that bridge the original 2020 lattice geometry directly to modern $2$-adic, $3$-adic, spectral, ergodic, information-theoretic, graph-theoretic (De Bruijn & reverse-tree), geometric (IET), symbolic-dynamical, and global bivariate / $(p, q)$-adic Diophantine theory:
 
 1. **[Lattice Perspective (2020 Handwritten Notes)](docs/01-lattice-perspective.md):** Embeds integers on the lattice $g(x, -y) = 2^x(y + 1) - 1$, where the shortened odd step $(3t + 1)/2$ acts as a simple affine walk $(x, -y) \mapsto (x - 1, -(3y + 2))$ collapsing to $H(x, -y) = 3^x(y + 1) - 1$ in $2x$ standard steps. Contrasts this with the bijective $2$-adic odd-part matrix $M(r, c) = (2r + 1) \cdot 2^c$.
 2. **[Binary Carry Algebra for $3x$](docs/02-binary-carry-algebra.md):** Formalizes the local binary expansion of contiguous `1`-blocks ($3G = \texttt{101}\cdots\texttt{101}_2$) and resolves inter-block carries into parallel bitwise operators (`partial_sum`, `first_order_carry`, `carry_collision`, `second_carry`).
@@ -47,12 +47,13 @@ The work progresses through **thirty-three** tightly connected monographs that b
 31. **[Homogeneous Stirling–Chernoff Multiplicity, Sharp $H_2(\log_3 2)$ Descent Threshold ($0.9503 \ln 2$) & Complete Syracuse Reverse-Tree Geometry](docs/31-sharp-entropy-multiplicity-and-reverse-tree-geometry.md):** Tightens the upper entropy wall and completes the reverse-tree geometry **100% unconditionally** (ZERO LMN, ZERO Barina!): proves the exact pure-$\mathbb{N}$ **Homogeneous Stirling–Chernoff Binary Entropy Law** ($Q \cdot K_0^{K_0}(L - K_0)^{L - K_0} \le L^L$) and **Quantitative Contracting-Window Multiplicity Floor**; sharpens the descent-forcing entropy wall via $(65m, 41m)$ from $0.960 \ln 2$ down to **$0.950296 \ln 2$** (within **$0.00034$ bits** of $H_2(\log_3 2) \approx 0.949956 \ln 2$); proves the exact **$2$-Adic Step Staircase** ($x_{k+1} - x_k = 4^k(3x_0 + 1)$) and **Mod-3 Branch/Leaf Periodicity** ($x_k \equiv x_0 + k \pmod 3$) on every $4x + 1$ ray; and proves **Universal Cycle Dead-Leaf Exclusion** ($3 \nmid x_j$ on every cycle) plus the **Complete Syracuse Preimage Bijection** for all odd $y \not\equiv 0 \pmod 3$!
 32. **[Exact Affine Drift Envelope, Floor-Free $2$-Adic Contraction Density, $3$-Adic Reverse-Tree Ergodicity & Peak/Valley Mod-12 Classification](docs/32-affine-drift-contraction-density-and-peak-law.md):** Proves **100% unconditionally** (ZERO LMN, ZERO Barina!) the **Exact Affine Drift Envelope** ($3^K - 2^K \le E(x, L) \le 2^{L - K}(3^K - 2^K)$) with **floor-free strict descent** and universal cycle altitude bounds; proves **Floor-Free $2$-Adic Contraction Density** with sharp $2^{-(42/845) L} \approx 2^{-0.04970 L}$ decay of bad cylinders; proves **$3$-Adic Reverse-Tree Full-Cycle Ergodicity** on $4x + 1$ rays (exact period-9 single-cycle mod 9 & $3^r \mid (f^{3^r}(x_0) - x_0)$ via $4^{3^r} \equiv 1 \pmod{3^{r+1}}$); and proves the **Exact Peak ($y \equiv 5 \pmod{12}$) & Valley ($y \equiv 7, 11 \pmod{12}$) Classification** on all Syracuse orbits and cycles!
 33. **[Peak–Valley Ascent-Chain Rigidity, Topological Cycle Extrema Conservation, Multi-Scale Divergent Tail-Minimum $2$-Adic Traps & Exact Mod-32 / Mod-96 Sieves](docs/33-peak-valley-rigidity-and-tail-minimum-sieve.md):** Proves **100% unconditionally** (ZERO LMN, ZERO Barina!) **Peak–Valley Ascent-Chain Rigidity** ($2^r(v_r + 1) = 3^r(v_0 + 1)$, exact $v_2(v_0 + 1) = r + 1$, $3^r \mid (v_r + 1)$, dual floors $v_0 \ge 2^{r+1} - 1, v_r \ge 2 \cdot 3^r - 1$); **Universal Cycle Global-Extrema Mod-12 Laws** ($x_{\max} \equiv 5 \pmod{12}$, $x_{\min} \equiv 7, 11 \pmod{12}$) & **Exact Topological Peak=Valley Conservation**; **Infinitely Many Divergent Tail-Minima** simultaneously trapped in the $< 2^{-(42/845) \cdot 65m}$ bad $2$-adic cylinder set at every scale $m$; and the **Exact Mod-32 ($4/32 = 12.5\%$) & Mod-96 ($8/96 = 8.33\%$) Sieve** for every divergent tail-minimum and every cycle global minimum!
+34. **[Exact $2$-Adic Isometry, Cyclic-Shift Prime-Ideal Obstructions, Refined Even-Step-Decayed Altitude Ceilings & Cross-Field Diophantine Bridges](docs/34-cross-field-bridges-and-2adic-isometry.md):** Formalizes **100% unconditionally** (ZERO LMN, ZERO Barina!) the exact cross-field mathematical bridges linking hypothetical non-trivial cycles and divergent orbits to other areas of mathematics: **Exact $2$-Adic Isometry** ($x \equiv y \pmod{2^L} \iff \Phi_L(x) = \Phi_L(y)$); **Simultaneous Cyclic-Shift Ideal & Prime-Factor Obstruction** (every prime $p \mid (2^L - 3^K)$ satisfies $p \ge 5$, $2^L \equiv 3^K \pmod p$, and $p \mid E(T^r(x_0), L)$ for all $r$); **Refined Even-Step-Decayed & Universal $(3/2)^K$ Altitude Ceilings** ($2^L(T^L(x_0) + 1) \le 3^K(x_0 + 2^{L - K})$ and post-memory-erasure $2^K(T^L(x_0) + 1) \le 2 \cdot 3^K$); and the **Cross-Field Diophantine Approximation Squeeze** ($3^K < 2^L$ and $2^L M^K \le (3M + 1)^K$)!
 
 ---
 
 ## Theorem Index
 
-Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**270 audited theorems**).
+Every theorem below has a complete mathematical proof in `docs/`, an automated computational test in [`tests/test_theorems.py`](tests/test_theorems.py), and a **zero-`sorry`, zero-custom-axiom Lean 4 formalization** audited in [`lean/CollatzResearch/AxiomAudit.lean`](lean/CollatzResearch/AxiomAudit.lean) (**274 audited theorems**).
 
 | ID | Theorem | Monograph | Lean 4 Verification |
 |---|---|---|---|
@@ -117,6 +118,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 | **31.1–31.4** | **100% Unconditional Sharp $H_2(\log_3 2)$ Multiplicity & Reverse-Tree Bijection:** **Homogeneous Stirling–Chernoff Law ($Q \cdot K_0^{K_0}(L-K_0)^{L-K_0} \le L^L$) & Contracting Multiplicity**, **Sharp $0.9503 \ln 2$ Descent Wall (within $0.00034$ bits of $H_2(\log_3 2)$)**, **Exact $2$-Adic Staircase & Mod-3 Branch/Leaf Periodicity** & **Complete Syracuse Preimage Bijection + Cycle Dead-Leaf Exclusion** | [`31-sharp-entropy-multiplicity-and-reverse-tree-geometry.md`](docs/31-sharp-entropy-multiplicity-and-reverse-tree-geometry.md) | [`Doc31SharpEntropyMultiplicityAndReverseTreeGeometry.lean`](lean/CollatzResearch/Doc31SharpEntropyMultiplicityAndReverseTreeGeometry.lean) |
 | **32.1–32.4** | **100% Unconditional Affine Drift, Floor-Free $2$-Adic Density & Peak/Valley Laws:** **Exact Affine Drift Envelope ($3^K-2^K \le E \le 2^{L-K}(3^K-2^K)$) & Floor-Free Strict Descent**, **Floor-Free $2$-Adic Contraction Density ($< 2^{-(42/845) L}$)**, **$3$-Adic Full-Cycle Ergodicity (mod 9 & $3^r$)** & **Exact Peak ($y \equiv 5 \pmod{12}$) / Valley ($y \equiv 7, 11 \pmod{12}$) Classification** | [`32-affine-drift-contraction-density-and-peak-law.md`](docs/32-affine-drift-contraction-density-and-peak-law.md) | [`Doc32AffineDriftContractionDensityAndPeakLaw.lean`](lean/CollatzResearch/Doc32AffineDriftContractionDensityAndPeakLaw.lean) |
 | **33.1–33.4** | **100% Unconditional Peak–Valley Rigidity & Tail-Min Sieves:** **Ascent-Chain Rigidity ($v_2(v_0+1)=r+1$, $3^r \mid (v_r+1)$)**, **Cycle Global-Extrema Mod-12 ($x_{\max}\equiv 5$, $x_{\min}\equiv 7,11$) & Peak=Valley Conservation**, **Infinitely Many Tail-Minima Multi-Scale $2$-Adic Trap** & **Exact Mod-32 ($4/32$) / Mod-96 ($8/96=8.33\%$) Sieve** | [`33-peak-valley-rigidity-and-tail-minimum-sieve.md`](docs/33-peak-valley-rigidity-and-tail-minimum-sieve.md) | [`Doc33PeakValleyRigidityAndTailMinimumSieve.lean`](lean/CollatzResearch/Doc33PeakValleyRigidityAndTailMinimumSieve.lean) |
+| **34.1–34.4** | **100% Unconditional Cross-Field Bridges & $2$-Adic Isometry:** **Exact $2$-Adic Isometry ($x \equiv y \pmod{2^L} \iff \Phi_L(x)=\Phi_L(y)$)**, **Simultaneous Cyclic-Shift Prime-Ideal Obstruction ($p \ge 5, 2^L \equiv 3^K, p \mid E(\sigma^r w)$)**, **Refined Even-Step-Decayed & $(3/2)^K$ Altitude Ceilings** & **Diophantine Approximation Squeeze** | [`34-cross-field-bridges-and-2adic-isometry.md`](docs/34-cross-field-bridges-and-2adic-isometry.md) | [`Doc34CrossFieldBridgesAnd2AdicIsometry.lean`](lean/CollatzResearch/Doc34CrossFieldBridgesAnd2AdicIsometry.lean) |
 
 ---
 
@@ -158,8 +160,9 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   ├── 31-sharp-entropy-multiplicity-and-reverse-tree-geometry.md     # Homogeneous Stirling-Chernoff multiplicity, sharp 0.9503 ln2 wall & complete reverse-tree bijection
 │   ├── 32-affine-drift-contraction-density-and-peak-law.md            # Exact affine drift envelope, floor-free 2-adic contraction density, 3-adic ergodicity & peak/valley mod-12
 │   ├── 33-peak-valley-rigidity-and-tail-minimum-sieve.md              # Peak-valley ascent rigidity, cycle extrema conservation, multi-scale 2-adic traps & mod-32/96 sieves
+│   ├── 34-cross-field-bridges-and-2adic-isometry.md                   # Exact 2-adic isometry, cyclic-shift prime ideals, refined altitude ceilings & Diophantine squeeze
 │   └── scans/                                                         # Original 2020 handwritten PDF scans (archival)
-├── lean/                                                              # Pure Lean 4 (45,187 lines, 0 sorry, 0 custom axioms)
+├── lean/                                                              # Pure Lean 4 (45,634 lines, 0 sorry, 0 custom axioms)
 │   ├── lean-toolchain
 │   ├── lakefile.toml
 │   ├── CollatzResearch.lean
@@ -204,7 +207,8 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │       ├── Doc31SharpEntropyMultiplicityAndReverseTreeGeometry.lean   # Theorems 31.1–31.4 (100% Unconditional Sharp 0.9503 ln2 Multiplicity & Reverse-Tree Bijection)
 │       ├── Doc32AffineDriftContractionDensityAndPeakLaw.lean          # Theorems 32.1–32.4 (100% Unconditional Affine Drift, Floor-Free 2-Adic Density & Peak/Valley Laws)
 │       ├── Doc33PeakValleyRigidityAndTailMinimumSieve.lean            # Theorems 33.1–33.4 (100% Unconditional Peak-Valley Rigidity, Cycle Extrema & Mod-32/96 Sieves)
-│       └── AxiomAudit.lean                                            # #print axioms audit across all 270 major theorems
+│       ├── Doc34CrossFieldBridgesAnd2AdicIsometry.lean                # Theorems 34.1–34.4 (100% Unconditional 2-Adic Isometry, Cyclic-Shift Ideals & Diophantine Bridges)
+│       └── AxiomAudit.lean                                            # #print axioms audit across all 274 major theorems
 ├── src/collatz_research/                                              # Zero-dependency Python >=3.10 research library & CLI
 │   ├── core.py
 │   ├── lattice.py
@@ -215,10 +219,10 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 │   └── cli.py
 ├── experiments/
 │   ├── structural_study.py                                            # Empirical studies for Monographs 1–5
-│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–33 (30 studies)
+│   ├── frontier_study.py                                              # Reproducible studies for Monographs 6–34 (31 studies)
 │   └── visualize_binomial.py                                          # Terminal visualizer for (2 + 1)^S Pascal expansion
 ├── tests/
-│   └── test_theorems.py                                               # Automated verification suite (65 tests, Docs 01–33)
+│   └── test_theorems.py                                               # Automated verification suite (66 tests, Docs 01–34)
 ├── visualizer/
 │   └── index.html                                                     # Interactive dual-grid HTML5 visualizer (no server needed)
 ├── CITATION.cff
@@ -231,7 +235,7 @@ Every theorem below has a complete mathematical proof in `docs/`, an automated c
 
 ## Quick Start
 
-### 1. Verify ALL Theorems (1.1–33.4) in Lean 4
+### 1. Verify ALL Theorems (1.1–34.4) in Lean 4
 
 Requires only **Lean 4** (managed automatically via `elan` and `lean/lean-toolchain`; zero Mathlib download required):
 
@@ -241,7 +245,7 @@ lake build
 lake env lean CollatzResearch/AxiomAudit.lean
 ```
 
-Every one of the **270 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
+Every one of the **274 audited theorems** prints ONLY Lean's core logic (`propext`, `Classical.choice`, `Quot.sound`, or zero axioms) with **zero `sorryAx`**, **zero `Lean.ofReduceBool`**, and **zero custom axioms**.
 
 ### 2. Run the Python Theorem Verification Suite
 
@@ -282,7 +286,7 @@ PYTHONPATH=src python3 -m collatz_research.cli korec-793
 PYTHONPATH=src python3 -m collatz_research.cli deep-repunits
 PYTHONPATH=src python3 -m collatz_research.cli denom-lock
 
-# Monographs 17–33
+# Monographs 17–34
 PYTHONPATH=src python3 -m collatz_research.cli christoffel
 PYTHONPATH=src python3 -m collatz_research.cli renorm
 PYTHONPATH=src python3 -m collatz_research.cli m91-record
@@ -300,6 +304,7 @@ PYTHONPATH=src python3 -m collatz_research.cli entropy-tree
 PYTHONPATH=src python3 -m collatz_research.cli sharp-entropy
 PYTHONPATH=src python3 -m collatz_research.cli affine-peaks
 PYTHONPATH=src python3 -m collatz_research.cli peak-sieve
+PYTHONPATH=src python3 -m collatz_research.cli cross-bridges
 ```
 
 ### 4. Run Reproducible Empirical Studies & Binomial Visualizer

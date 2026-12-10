@@ -32,6 +32,7 @@ from collatz_research import (
     verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_cross_field_bridges_and_2adic_isometry,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_entropy_contraction_and_debruijn,
@@ -473,8 +474,17 @@ def study_peak_valley_rigidity_and_tail_sieve() -> None:
     print(f"  Mod-32 (4/32) & Mod-96 (8/96)   : surv32={info['surv32']}, surv96={info['surv96']} (ok={info['sieve_ok']})")
 
 
+def study_cross_field_bridges_and_2adic_isometry() -> None:
+    print("\n=== Study 31: 2-Adic Isometry, Cyclic-Shift Prime Ideal & Cross-Field Diophantine Bridges (Doc 34) ===")
+    info = verify_cross_field_bridges_and_2adic_isometry()
+    print(f"  Exact 2-adic isometry (L=8)     : {info['isometry_masks']} masks (ok={info['isometry_ok']})")
+    print(f"  Cyclic-shift ideal obstruction  : ok={info['cyclic_ideal_ok']}")
+    print(f"  Refined & (3/2)^K ceilings      : {info['ceiling_checks']} windows (ok={info['ceiling_ok']})")
+    print(f"  Diophantine approximation sqz   : {info['squeeze_checks']} windows (ok={info['squeeze_ok']})")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-33).")
+    parser = argparse.ArgumentParser(description="Run frontier Collatz studies (Monographs 06-34).")
     parser.add_argument(
         "study",
         nargs="?",
@@ -511,6 +521,7 @@ def main() -> None:
             "sharp-entropy",
             "affine-peaks",
             "peak-sieve",
+            "cross-bridges",
         ),
     )
     args = parser.parse_args()
@@ -574,6 +585,8 @@ def main() -> None:
         study_affine_drift_contraction_and_peaks()
     if args.study in ("all", "peak-sieve"):
         study_peak_valley_rigidity_and_tail_sieve()
+    if args.study in ("all", "cross-bridges"):
+        study_cross_field_bridges_and_2adic_isometry()
 
 
 if __name__ == "__main__":

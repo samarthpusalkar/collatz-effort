@@ -29,6 +29,7 @@ from .phase_dynamics import (
     verify_affine_drift_contraction_and_peaks,
     verify_arbitrary_m_cycle_bounds,
     verify_convergent_1cycle_certificate,
+    verify_cross_field_bridges_and_2adic_isometry,
     verify_cycle_denominator_arithmetic,
     verify_divergent_complexity_and_cycle_moments,
     verify_entropy_contraction_and_debruijn,
@@ -460,6 +461,14 @@ def cmd_peak_sieve(_args: argparse.Namespace) -> None:
         print(f"  {k:<32s}: {v}")
 
 
+def cmd_cross_bridges(_args: argparse.Namespace) -> None:
+    info = verify_cross_field_bridges_and_2adic_isometry()
+    print("2-Adic Isometry, Cyclic-Shift Prime Ideal & Cross-Field Diophantine Bridges (Doc 34)")
+    print("=" * 84)
+    for k, v in info.items():
+        print(f"  {k:<32s}: {v}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="collatz-research",
@@ -599,6 +608,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_ps = sub.add_parser("peak-sieve", help="Verify Peak-Valley Ascent Rigidity, Cycle Global-Extrema Conservation & Mod-32/Mod-96 Tail-Min Sieve (Doc 33).")
     p_ps.set_defaults(func=cmd_peak_sieve)
+
+    p_cb = sub.add_parser("cross-bridges", help="Verify Exact 2-Adic Isometry, Cyclic-Shift Prime Ideal, Refined Altitude Ceilings & Diophantine Squeeze (Doc 34).")
+    p_cb.set_defaults(func=cmd_cross_bridges)
 
     return parser
 
